@@ -1,0 +1,12 @@
+{
+ "voice": "af_sky",
+ "speed": 1.06,
+ "lines": [
+  {"say": "Sunlight is white. So why is the sky blue?", "caption": "Blue", "pause_before": 0.05},
+  {"say": "White light is every color of the rainbow mixed together.", "caption": "White"},
+  {"say": "When it hits the tiny molecules of air, blue gets bounced around far more than red.", "caption": "Scatter"},
+  {"say": "That scattered blue reaches you from every direction, so the whole sky glows.", "caption": "Glow"},
+  {"say": "At sunset, light crosses much more air. The blue is scattered away, and red and orange get through.", "caption": "Sunset"},
+  {"say": "Subscribe for more.", "caption": "Subscribe", "pause_before": 0.3}
+ ]
+}

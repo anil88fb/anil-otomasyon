@@ -1,0 +1,36 @@
+{
+ "voice": "am_echo",
+ "speed": 1.14,
+ "lines": [
+  {
+   "say": "That crack in your knuckles is not your bones grinding.",
+   "caption": "Crack",
+   "pause_before": 0.05
+  },
+  {
+   "say": "Each finger joint sits in a capsule full of slippery fluid.",
+   "caption": "Capsule"
+  },
+  {
+   "say": "Pull the joint apart, and the pressure inside drops fast.",
+   "caption": "Pull"
+  },
+  {
+   "say": "Gas dissolved in that fluid rushes into a bubble. Pop!",
+   "caption": "Bubble"
+  },
+  {
+   "say": "It fades after about twenty minutes, so you can't crack it again right away.",
+   "caption": "Wait"
+  },
+  {
+   "say": "One doctor cracked only his left hand for over fifty years. Neither hand got arthritis.",
+   "caption": "Arthritis"
+  },
+  {
+   "say": "Subscribe for more.",
+   "caption": "Subscribe",
+   "pause_before": 0.3
+  }
+ ]
+}
