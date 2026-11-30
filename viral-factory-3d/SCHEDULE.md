@@ -39,3 +39,5 @@ Note (24 Nov): the nuxtjs repo could not be attached in the scheduled run (no ad
 | 29 Nov 2026 (Sun) | 13:00 | 29 Nov 21:00 | How Does a Microwave Heat Food? | videos/v22-how-microwaves-work | scheduled by Claude (https://www.youtube.com/watch?v=7Bw86Pwjh_I) |
 | 29 Nov 2026 (Sun) | 19:00 | 30 Nov 03:00 | Why Do Knuckles Crack? | videos/v23-knuckle-crack | scheduled by Claude (https://www.youtube.com/watch?v=VDHT1rjUTBU) |
 | 30 Nov 2026 (Mon) | 13:00 | 30 Nov 21:00 | Why Is the Sky Blue? | videos/v24-why-is-the-sky-blue | scheduled by Claude (https://www.youtube.com/watch?v=KJZ3sGS5yx0) |
+| 30 Nov 2026 (Mon) | 19:00 | 1 Dec 03:00 | Why Do We Have Fingerprints? | videos/v25-why-fingerprints | scheduled by Claude (https://www.youtube.com/watch?v=ei3g61VqsKg) |
+| 1 Dec 2026 (Tue) | 13:00 | 1 Dec 21:00 | How Does a Fridge Keep Food Cold? | videos/v26-how-fridges-work | scheduled by Claude (https://www.youtube.com/watch?v=m3aKEZu58ZI) |

@@ -1,0 +1,12 @@
+{
+ "voice": "af_alloy",
+ "speed": 1.08,
+ "lines": [
+  {"say": "Your fridge doesn't make cold. It moves heat out.", "caption": "Heat", "pause_before": 0.05},
+  {"say": "A fluid called refrigerant flows through pipes hidden in the walls.", "caption": "Pipes"},
+  {"say": "Inside, it boils into a gas, and boiling soaks up heat from your food.", "caption": "Boil"},
+  {"say": "Then a compressor squeezes that gas, and squeezing makes it hot.", "caption": "Squeeze"},
+  {"say": "Coils on the back dump the heat into your kitchen. That's why a fridge feels warm behind.", "caption": "Coils"},
+  {"say": "Subscribe for more.", "caption": "Subscribe", "pause_before": 0.3}
+ ]
+}

@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:A;font-weight:400;src:url(/node_modules/@fontsource/archivo-black/files/archivo-black-latin-400-normal.woff2)}
+@font-face{font-family:N;font-weight:900;src:url(/node_modules/@fontsource/nunito/files/nunito-latin-900-normal.woff2)}
+@font-face{font-family:N;font-weight:700;src:url(/node_modules/@fontsource/nunito/files/nunito-latin-700-normal.woff2)}
+body{margin:0;background:#000}canvas{display:block}
+</style></head>
+<body>
+<canvas id="out" width="1080" height="1920"></canvas>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// v26 "How Does a Fridge Keep Food Cold?" — REALISM look: evening loft kitchen (navy cabinets, brass pulls, polished
+// concrete, warm pendant), a sage-green retro fridge whose door swings open (cool interior light, cold mist, food on
+// glass shelves). Light-sweep to a dark studio turntable: the shell turns x-ray and shows the copper refrigerant loop
+// (evaporator zig-zag in the back wall, compressor dome, condenser serpentine on the back, capillary). Refrigerant
+// particles flow: blue liquid → fluffy gas soaking up orange heat from the food → squeezed red-hot in the compressor
+// (freeze-frame with label + temperature ticker) → condenser glows and sheds heat shimmer into the room → checklist.
+// Effects: orbit, freeze-frame, checklist (+ x-ray cutaway). Motion rules: stagger-cascade, counting-dynamic-scale,
+// vertical-spring-ticker, light-sweep transition. Overlays: fridge-magnet tags, Archivo Black + Nunito.
+import * as THREE from 'three';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+const W=1080,H=1920;
+const TIMING=await (await fetch('timing.json')).json();
+const SCRIPT=await (await fetch('script.json')).json();
+const S=TIMING.segments;
+function hash(x,y){let h=(x|0)*374761393+(y|0)*668265263;h=(h^(h>>>13))*1274126177;return ((h^(h>>>16))>>>0)/4294967295;}
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const ease=x=>x<=0?0:x>=1?1:x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const eout=x=>1-Math.pow(1-clamp(x),3);
+const lerp=(a,b,k)=>a+(b-a)*k;
+const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+const CREAM='#fbf6ea',INK='#1d1a16',TOM='#ff5a3c',MINT='#7fe0c2',BUT='#ffd36b',ICE='#7cc8ff';
+const glc=document.createElement('canvas');glc.width=W;glc.height=H;
+const renderer=new THREE.WebGLRenderer({canvas:glc,antialias:true,preserveDrawingBuffer:true});
+renderer.setPixelRatio(1);renderer.setSize(W,H,false);renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene();
+const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromScene(new RoomEnvironment(),0.04).texture;
+const camera=new THREE.PerspectiveCamera(35,W/H,1,6000);
+const composer=new EffectComposer(renderer);composer.addPass(new RenderPass(scene,camera));
+composer.addPass(new UnrealBloomPass(new THREE.Vector2(W/2,H/2),0.26,0.5,0.88));composer.addPass(new OutputPass());
+function canvasTex(w,h,draw,srgb=true){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t;}
+function noise(g,w,h,base,amp,n,seed,sz=2){g.fillStyle=base;g.fillRect(0,0,w,h);for(let k=0;k<n;k++){const v=hash(k,seed+2);g.fillStyle=`rgba(${v>.5?255:0},${v>.5?255:0},${v>.5?255:0},${amp*Math.abs(v-.5)*2})`;g.fillRect(hash(k,seed)*w,hash(k,seed+1)*h,sz,sz);}}
+const softTex=canvasTex(128,128,(g)=>{const gr=g.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.35,'rgba(255,255,255,.45)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,128,128);});
+// =============== KITCHEN (world A) ===============
+const K=new THREE.Group();scene.add(K);
+const concT=canvasTex(1024,1024,(g,w,h)=>{noise(g,w,h,'#7d7a75',.12,90000,3,2);for(let k=0;k<60;k++){g.fillStyle=`rgba(40,35,30,${hash(k,4)*.08})`;g.beginPath();g.arc(hash(k,1)*w,hash(k,2)*h,20+hash(k,3)*80,0,7);g.fill();}});concT.wrapS=concT.wrapT=THREE.RepeatWrapping;concT.repeat.set(3,3);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(1400,1400),new THREE.MeshPhysicalMaterial({map:concT,roughness:.35,clearcoat:.6,clearcoatRoughness:.2}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;K.add(floor);
+const tileT=canvasTex(1024,512,(g,w,h)=>{g.fillStyle='#d9d2c4';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=32)for(let x=-(y/32%2)*32;x<w;x+=64){g.fillStyle=`hsl(40,${18+hash(x,y)*8}%,${86+hash(y,x)*6}%)`;g.fillRect(x+2,y+2,60,28);}});tileT.wrapS=tileT.wrapT=THREE.RepeatWrapping;tileT.repeat.set(4,3);
+const wall=new THREE.Mesh(new THREE.PlaneGeometry(900,400),new THREE.MeshPhysicalMaterial({map:tileT,roughness:.3,clearcoat:.5}));wall.position.set(0,200,-60);wall.receiveShadow=true;K.add(wall);
+const navy=new THREE.MeshPhysicalMaterial({color:'#1f2c4a',roughness:.45,clearcoat:.5,clearcoatRoughness:.3});
+const brass=new THREE.MeshStandardMaterial({color:'#c9a050',metalness:1,roughness:.3});
+[[-1],[1]].forEach(([s])=>{for(let k=0;k<2;k++){const c=new THREE.Mesh(new RoundedBoxGeometry(78,88,60,3,1.5),navy);c.position.set(s*(80+k*80),44,-28);c.castShadow=c.receiveShadow=true;K.add(c);const h=new THREE.Mesh(new THREE.CapsuleGeometry(1.2,22,8,16),brass);h.rotation.z=Math.PI/2;h.position.set(s*(80+k*80),78,3);K.add(h);}
+ const top=new THREE.Mesh(new RoundedBoxGeometry(165,4,64,2,1),new THREE.MeshPhysicalMaterial({color:'#efe9df',roughness:.25,clearcoat:.8,map:canvasTex(512,256,(g,w,h)=>noise(g,w,h,'#efe9df',.12,20000,9,2))}));top.position.set(s*120,90,-27);top.castShadow=top.receiveShadow=true;K.add(top);
+ const up=new THREE.Mesh(new RoundedBoxGeometry(160,70,36,3,1.5),navy);up.position.set(s*120,215,-42);up.castShadow=true;K.add(up);});
+const kettle=new THREE.Mesh(new THREE.LatheGeometry([[0,0],[11,0],[12,3],[12,14],[9,20],[2,22],[0,22]].map(p=>new THREE.Vector2(p[0],p[1])),48),new THREE.MeshStandardMaterial({color:'#e8e4dc',metalness:1,roughness:.18}));kettle.position.set(110,92,-30);kettle.castShadow=true;K.add(kettle);
+const pend=new THREE.Mesh(new THREE.LatheGeometry([[0,0],[16,-14],[17,-15],[1,-1]].map(p=>new THREE.Vector2(p[0],p[1])),48),new THREE.MeshStandardMaterial({color:'#1b1b1b',metalness:.6,roughness:.4,side:THREE.DoubleSide}));pend.position.set(120,270,-10);K.add(pend);
+const bulb=new THREE.Sprite(new THREE.SpriteMaterial({map:softTex,color:'#ffcf8a',transparent:true,opacity:.9,depthWrite:false}));bulb.scale.setScalar(40);bulb.position.set(120,258,-10);K.add(bulb);
+const pendL=new THREE.PointLight('#ffc477',3500,700,1.6);pendL.position.set(120,250,-10);pendL.castShadow=true;pendL.shadow.mapSize.set(1024,1024);pendL.shadow.radius=6;K.add(pendL);
+// =============== STUDIO (world B) ===============
+const ST=new THREE.Group();scene.add(ST);
+const stBg=new THREE.Mesh(new THREE.SphereGeometry(1500,48,32),new THREE.MeshBasicMaterial({side:THREE.BackSide,fog:false,map:canvasTex(256,512,(g,w,h)=>{const gr=g.createRadialGradient(w/2,h*.55,10,w/2,h*.55,h*.6);gr.addColorStop(0,'#21333a');gr.addColorStop(.6,'#0c1418');gr.addColorStop(1,'#040607');g.fillStyle=gr;g.fillRect(0,0,w,h);})}));ST.add(stBg);
+const disc=new THREE.Mesh(new THREE.CylinderGeometry(110,112,6,96),new THREE.MeshPhysicalMaterial({color:'#15191c',roughness:.2,metalness:.3,clearcoat:1}));disc.position.y=-3;disc.receiveShadow=true;ST.add(disc);
+const ring=new THREE.Mesh(new THREE.TorusGeometry(111,.6,8,128),new THREE.MeshBasicMaterial({color:MINT,toneMapped:false}));ring.rotation.x=Math.PI/2;ring.position.y=0;ST.add(ring);
+// =============== FRIDGE ===============
+const F=new THREE.Group();scene.add(F);
+const sageT=canvasTex(512,512,(g,w,h)=>noise(g,w,h,'#6f9a7e',.05,30000,31,2));
+const shellM=new THREE.MeshPhysicalMaterial({map:sageT,roughness:.32,clearcoat:1,clearcoatRoughness:.12,transparent:true,opacity:1});
+const linerM=new THREE.MeshPhysicalMaterial({color:'#f3f5f4',roughness:.4,clearcoat:.4,transparent:true,opacity:1});
+const P=(w,h,d,x,y,z,m,r=1.2)=>{const b=new THREE.Mesh(new RoundedBoxGeometry(w,h,d,3,r),m);b.position.set(x,y,z);b.castShadow=true;b.receiveShadow=true;F.add(b);return b;};
+P(72,5,66,0,2.5,0,shellM);P(72,6,66,0,169,0,shellM,2.5);P(5,170,66,-33.5,85,0,shellM);P(5,170,66,33.5,85,0,shellM);P(72,170,4,0,85,-31,shellM);
+P(61,1,56,0,6,-1,linerM,.4);P(61,1,56,0,165,-1,linerM,.4);P(1,158,56,-30.5,86,-1,linerM,.4);P(1,158,56,30.5,86,-1,linerM,.4);P(61,158,1,0,86,-28.5,linerM,.4);
+const kick=P(66,7,2,0,4,33,new THREE.MeshStandardMaterial({color:'#2a2a2a',roughness:.6}));
+const glassM=new THREE.MeshPhysicalMaterial({color:'#e8fbff',roughness:.05,transparent:true,opacity:.25,clearcoat:1});
+[50,92,128].forEach(y=>P(60,1.2,54,0,y,0,glassM,.4));
+// food
+const foods=new THREE.Group();F.add(foods);
+const tomM=new THREE.MeshPhysicalMaterial({color:'#e0331d',roughness:.25,clearcoat:1});
+[[-14,56,8],[-6,56,12],[-10,56,2]].forEach(([x,y,z],k)=>{const t=new THREE.Mesh(new THREE.SphereGeometry(4,40,28),tomM);t.scale.y=.85;t.position.set(x,y+3,z);t.castShadow=true;foods.add(t);const st=new THREE.Mesh(new THREE.CylinderGeometry(.4,.5,1.5,8),new THREE.MeshStandardMaterial({color:'#2f6b2a'}));st.position.set(x,y+6.8,z);foods.add(st);});
+const milkT=canvasTex(256,512,(g,w,h)=>{g.fillStyle='#fbfbf7';g.fillRect(0,0,w,h);g.fillStyle='#2f6bd8';g.fillRect(0,h*.55,w,h*.45);g.fillStyle='#2f6bd8';g.font='900 80px N';g.textAlign='center';g.fillText('MILK',w/2,h*.4);});
+const milk=new THREE.Mesh(new RoundedBoxGeometry(10,22,10,2,.6),new THREE.MeshPhysicalMaterial({map:milkT,roughness:.4,clearcoat:.4}));milk.position.set(12,62,4);milk.castShadow=true;foods.add(milk);
+const ojG=new THREE.LatheGeometry([[0,0],[4,0],[4.3,.5],[4.3,15],[2,19],[1.6,24],[0,24]].map(p=>new THREE.Vector2(p[0],p[1])),40);
+const oj=new THREE.Mesh(ojG,new THREE.MeshPhysicalMaterial({color:'#ffa021',roughness:.1,clearcoat:1,transparent:true,opacity:.85}));oj.position.set(-14,93,6);oj.castShadow=true;foods.add(oj);
+const cake=new THREE.Mesh(new THREE.CylinderGeometry(9,9,8,48,1,false,0,Math.PI*1.6),new THREE.MeshPhysicalMaterial({color:'#f2e2c4',roughness:.6,sheen:.4}));cake.position.set(10,97,2);cake.castShadow=true;foods.add(cake);
+const icing=new THREE.Mesh(new THREE.CylinderGeometry(9.2,9.2,1.4,48,1,false,0,Math.PI*1.6),new THREE.MeshPhysicalMaterial({color:'#ff8fa8',roughness:.3,clearcoat:1}));icing.position.set(10,101.6,2);foods.add(icing);
+const jar=new THREE.Mesh(new THREE.CylinderGeometry(5,5,10,40),new THREE.MeshPhysicalMaterial({color:'#6ea64a',roughness:.15,transparent:true,opacity:.75,clearcoat:1}));jar.position.set(0,134,4);jar.castShadow=true;foods.add(jar);
+// door (hinged on the left)
+const doorPiv=new THREE.Group();doorPiv.position.set(-36,0,33);F.add(doorPiv);
+const door=new THREE.Mesh(new RoundedBoxGeometry(72,166,6,3,2.5),shellM);door.position.set(36,86,3);door.castShadow=true;doorPiv.add(door);
+const dLin=new THREE.Mesh(new RoundedBoxGeometry(60,150,1,2,.4),linerM);dLin.position.set(36,86,-.2);doorPiv.add(dLin);
+const handle=new THREE.Mesh(new THREE.CapsuleGeometry(1.4,40,8,20),new THREE.MeshStandardMaterial({color:'#eeeeee',metalness:1,roughness:.15}));handle.position.set(66,110,8);doorPiv.add(handle);
+const badge=new THREE.Mesh(new THREE.PlaneGeometry(14,4),new THREE.MeshStandardMaterial({color:'#d9d9d9',metalness:1,roughness:.2}));badge.position.set(36,150,6.1);doorPiv.add(badge);
+const inLight=new THREE.PointLight('#dff2ff',0,200,1);inLight.position.set(0,150,10);F.add(inLight);
+// refrigerant loop
+const LP=[];[155,146,137,128,119].forEach((y,i)=>{LP.push(V(i%2?24:-24,y,-26));LP.push(V(i%2?-24:24,y,-26));});
+LP.push(V(25,112,-26),V(26,106,-34),V(26,60,-37),V(20,22,-40),V(14,16,-44),V(6,18,-44),V(0,24,-40));
+for(let i=0;i<8;i++){const x=-26+i*7.4;const a=i%2?150:30,b=i%2?30:150;LP.push(V(x,a,-38),V(x,lerp(a,b,.5),-38),V(x,b,-38));}
+LP.push(V(29,32,-36),V(30,100,-34),V(-26,163,-30));
+const curve=new THREE.CatmullRomCurve3(LP,true,'centripetal');
+const copper=new THREE.MeshStandardMaterial({color:'#c47a45',metalness:1,roughness:.32,emissive:'#000000'});
+const pipe=new THREE.Mesh(new THREE.TubeGeometry(curve,900,.9,12,true),copper);pipe.castShadow=true;F.add(pipe);pipe.visible=false;
+// region lookup: 0 capillary liquid, 1 evaporator (boil), 2 suction gas, 3 compressed hot gas/condenser
+const REG=[];for(let i=0;i<1000;i++){const p=curve.getPointAt(i/1000);let r;if(p.z>-28&&p.y>112)r=1;else if(p.z<-41)r=3;else if(p.z<-36.5&&p.z>-39.5&&p.y<152&&p.y>27&&Math.abs(p.x)<28)r=3;else if(p.x>18&&p.z<-28&&p.y<112&&p.z>-41)r=2;else r=0;REG.push(r);}
+for(let i=1;i<999;i++){}
+const compressor=new THREE.Group();F.add(compressor);compressor.position.set(10,0,-46);
+const domeM=new THREE.MeshPhysicalMaterial({color:'#1a1c1e',roughness:.35,metalness:.4,clearcoat:.8,emissive:'#000000'});
+const dome=new THREE.Mesh(new THREE.CapsuleGeometry(9,8,16,40),domeM);dome.position.y=13;dome.castShadow=true;compressor.add(dome);
+const foot=new THREE.Mesh(new THREE.CylinderGeometry(11,12,3,40),new THREE.MeshStandardMaterial({color:'#333',roughness:.6}));foot.position.y=1.5;compressor.add(foot);
+compressor.visible=false;
+const particles=[];for(let k=0;k<150;k++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:softTex,color:'#ffffff',transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false}));F.add(s);particles.push(s);}
+const heat=[];for(let k=0;k<40;k++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:softTex,color:'#ff8a2a',transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false}));F.add(s);heat.push(s);}
+const mist=[];for(let k=0;k<26;k++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:softTex,color:'#e8f6ff',transparent:true,opacity:0,depthWrite:false}));F.add(s);mist.push(s);}
+const frostM=new THREE.MeshBasicMaterial({color:'#dff4ff',transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending});const frost=new THREE.Mesh(new THREE.PlaneGeometry(56,46),frostM);frost.position.set(0,137,-25.6);F.add(frost);
+// lights
+const key=new THREE.SpotLight('#fff3e2',0,900,.5,.7,1.1);key.position.set(220,320,260);key.target.position.set(0,80,0);key.castShadow=true;key.shadow.mapSize.set(2048,2048);key.shadow.radius=6;key.shadow.bias=-.0004;scene.add(key,key.target);
+const rim=new THREE.SpotLight('#7fe0c2',0,900,.6,.8,1.1);rim.position.set(-260,220,-260);rim.target.position.set(0,90,0);scene.add(rim,rim.target);
+const hemi=new THREE.HemisphereLight('#bcd4ff','#2b2118',.3);scene.add(hemi);
+const backGlow=new THREE.PointLight('#ff7a2a',0,200,1.2);backGlow.position.set(0,90,-60);F.add(backGlow);
+// ---------- overlays ----------
+const out=document.getElementById('out');const ctx=out.getContext('2d');
+function txt(s,x,y,size,fill,align='center',font='A',weight=400,w=1000){ctx.font=`${weight} ${size}px ${font}`;ctx.textAlign=align;ctx.textBaseline='middle';ctx.fillStyle=fill;ctx.fillText(s,x,y,w);}
+function pop(x){if(x<=0)return 0;if(x>=1)return 1;return 1+2.4*Math.pow(x-1,3)+1.4*Math.pow(x-1,2);}
+function project(v){const p=v.clone().project(camera);return {x:(p.x+1)/2*W,y:(1-p.y)/2*H};}
+// fridge magnet tag: chunky coloured pill, slight tilt, magnet shadow
+function magnet(x,y,s,k,{col=MINT,sub='',size=64,rot=-.04,fg=INK}={}){if(k<=0)return;const kk=pop(k);ctx.save();ctx.translate(x,y);ctx.rotate(rot*(2-kk));ctx.scale(kk,kk);ctx.font=`400 ${size}px A`;const tw=ctx.measureText(s).width;ctx.font=`700 ${size*.46}px N`;const sw=sub?ctx.measureText(sub).width:0;const w=Math.max(tw,sw)+90,h=size*1.2+(sub?size*.6:0)+26;
+ ctx.shadowColor='rgba(0,0,0,.5)';ctx.shadowBlur=24;ctx.shadowOffsetY=14;ctx.fillStyle=col;ctx.beginPath();ctx.roundRect(-w/2,-h/2,w,h,h*.3);ctx.fill();ctx.shadowColor='transparent';
+ const gr=ctx.createLinearGradient(0,-h/2,0,h/2);gr.addColorStop(0,'rgba(255,255,255,.35)');gr.addColorStop(.5,'rgba(255,255,255,0)');ctx.fillStyle=gr;ctx.beginPath();ctx.roundRect(-w/2,-h/2,w,h,h*.3);ctx.fill();
+ txt(s,0,sub?-h/2+size*.66+10:4,size,fg);if(sub)txt(sub,0,h/2-size*.36-12,size*.46,fg,'center','N',700);ctx.restore();}
+const CAP=[];SCRIPT.lines.forEach((l,i)=>{const s=S[i];const words=l.say.split(/\s+/);const wt=w=>w.length+1;const total=words.reduce((a,w)=>a+wt(w),0);let acc=0;const ws=words.map(w=>{const st=s.start+(s.end-s.start)*acc/total;acc+=wt(w);return {w,st,en:s.start+(s.end-s.start)*acc/total};});for(let k=0;k<ws.length;k+=4)CAP.push(ws.slice(k,k+4));});
+function drawCaption(t){const c=CAP.find(c=>t>=c[0].st&&t<c[c.length-1].en+0.12);if(!c)return;const y=1640,size=80;ctx.font=`900 ${size}px N`;const sp=20;const parts=c.map(o=>o.w);const widths=parts.map(p=>ctx.measureText(p).width);const tot=widths.reduce((a,b)=>a+b,0)+sp*(parts.length-1);const sc=Math.min(1,960/tot);
+ ctx.save();ctx.translate(W/2,y);ctx.scale(sc,sc);let x=-tot/2;parts.forEach((p,j)=>{const cur=t>=c[j].st&&(t<c[j].en||j===c.length-1);ctx.save();ctx.translate(x+widths[j]/2,0);ctx.shadowColor='rgba(0,0,0,.9)';ctx.shadowBlur=18;txt(p,0,0,size,CREAM,'center','N',900);ctx.shadowColor='transparent';
+  if(cur){const u=eout((t-c[j].st)/.15);ctx.fillStyle=BUT;ctx.beginPath();ctx.roundRect(-widths[j]/2*u,size*.48,widths[j]*u,12,6);ctx.fill();}ctx.restore();x+=widths[j]+sp;});ctx.restore();}
+function thermo(x,y,val,k,col){if(k<=0)return;ctx.save();ctx.globalAlpha=clamp(k*1.5);ctx.translate(x,y);const s=pop(k)*lerp(.85,1.15,clamp((val+30)/100));ctx.scale(s,s);ctx.fillStyle='rgba(20,18,16,.85)';ctx.beginPath();ctx.roundRect(-190,-80,380,160,30);ctx.fill();
+ // vertical spring ticker digits
+ const v=Math.round(val);txt(`${v>0?'+':''}${v}°C`,0,6,96,col,'center','A');ctx.restore();}
+function checklist(x,y,k,t0,t){if(k<=0)return;const items=[['Boils inside','takes heat from food',ICE],['Gets squeezed','the gas turns hot',TOM],['Coils on the back','dump heat in the room',BUT]];
+ ctx.save();ctx.globalAlpha=clamp(k*2);ctx.fillStyle='rgba(251,246,234,.95)';ctx.shadowColor='rgba(0,0,0,.5)';ctx.shadowBlur=30;ctx.beginPath();ctx.roundRect(x-430,y-60,860,470,36);ctx.fill();ctx.shadowColor='transparent';
+ items.forEach(([a,b,c],i)=>{const kk=clamp((t-t0-.25-i*.45)/.35);const yy=y+40+i*140;ctx.save();ctx.globalAlpha=clamp(kk*2);ctx.translate(x-330,yy);const p=pop(kk);ctx.scale(p,p);ctx.fillStyle=c;ctx.beginPath();ctx.roundRect(-44,-44,88,88,22);ctx.fill();ctx.strokeStyle=INK;ctx.lineWidth=11;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(-20,2);ctx.lineTo(-5,18);ctx.lineTo(22,-16);ctx.stroke();ctx.restore();
+  ctx.save();ctx.globalAlpha=clamp(kk*2);txt(a,x-250,yy-18,52,INK,'left','A');txt(b,x-250,yy+32,36,'#5a544c','left','N',700);ctx.restore();});ctx.restore();}
+// ---------- timing ----------
+const tSt=S[1].start-0.1;           // light-sweep to the studio
+const tF=S[3].start+1.45, FZ=0.8;   // freeze-frame in the compressor
+const tCk=S[4].start+2.6;           // checklist
+const FOGK=new THREE.Fog('#2a2420',380,1200);
+window.renderAt=function(t){
+ const studio=t>=tSt&&t<S[5].start-0.1;K.visible=!studio;ST.visible=studio;scene.fog=studio?null:FOGK;
+ const frozen=t>=tF&&t<tF+FZ;const ts=frozen?tF:(t>=tF+FZ?t-FZ:t);
+ // door: swings open in the hook, stays open, closes at the end
+ const open=ease(clamp((t+.45)/1.3))*(1-ease(clamp((t-S[5].start-.3)/1.0)));doorPiv.rotation.y=-open*1.6;
+ inLight.intensity=open*130*(studio?.5:1);
+ // x-ray cutaway
+ const xr=studio?ease(clamp((t-tSt-.2)/1.0)):0;shellM.opacity=1-xr*.84;shellM.depthWrite=xr<.5;linerM.opacity=1-xr*.8;linerM.depthWrite=xr<.5;glassM.opacity=.25*(1-xr*.5);
+ pipe.visible=compressor.visible=xr>.02;
+ key.intensity=studio?2600:1500;rim.intensity=studio?2200:500;hemi.intensity=studio?.18:.3;pendL.intensity=studio?0:3500;scene.environmentIntensity=studio?.35:.4;
+ // refrigerant flow
+ const flow=t<tSt?0:(ts-tSt)*.055;const squeeze=t>=S[3].start?clamp((t-S[3].start)/1.2):0;
+ domeM.emissive.set(new THREE.Color('#000').lerp(new THREE.Color('#5a1a08'),squeeze*(t<S[4].start+1?1:.5)));dome.scale.set(1+.03*Math.sin(ts*26)*squeeze,1-.04*Math.sin(ts*26)*squeeze,1+.03*Math.sin(ts*26)*squeeze);
+ const condGlow=t>=S[4].start?ease(clamp((t-S[4].start)/1.2)):0;copper.emissive.set(new THREE.Color('#000').lerp(new THREE.Color('#5a2006'),condGlow*.6));backGlow.intensity=condGlow*500;
+ particles.forEach((s,k)=>{const u=((k/particles.length)+flow)%1;const r=REG[Math.floor(u*1000)%1000];s.position.copy(curve.getPointAt(u));const c=s.material.color;let sz,op;
+  if(r===0){c.set(ICE);sz=1.6;op=.9;}else if(r===1){c.set('#bfe6ff');sz=2.4+Math.sin(ts*6+k)*.6;op=.75;s.position.y+=Math.sin(ts*5+k)*.6;}else if(r===2){c.set('#9ad6ff');sz=2.6;op=.55;}else{const hot=clamp(squeeze*1.2);c.set(new THREE.Color('#9ad6ff').lerp(new THREE.Color('#ff4a1a'),hot));sz=lerp(2.6,1.8,hot);op=.85;}
+  s.scale.setScalar(sz*2.6);s.material.opacity=op*xr;});
+ // heat: from food into the evaporator (S0 end + S2), then out of the coils into the room (S4)
+ const hin=Math.max(clamp((t-1.8)/.6)*(t<tSt?1:0),t>=S[2].start&&t<S[3].start?clamp((t-S[2].start-.3)/.6):0);const hout=condGlow*(t<S[5].start?1:clamp(1-(t-S[5].start)/.5));
+ const srcs=[V(-10,62,8),V(12,66,4),V(-14,100,6),V(10,100,2),V(0,136,4)];
+ heat.forEach((s,k)=>{if(k<25){const u=((ts*.45+k*.137)%1);const a=srcs[k%5];const b=t<tSt?V(a.x*.5,a.y+40,-34):V((k%5-2)*10,140,-26);s.position.copy(a.clone().lerp(b,u));s.position.x+=Math.sin(u*9+k)*2;s.scale.setScalar(13*(1-u*.5));s.material.opacity=hin*Math.sin(u*Math.PI)*.75;}
+  else{const u=((ts*.35+k*.21)%1);const a=V(-24+(k%8)*7,40+(k*13%100),-40);s.position.copy(a).add(V(Math.sin(u*7+k)*4,u*30,-u*60));s.scale.setScalar(12+u*16);s.material.opacity=hout*(1-u)*.8;}});
+ frostM.opacity=studio&&t>=S[2].start?clamp((t-S[2].start)/1.5)*.18:0;
+ mist.forEach((s,k)=>{const u=((t*.35+k*.083)%1);s.position.set(-28+hash(k,1)*56+u*6,lerp(40,4,u)+hash(k,2)*20,30+u*30);s.scale.setScalar(14+u*24);s.material.opacity=open*(t<tSt?1:0)*Math.sin(u*Math.PI)*.22;});
+ // camera
+ let cp,cl,fov=35;const hx=Math.sin(t*.9)*.8,hy=Math.cos(t*.77)*.6;
+ if(t<tSt){const k=ease(clamp(t/tSt));cl=V(0,lerp(95,85,k),0);cp=V(lerp(200,150,k),lerp(120,125,k),lerp(400,320,k)).add(V(hx,hy,0));fov=lerp(36,34,k);}
+ else if(t<S[2].start){// orbit around to reveal the loop on the back
+  const k=ease(clamp((t-tSt)/(S[2].start-tSt)));const a=lerp(.55,2.25,k);const r=lerp(300,330,k);cl=V(0,85,-10);cp=V(Math.sin(a)*r+hx,lerp(130,160,k),Math.cos(a)*r);fov=34;}
+ else if(t<S[3].start){const k=ease(clamp((t-S[2].start)/1.4));const a0=2.25;const from=V(Math.sin(a0)*330,160,Math.cos(a0)*330);const to=V(48,150,105);const dr=ease(clamp((t-S[2].start-1.4)/(S[3].start-S[2].start-1.4)));cp=from.lerp(to,k).add(V(hx-dr*70,hy-dr*12,-dr*30));cl=V(0,lerp(85,130,k),lerp(-10,-24,k));fov=lerp(34,30,k);}
+ else if(t<S[4].start){const k=ease(clamp((t-S[3].start)/1.2));cp=V(48,150,105).lerp(V(80,46,-150),k);cp.add(V(hx*.5,hy*.5,0));cl=V(0,130,-24).lerp(V(10,16,-46),k);if(!frozen&&t>tF){const k2=ease(clamp((t-tF-FZ)/1));cp.lerp(V(70,40,-120),k2*.5);}fov=lerp(30,32,k);}
+ else if(t<S[5].start-.1){const k=ease(clamp((t-S[4].start)/(S[5].start-S[4].start)));const a=lerp(2.6,3.5,k);cl=V(0,lerp(40,85,k),-30);cp=V(Math.sin(a)*lerp(150,260,k),lerp(60,120,k),Math.cos(a)*lerp(150,260,k)).add(V(hx,hy,0));fov=34;}
+ else{const k=ease(clamp((t-S[5].start+.1)/1.6));cl=V(0,90,0);cp=V(lerp(150,200,k),lerp(120,130,k),lerp(330,420,k));fov=36;}
+ camera.fov=fov;camera.updateProjectionMatrix();camera.position.copy(cp);camera.lookAt(cl);camera.updateMatrixWorld();
+ composer.render();
+ ctx.save();if(frozen)ctx.filter='saturate(.2) contrast(1.15) brightness(1.05)';ctx.drawImage(glc,0,0);ctx.restore();
+ // light sweep transitions (into and out of the studio)
+ [tSt,S[5].start-.1].forEach(tt=>{const u=(t-tt+.28)/.56;if(u>0&&u<1){ctx.save();const x=lerp(-W*.7,W*1.7,u);const gr=ctx.createLinearGradient(x-320,0,x+320,0);gr.addColorStop(0,'rgba(220,250,255,0)');gr.addColorStop(.5,'rgba(220,250,255,.97)');gr.addColorStop(1,'rgba(220,250,255,0)');ctx.fillStyle=gr;ctx.transform(1,0,-.3,1,0,0);ctx.fillRect(x-320+H*.15,0,640,H);ctx.restore();}});
+ if(t>=tF&&t<tF+.07){ctx.save();ctx.globalAlpha=.5;ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);ctx.restore();}
+ const L=(a,d=0.4)=>clamp((t-a)/d);
+ if(t<tSt){{const gr=ctx.createLinearGradient(0,0,0,620);gr.addColorStop(0,'rgba(10,8,6,.75)');gr.addColorStop(1,'rgba(10,8,6,0)');ctx.fillStyle=gr;ctx.fillRect(0,0,W,620);}
+  const o=1-clamp((t-tSt+.3)/.25);ctx.save();ctx.globalAlpha=o;ctx.shadowColor='rgba(0,0,0,.6)';ctx.shadowBlur=18;txt('HOW YOUR FRIDGE',W/2,240,96,CREAM);txt('REALLY GETS COLD',W/2,350,96,ICE);ctx.restore();
+  if(t>=1.9)magnet(W/2,1260,'Heat out, not cold in',L(1.9),{col:TOM,size:56,fg:CREAM});}
+ if(studio&&t<S[2].start){magnet(W/2,330,'Refrigerant loop',L(tSt+.5),{col:MINT,sub:'copper pipes in the walls'});}
+ if(studio&&t>=S[2].start&&t<S[3].start){magnet(W/2,330,'Boils inside',L(S[2].start+.3),{col:'#bfe6ff',sub:'boiling soaks up heat',rot:.04});const q=project(V(0,140,-26).applyMatrix4(F.matrixWorld));thermo(W/2,1420,lerp(4,-20,ease(clamp((t-S[2].start-.6)/2))),L(S[2].start+.6),ICE);}
+ if(studio&&t>=S[3].start&&t<S[4].start){const temp=lerp(-20,70,ease(clamp((ts-S[3].start-.2)/1.4)));thermo(W/2,1420,temp,L(S[3].start+.3),temp>20?TOM:ICE);
+  if(!frozen&&t<tF)magnet(W/2,330,'Compressor',L(S[3].start+.1),{col:BUT,sub:'squeezes the gas'});
+  if(t>=tF){const k=clamp((t-tF)/.25);ctx.save();ctx.strokeStyle='rgba(251,246,234,.95)';ctx.lineWidth=6;const m=70,l=90;[[m,470,1,1],[W-m,470,-1,1],[m,1440,1,-1],[W-m,1440,-1,-1]].forEach(([x,y,sx,sy])=>{ctx.globalAlpha=k;ctx.beginPath();ctx.moveTo(x,y+sy*l);ctx.lineTo(x,y);ctx.lineTo(x+sx*l,y);ctx.stroke();});ctx.restore();
+   magnet(W/2,330,'Squeezed = hot',k,{col:TOM,sub:'packed gas heats up',fg:CREAM,rot:.05});}}
+ if(studio&&t>=S[4].start&&t<S[5].start-.1){if(t<tCk)magnet(W/2,330,'Condenser coils',L(S[4].start+.2),{col:BUT,sub:'heat goes into your kitchen'});else checklist(W/2,560,L(tCk,.3),tCk,t);}
+ if(t>=S[5].start-0.1){const k=pop((t-S[5].start+0.1)/0.4);ctx.save();ctx.translate(W/2,560);ctx.rotate(-.04);ctx.scale(k,k);ctx.fillStyle='#ff2d2d';ctx.beginPath();ctx.roundRect(-300,-80,600,160,48);ctx.fill();txt('SUBSCRIBE',0,4,84,'#ffffff');ctx.restore();
+  ctx.save();ctx.globalAlpha=clamp((t-S[5].start)/0.4);ctx.shadowColor='rgba(0,0,0,.8)';ctx.shadowBlur=16;txt('a new “why?” every day',W/2,700,48,CREAM,'center','N',900);ctx.restore();}
+ drawCaption(t);
+ return out.toDataURL('image/jpeg',0.9);
+};
+await document.fonts.load('400 40px A');await document.fonts.load('900 40px N');await document.fonts.load('700 40px N');
+window.READY=true;
+</script></body></html>

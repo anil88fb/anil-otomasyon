@@ -1,0 +1,12 @@
+{
+ "voice": "bf_alice",
+ "speed": 1.12,
+ "lines": [
+  {"say": "Why do you have fingerprints? They're not there for the police.", "caption": "Prints", "pause_before": 0.05},
+  {"say": "Every fingertip is covered in tiny ridges, set for life by about seventeen weeks in the womb.", "caption": "Ridges"},
+  {"say": "Slide your finger over something rough, and those ridges make your skin vibrate.", "caption": "Vibrate"},
+  {"say": "Nerve endings under the skin pick up the buzz, so you can feel the finest textures.", "caption": "Nerves"},
+  {"say": "The grooves also help you grip, and your pattern is unique. Even identical twins don't match.", "caption": "Unique"},
+  {"say": "Subscribe for more.", "caption": "Subscribe", "pause_before": 0.3}
+ ]
+}
