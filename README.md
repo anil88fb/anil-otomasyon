@@ -4,7 +4,7 @@ Anıl Otomasyon
 
 ## Claude becerileri
 
-`.claude/skills/` klasöründe 91 beceri var. Claude Code bu depoda açıldığında bunları otomatik olarak tanır. Aynı beceriler `anil-otomasyon` eklentisi olarak Claude hesabına da yüklüdür (docx, pdf ve xlsx hariç; bunlar Claude'da yerleşik).
+`.claude/skills/` klasöründe 93 beceri var. Claude Code bu depoda açıldığında bunları otomatik olarak tanır. Aynı beceriler `anil-otomasyon` eklentisi olarak Claude hesabına da yüklüdür (docx, pdf ve xlsx hariç; bunlar Claude'da yerleşik).
 
 | Beceri | Kaynak |
 |---|---|
@@ -21,6 +21,7 @@ Anıl Otomasyon
 | `business-name-fit` | alirezarezvani/claude-skills |
 | `canvas-design` | anthropics/skills |
 | `capture` | alirezarezvani/claude-skills |
+| `cartoon-3d-short` | mromidev/claude-animated-shorts (referans kareleri hariç) |
 | `competitive-ads-extractor` | ComposioHQ/awesome-claude-skills |
 | `content-humanizer` | alirezarezvani/claude-skills |
 | `content-production` | alirezarezvani/claude-skills |
@@ -50,6 +51,7 @@ Anıl Otomasyon
 | `image-enhancer` | ComposioHQ/awesome-claude-skills |
 | `interaction-design` | wshobson/agents |
 | `lead-research-assistant` | ComposioHQ/awesome-claude-skills |
+| `lemo-opuscar` | lemomo-ai/lemo-opuscar |
 | `llm-cost-optimizer` | alirezarezvani/claude-skills |
 | `local-seo-manager` | alirezarezvani/claude-skills |
 | `manim-composer` | calesthio/openmontage |

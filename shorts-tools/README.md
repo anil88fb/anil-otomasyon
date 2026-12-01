@@ -17,6 +17,9 @@ bash shorts-tools/kurulum.sh          # ~1-2 dk; Whisper small modeli ~640 MB in
 | `kontrol.py` | Bitmiş MP4'ü yüklemeden önce denetler: 1080x1920, süre, ses yüksekliği (LUFS), ilk sesin başladığı an, kesme sıklığı, dosya boyutu. `--duzelt` sesi -14 LUFS'a çeker, `--sikistir` dosyayı küçültür. | Breakthrough/PySceneDetect, FFmpeg loudnorm |
 | `ritim.py` | Fon müziğinin vuruşlarını ve en güçlü vurgularını bulur; sahne geçişlerini ve "GÜMM" anlarını müziğe oturtmak için. | librosa/librosa |
 | `earshot` (komut) | Yazıyla ses efekti üretir: "a cartoon boing when a character jumps", "crowd cheering, 3 seconds". 922 tasarım, model indirmez, kredi harcamaz. Kullanımı `.claude/skills/earshot` becerisinde. | Leonxlnx/earshot |
+| `muzik.py` | Her videoya **gerçek enstrümanlarla** özgün fon müziği besteler: 12 ruh hâli (oyuncu, merak, macera, lofi, bilim, komik, sakin, gerilim, anadolu, caz, ukulele, pop), her `--tohum` farklı ezgi. Yalnızca CC0 örnekler (künye gerekmez), -20 LUFS çıkar. | lemomo-ai/lemo-opuscar sampler (VSCO 2 CE, VCSL) |
+| `muzik_ekle.py` | Müziği bitmiş videonun altına koyar; konuşmada otomatik kısılır (ducking), sonuç -14 LUFS. Motorun kendi müziğini kapatıp bunu kullan. | FFmpeg sidechaincompress |
+| `kare_qa.py` | Videonun her karesini tarar: siyah/beyaz/donmuş/zıplayan kare, sessizlik, ses seviyesi, 2 sn'lik kontak sayfaları. | mromidev/claude-animated-shorts (MIT) |
 | `dekupe.py` | Görselin arka planını kaldırır (şeffaf PNG); kullanıcı fotoğrafı, ürün, nesne görselini sahneye koymak için. `--kenar` ile çıkartma (sticker) konturu. | danielgatis/rembg |
 
 ## Kullanım örnekleri
@@ -31,6 +34,13 @@ python3 shorts-tools/ritim.py muzik.wav --cikti work/beats.json
 
 # 3) Render bitince denetle, gerekirse düzelt ve küçült
 python3 shorts-tools/kontrol.py out/video.mp4 --duzelt --sikistir
+
+# 3b) Gerçek enstrümanlarla müzik + videoya ekle
+python3 shorts-tools/muzik.py --sure 38 --ruh anadolu --tohum 17 --cikti work/muzik.wav
+python3 shorts-tools/muzik_ekle.py out/final.mp4 work/muzik.wav out/final_muzikli.mp4 --ses work/voice.wav
+
+# 3c) Kare kare kalite kontrolü
+python3 shorts-tools/kare_qa.py out/final.mp4 out/qa     # out/qa/report.md + kontak sayfaları
 
 # 4) Ses efekti üret (ücretsiz, çevrimdışı)
 earshot make "a big low whoosh transition" -o work/sfx/whoosh.ogg
@@ -55,6 +65,18 @@ python3 <anil-otomasyon>/shorts-tools/zamanla.py ~/ya-olsaydi/<bolum>/work/voice
 - `turkish-anti-ai-skill`: Tuhaf Tahsin senaryolarındaki çeviri kokusunu ve yapay zekâ izlerini temizler.
 - `motion-design`: zamanlama, easing ve hareket ilkeleri (hyperframes ve shorts-engine sahneleri için).
 - `earshot`: ses efekti üretimi.
+
+## Senaryo formülü (Why? için; claude-animated-shorts/STYLE_BIBLE'dan)
+
+20 başarılı Shorts'tan ölçülmüş: 1) kanca = paradoks gibi duran gerçek, ilk cümle, hazırlık yok (10-16 kelime); 2) mekân/zaman 1-2 cümle, somut ayrıntı;
+3) 3-6 adımda tırmanma (biri güler/şüphelenir, risk büyür); 4) bir merak sorusu ("Wait...?"); 5) "You see," ile mekanizmaya geçiş + gündelik benzetme;
+6) son 1-2 cümlede ironik sonuç, video son kelimede biter. Konuşma ~3,7 kelime/sn, cümle ~13 kelime, sade dil. Ekranda görüneni anlatma.
+
+## Eklenen beceriler (2. tur)
+
+- `lemo-opuscar`: 99 film stili (her biri STYLE.md + demo kodu). Why? için stil seçerken ve sahne tasarlarken başvuru; kütüphane `~/lemo-opuscar`.
+- `cartoon-3d-short`: "3D dünyada 2D karakter" Shorts becerisi (three.js + Remotion); senaryo formülü, ölçülmüş görünüş değerleri, kontur/lens/renk kodu.
+  Başka bir kanalın videolarından alınmış referans kareleri bilerek KOPYALANMADI; görünüş birebir taklit edilmez.
 
 ## Bilinen sınırlar
 
