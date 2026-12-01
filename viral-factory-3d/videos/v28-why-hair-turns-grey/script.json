@@ -1,0 +1,12 @@
+{
+ "voice": "af_heart",
+ "speed": 1.08,
+ "lines": [
+  {"say": "Why does hair turn grey? A hair never loses its colour. It grows out grey.", "caption": "Grey", "pause_before": 0.05},
+  {"say": "Deep at the root, pigment cells pump melanin into every hair as it grows.", "caption": "Melanin"},
+  {"say": "Stem cells keep them supplied, shuttling up and down the follicle.", "caption": "Stem cells"},
+  {"say": "With age, those stem cells get stuck, and stop making new pigment cells.", "caption": "Stuck"},
+  {"say": "So new hair grows with no melanin, and light makes it look grey or white.", "caption": "No melanin"},
+  {"say": "Follow for a new Why every day.", "caption": "Follow", "pause_before": 0.25}
+ ]
+}

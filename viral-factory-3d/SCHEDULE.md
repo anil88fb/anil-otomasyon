@@ -41,3 +41,15 @@ Note (24 Nov): the nuxtjs repo could not be attached in the scheduled run (no ad
 | 30 Nov 2026 (Mon) | 13:00 | 30 Nov 21:00 | Why Is the Sky Blue? | videos/v24-why-is-the-sky-blue | scheduled by Claude (https://www.youtube.com/watch?v=KJZ3sGS5yx0) |
 | 30 Nov 2026 (Mon) | 19:00 | 1 Dec 03:00 | Why Do We Have Fingerprints? | videos/v25-why-fingerprints | scheduled by Claude (https://www.youtube.com/watch?v=ei3g61VqsKg) |
 | 1 Dec 2026 (Tue) | 13:00 | 1 Dec 21:00 | How Does a Fridge Keep Food Cold? | videos/v26-how-fridges-work | scheduled by Claude (https://www.youtube.com/watch?v=m3aKEZu58ZI) |
+| 1 Dec 2026 (Tue) | 19:00 | 2 Dec 03:00 | WHY? #27 — Why Does Spinning Make You Dizzy? | videos/v27-why-dizzy-spin | pending upload |
+| 2 Dec 2026 (Wed) | 13:00 | 2 Dec 21:00 | WHY? #28 — Why Does Hair Turn Grey? | videos/v28-why-hair-turns-grey | pending upload |
+
+## Series numbers (from 1 Dec 2026)
+
+Each new video shows a small "WHY? #NN" tag at the top from frame 0; NN = the video's folder number (v27 → #27). Next: #29.
+
+## Made topics (never repeat, not even reworded)
+
+Check this list (plus the README table) before picking a topic; add every new video here.
+
+Why Do Knuckles Crack?; How Does a Microwave Heat Food?; Why Does Your Foot Fall Asleep?; Why Do You Get Brain Freeze? / Why Does Ice Cream Cause Brain Freeze?; Why Do Onions Make You Cry?; Why Do We Hiccup?; Why Do Fingers Wrinkle in Water?; How Do Submarines Dive?; How to Build a Submarine; Why Do Your Ears Pop on a Plane?; How Big Is the Sun?; Why Do Volcanoes Explode?; 5 Facts About Lightning; The World's 5 Tallest Buildings; What Happens If You Swallow Gum?; How Do Canal Locks Work?; How Does a Hot Air Balloon Fly?; 5 Facts About Sharks; How Deep Is the Ocean?; How Deep Have We Dug?; 5 Tallest Mountains; 5 Facts About Honeybees; 5 Facts About Penguins; What If the Sun Disappeared?; Why Can't You Tickle Yourself?; How Do Elevators Work?; 5 Facts About Octopuses; How to Build a Tunnel Under the Sea; Why Do We Sneeze?; The New 7 Wonders of the World; What If You Never Blinked Again?; How to Build a Pyramid; Why Do Cats Knead You?; What If Everyone on Earth Yelled at Once; What If Earth Stopped Spinning?; How Do Skyscrapers Not Fall Over?; How Does an Igloo Keep You Warm?; What If the Moon Came Twice as Close?; How Does a Lighthouse Reach 30 km?; What If You Fell Into a Black Hole?; The Goldfish Who Wanted Out; Why Don't Penguins Freeze?; How to Build a Bridge Over a Canyon; How to Build a Dam; Why Do We Yawn?; Why Is the Ocean Salty?; Why Do We Get Déjà Vu?; Why Do We Forget Our Dreams?; Why Do We Get Goosebumps?; Why Does Your Phone Die in the Cold?; Why Do We Forget Why We Walked Into a Room?; Why Do Mosquitoes Bite Some People More?; Why Does Toast Land Butter Side Down?; Why Do Headphones Get Tangled?; Why Does Popcorn Pop?; Why Is the Sky Blue (but Sunsets Red)?; Why Does the Moon Follow Your Car?; Why Do Bottle Caps Have a Snap Ring?; Why Do Sealed Bottles Swell on Planes?; Why Do We Have Fingerprints?; How Does a Fridge Keep Food Cold?; Why Does Spinning Make You Dizzy? (#27); Why Does Hair Turn Grey? (#28)

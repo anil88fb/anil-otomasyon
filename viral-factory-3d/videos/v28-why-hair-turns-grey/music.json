@@ -1,0 +1,20 @@
+{
+ "bpm": 84, "chords": [[60,64,67,71],[57,60,64],[53,57,60,64],[55,59,62]],
+ "pad": 0.06, "arp": 0.045, "pluck": "sine", "kick": 0.07, "hat": 0.02,
+ "arp_pattern": [0,2,4,2,1,3,2,4], "music_gain": 0.4, "whoosh_all": 0.0,
+ "fx": [
+  {"type":"file","name":"riser","seg":0,"at":0.4,"gain":0.18},
+  {"type":"file","name":"whoosh-short","seg":0,"at":0.6,"gain":0.3},
+  {"type":"file","name":"whoosh-short","seg":0,"at":2.6,"gain":0.25},
+  {"type":"file","name":"whoosh-cinematic","seg":1,"at":-0.35,"gain":0.45},
+  {"type":"bubbles","seg":1,"at":0.6,"gain":0.1,"dur":2.5},
+  {"type":"chime","seg":2,"at":0.0,"gain":0.2},
+  {"type":"ping","seg":2,"at":1.0,"gain":0.1,"freq":1047},
+  {"type":"ping","seg":2,"at":1.8,"gain":0.1,"freq":784},
+  {"type":"file","name":"impact-bass-2","seg":3,"at":0.5,"gain":0.3},
+  {"type":"clunk","seg":3,"at":0.6,"gain":0.2},
+  {"type":"file","name":"sparkle","seg":4,"at":0.3,"gain":0.3},
+  {"type":"file","name":"whoosh-cinematic","seg":4,"at":1.7,"gain":0.4},
+  {"type":"file","name":"notification","seg":5,"at":-0.05,"gain":0.3}
+ ]
+}

@@ -1,0 +1,32 @@
+{
+ "voice": "am_michael",
+ "speed": 1.17,
+ "lines": [
+  {
+   "say": "Why does spinning make you dizzy? Blame the liquid inside your ears.",
+   "caption": "Spin",
+   "pause_before": 0.05
+  },
+  {
+   "say": "Each ear hides three tiny loops of fluid, one for every way you can turn.",
+   "caption": "Loops"
+  },
+  {
+   "say": "Spin, and the fluid swirls, bending tiny hairs that signal your brain.",
+   "caption": "Hairs"
+  },
+  {
+   "say": "Stop suddenly, and the fluid keeps sloshing for a few more seconds.",
+   "caption": "Sloshing"
+  },
+  {
+   "say": "Your ears say you're still spinning. Your eyes say you stopped. That clash is dizziness.",
+   "caption": "Clash"
+  },
+  {
+   "say": "Follow for a new Why every day.",
+   "caption": "Follow",
+   "pause_before": 0.25
+  }
+ ]
+}
