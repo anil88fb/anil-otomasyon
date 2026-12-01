@@ -41,8 +41,8 @@ Note (24 Nov): the nuxtjs repo could not be attached in the scheduled run (no ad
 | 30 Nov 2026 (Mon) | 13:00 | 30 Nov 21:00 | Why Is the Sky Blue? | videos/v24-why-is-the-sky-blue | scheduled by Claude (https://www.youtube.com/watch?v=KJZ3sGS5yx0) |
 | 30 Nov 2026 (Mon) | 19:00 | 1 Dec 03:00 | Why Do We Have Fingerprints? | videos/v25-why-fingerprints | scheduled by Claude (https://www.youtube.com/watch?v=ei3g61VqsKg) |
 | 1 Dec 2026 (Tue) | 13:00 | 1 Dec 21:00 | How Does a Fridge Keep Food Cold? | videos/v26-how-fridges-work | scheduled by Claude (https://www.youtube.com/watch?v=m3aKEZu58ZI) |
-| 1 Dec 2026 (Tue) | 19:00 | 2 Dec 03:00 | WHY? #27 — Why Does Spinning Make You Dizzy? | videos/v27-why-dizzy-spin | pending upload |
-| 2 Dec 2026 (Wed) | 13:00 | 2 Dec 21:00 | WHY? #28 — Why Does Hair Turn Grey? | videos/v28-why-hair-turns-grey | pending upload |
+| 1 Dec 2026 (Tue) | 19:00 | 2 Dec 03:00 | WHY? #27 — Why Does Spinning Make You Dizzy? | videos/v27-why-dizzy-spin | scheduled by Claude (https://www.youtube.com/watch?v=KmsfHNp9oeo) |
+| 2 Dec 2026 (Wed) | 13:00 | 2 Dec 21:00 | WHY? #28 — Why Does Hair Turn Grey? | videos/v28-why-hair-turns-grey | scheduled by Claude (https://www.youtube.com/watch?v=hC8mxRWboeM) |
 
 ## Series numbers (from 1 Dec 2026)
 
