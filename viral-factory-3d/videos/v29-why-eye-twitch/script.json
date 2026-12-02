@@ -1,0 +1,13 @@
+{
+ "voice": "am_liam",
+ "speed": 1.08,
+ "lines": [
+  {"say": "Your eyelid feels like an earthquake, and nobody else can see it.", "caption": "Earthquake", "pause_before": 0.05},
+  {"say": "It's a tiny ring of muscle, firing all by itself.", "caption": "Muscle"},
+  {"say": "Wait... who's giving the order?", "caption": "Wait"},
+  {"say": "You see, the nerve to that muscle gets jumpy, like a phone buzzing in your pocket.", "caption": "Nerve"},
+  {"say": "Coffee, stress or a short night, and it sparks again and again.", "caption": "Triggers"},
+  {"say": "It feels huge, but it's so small, only you notice.", "caption": "Only you"},
+  {"say": "Follow for a new Why every day.", "caption": "Follow", "pause_before": 0.25}
+ ]
+}

@@ -1,0 +1,13 @@
+{
+ "voice": "bf_emma",
+ "speed": 1.1,
+ "lines": [
+  {"say": "When you freeze, your body smashes your teeth together on purpose.", "caption": "On purpose", "pause_before": 0.05},
+  {"say": "Minus ten at a bus stop, and your jaw won't stop rattling.", "caption": "Minus ten"},
+  {"say": "Wait... how does that help?", "caption": "Wait"},
+  {"say": "You see, your brain's thermostat senses the cold, and orders your muscles to shiver.", "caption": "Thermostat"},
+  {"say": "Your jaw muscles squeeze and relax in fast bursts, and every burst makes heat, like an engine.", "caption": "Heat"},
+  {"say": "Your teeth are just in the way.", "caption": "In the way"},
+  {"say": "Follow for a new Why every day.", "caption": "Follow", "pause_before": 0.25}
+ ]
+}
