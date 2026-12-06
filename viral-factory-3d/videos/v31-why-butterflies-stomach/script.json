@@ -1,0 +1,44 @@
+{
+ "voice": "af_nicole",
+ "speed": 1.2,
+ "lines": [
+  {
+   "say": "Those butterflies? Your gut is suddenly losing blood.",
+   "caption": "Losing blood",
+   "pause_before": 0.05
+  },
+  {
+   "say": "Right before you walk on stage, your brain senses danger.",
+   "caption": "Stage"
+  },
+  {
+   "say": "Two tiny glands on your kidneys flood you with adrenaline.",
+   "caption": "Adrenaline"
+  },
+  {
+   "say": "Wait... why would that starve your stomach?",
+   "caption": "Wait"
+  },
+  {
+   "say": "You see, adrenaline flips on fight or flight. Your heart races, and the vessels around your gut squeeze shut.",
+   "caption": "Fight or flight"
+  },
+  {
+   "say": "The blood rushes to your arms and legs instead, like cutting power to the kitchen to run the engine.",
+   "caption": "To the muscles"
+  },
+  {
+   "say": "Digestion slows, and nerves in your stomach wall feel the drop.",
+   "caption": "Nerves"
+  },
+  {
+   "say": "Your brain reads that strange signal as fluttering... butterflies.",
+   "caption": "Butterflies"
+  },
+  {
+   "say": "Follow for a new Why every day.",
+   "caption": "Follow",
+   "pause_before": 0.25
+  }
+ ]
+}

@@ -1,0 +1,48 @@
+{
+ "voice": "bm_george",
+ "speed": 1.2,
+ "lines": [
+  {
+   "say": "Skip one night of sleep, and you think like a drunk driver, without a single drink.",
+   "caption": "No drink",
+   "pause_before": 0.05
+  },
+  {
+   "say": "After a full day awake, you react like someone over the drink-driving limit.",
+   "caption": "24 hours"
+  },
+  {
+   "say": "By day three, your memory slips, you feel sick, and you snap at people.",
+   "caption": "Day three"
+  },
+  {
+   "say": "In 1963, seventeen-year-old Randy Gardner stayed awake for eleven days straight.",
+   "caption": "Eleven days"
+  },
+  {
+   "say": "Wait... what actually breaks?",
+   "caption": "Wait"
+  },
+  {
+   "say": "You see, studies in mice show that during sleep, fluid rushes between brain cells and washes away waste.",
+   "caption": "Waste"
+  },
+  {
+   "say": "It's like a dishwasher that only runs at night.",
+   "caption": "Dishwasher"
+  },
+  {
+   "say": "Stay up a week and the dishes pile up. Your brain blacks out for seconds at a time: microsleeps.",
+   "caption": "Microsleeps"
+  },
+  {
+   "say": "Randy's prize for the record? A fourteen hour nap.",
+   "caption": "Nap"
+  },
+  {
+   "say": "Follow for a new Why every day.",
+   "caption": "Follow",
+   "pause_before": 0.25
+  }
+ ]
+}

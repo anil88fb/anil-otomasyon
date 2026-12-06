@@ -1,0 +1,275 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:P;font-weight:800;src:url(/node_modules/@fontsource/playfair-display/files/playfair-display-latin-800-normal.woff2)}
+@font-face{font-family:G;font-weight:500;src:url(/node_modules/@fontsource/space-grotesk/files/space-grotesk-latin-500-normal.woff2)}
+@font-face{font-family:G;font-weight:700;src:url(/node_modules/@fontsource/space-grotesk/files/space-grotesk-latin-700-normal.woff2)}
+body{margin:0;background:#000}canvas{display:block}
+</style></head>
+<body>
+<canvas id="out" width="1080" height="1920"></canvas>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// v31 "Why Do We Get Butterflies in the Stomach?" — decision-C look.
+// Hook: a wet, glossy anatomical stomach (swept organic tube with rugae normal map, clearcoat + sheen) in a deep-teal
+// studio, its artery web flushing red then draining pale while iridescent morpho butterflies (smooth bezier wings,
+// iridescence) burst out. Backstage: red velvet curtain (sheen), oiled oak stage, chrome microphone, spotlight cone
+// with floating dust, LED cue clock counting down. Zoom-through cut into an adrenal gland on a glossy kidney spraying
+// gold adrenaline droplets. "Wait": grayscale freeze-frame. Mechanism: orbit around the stomach + aorta, red blood
+// cells (biconcave lathe discs) streaming through the vessels, ring clamps pinch the gut vessels, cells re-route into a
+// glistening muscle bundle that glows; kitchen→engine power-switch card. Payoff: nerve sparks race over the stomach
+// wall and the butterflies return; pull-back reveal. Effects: zoom-through cut, freeze-frame label, orbit, pull-back reveal.
+// Overlays: Playfair Display + Space Grotesk, theatre-marquee pills (bulb dots, gold rim), velvet red / gold / teal.
+import * as THREE from 'three';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+await document.fonts.load('800 40px P');await document.fonts.load('700 40px G');await document.fonts.load('500 40px G');
+const W=1080,H=1920;
+const TIMING=await (await fetch('timing.json')).json();
+const SCRIPT=await (await fetch('script.json')).json();
+const S=TIMING.segments;
+function hash(x,y){let h=(x|0)*374761393+(y|0)*668265263;h=(h^(h>>>13))*1274126177;return ((h^(h>>>16))>>>0)/4294967295;}
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const ease=x=>x<=0?0:x>=1?1:x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const lerp=(a,b,k)=>a+(b-a)*k;
+const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+const glc=document.createElement('canvas');glc.width=W;glc.height=H;
+const renderer=new THREE.WebGLRenderer({canvas:glc,antialias:true,preserveDrawingBuffer:true});
+renderer.setPixelRatio(1);renderer.setSize(W,H,false);renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene();
+const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromScene(new RoomEnvironment(),0.04).texture;scene.environmentIntensity=.55;
+const camera=new THREE.PerspectiveCamera(34,W/H,0.05,600);
+const composer=new EffectComposer(renderer);composer.addPass(new RenderPass(scene,camera));
+const bloom=new UnrealBloomPass(new THREE.Vector2(W/2,H/2),0.25,0.5,0.85);composer.addPass(bloom);composer.addPass(new OutputPass());
+function canvasTex(w,h,draw,srgb=true){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;t.wrapS=t.wrapT=THREE.RepeatWrapping;return t;}
+function noise(g,w,h,base,amp,n,seed,sz=2){g.fillStyle=base;g.fillRect(0,0,w,h);for(let k=0;k<n;k++){const v=hash(k,seed+2);g.fillStyle=`rgba(${v>.5?255:0},${v>.5?255:0},${v>.5?255:0},${amp*Math.abs(v-.5)*2})`;g.fillRect(hash(k,seed)*w,hash(k,seed+1)*h,sz,sz);}}
+function normalTex(w,h,seed,freq,strength,sx=1){const hf=(x,y)=>{let s=0,a=1,f=freq;for(let o=0;o<4;o++){const X=x*f*sx,Y=y*f,xi=Math.floor(X),yi=Math.floor(Y),xf=X-xi,yf=Y-yi;const u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);const mx=Math.max(1,Math.round(f*sx)),my=Math.max(1,f|0);const r=(i,j)=>hash(((i%mx)+mx)%mx+seed*31,((j%my)+my)%my+seed*17);s+=a*lerp(lerp(r(xi,yi),r(xi+1,yi),u),lerp(r(xi,yi+1),r(xi+1,yi+1),u),v);a*=.5;f*=2;}return s;};
+ return canvasTex(w,h,(g)=>{const id=g.createImageData(w,h);const hm=new Float32Array(w*h);for(let y=0;y<h;y++)for(let x=0;x<w;x++)hm[y*w+x]=hf(x/w,y/h);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const dx=(hm[y*w+(x+1)%w]-hm[y*w+(x-1+w)%w])*strength,dy=(hm[((y+1)%h)*w+x]-hm[((y-1+h)%h)*w+x])*strength;const l=Math.hypot(dx,dy,1);const i=(y*w+x)*4;id.data[i]=(-dx/l*.5+.5)*255;id.data[i+1]=(-dy/l*.5+.5)*255;id.data[i+2]=(1/l*.5+.5)*255;id.data[i+3]=255;}g.putImageData(id,0,0);},false);}
+const dotTex=canvasTex(64,64,(g)=>{const gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.4,'rgba(255,255,255,.5)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);});
+function gradSphere(top,mid,bot,r=250){return new THREE.Mesh(new THREE.SphereGeometry(r,48,24),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:{a:{value:new THREE.Color(top)},b:{value:new THREE.Color(mid)},c:{value:new THREE.Color(bot)}},
+ vertexShader:'varying vec3 vp;void main(){vp=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+ fragmentShader:'uniform vec3 a,b,c;varying vec3 vp;void main(){float y=vp.y;vec3 col=y>0.?mix(b,a,pow(clamp(y,0.,1.),.55)):mix(b,c,clamp(-y*3.,0.,1.));gl_FragColor=vec4(col,1.);}'}));}
+function pts(n,spread,seed,size,color,op,tex=dotTex,add=true){const g=new THREE.BufferGeometry();const p=new Float32Array(n*3);for(let i=0;i<n;i++){p[i*3]=(hash(i,seed)-.5)*spread[0];p[i*3+1]=(hash(i,seed+1)-.5)*spread[1];p[i*3+2]=(hash(i,seed+2)-.5)*spread[2];}g.setAttribute('position',new THREE.BufferAttribute(p,3));
+ const m=new THREE.Points(g,new THREE.PointsMaterial({map:tex,size,color,transparent:true,opacity:op,depthWrite:false,blending:add?THREE.AdditiveBlending:THREE.NormalBlending}));m.userData.base=p.slice();return m;}
+// swept organic tube with a radius profile (smooth, high segment count)
+function sweep(curve,rf,seg=200,rad=64,flat=1){const fr=curve.computeFrenetFrames(seg,false);const pos=[],uv=[],idx=[];
+ for(let i=0;i<=seg;i++){const u=i/seg;const P=curve.getPointAt(u);const N=fr.normals[i],B=fr.binormals[i];const r=rf(u);
+  for(let j=0;j<=rad;j++){const a=j/rad*Math.PI*2;const c=Math.cos(a),s=Math.sin(a)*flat;pos.push(P.x+r*(c*N.x+s*B.x),P.y+r*(c*N.y+s*B.y),P.z+r*(c*N.z+s*B.z));uv.push(j/rad,u);}}
+ for(let i=0;i<seg;i++)for(let j=0;j<rad;j++){const a=i*(rad+1)+j,b=a+rad+1;idx.push(a,b,a+1,b,b+1,a+1);}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();g.userData={curve,fr,rf};return g;}
+const RED='#c8243a',GOLD='#f2c14e',TEAL='#7fe0d4',CREAM='#fff4e2',INK='#14070b';
+// ---------- timing ----------
+const tSt=S[1].start-0.1, tAd=S[2].start-0.1, tWt=S[3].start-0.1, tMe=S[4].start-0.1, tPin=S[4].start+4.6, tRe=S[5].start-0.1, tAn=S[5].start+3.4, tPay=S[6].start-0.1, tBf=S[7].start-0.1, tE=S[8].start-0.1;
+
+// =============== STOMACH STUDIO (origin) ===============
+const ST=new THREE.Group();scene.add(ST);
+const bgS=gradSphere('#0f3a40','#07191d','#020607');ST.add(bgS);
+// stomach: J-shaped sweep, fundus bulge top-left, pylorus narrowing to the right
+const stC=new THREE.CatmullRomCurve3([V(-1.0,2.9,0),V(-1.15,2.2,.05),V(-1.55,1.3,.1),V(-1.5,.0,.1),V(-.9,-1.05,.05),V(.2,-1.45,0),V(1.25,-1.05,-.05),V(1.75,-.35,-.1)]);
+const stR=u=>{const a=.22+1.05*Math.exp(-Math.pow((u-.33)/.2,2))+.65*Math.exp(-Math.pow((u-.6)/.2,2));return a*(1-.55*Math.pow(clamp((u-.82)/.18),1.3));};
+const stomachG=sweep(stC,stR,220,72,.82);
+const rugN=normalTex(512,256,7,10,6,2);rugN.repeat.set(3,2);
+const stTex=canvasTex(512,512,(g,w,h)=>{noise(g,w,h,'#e88a86',.07,14000,3,2);for(let k=0;k<140;k++){g.strokeStyle=`rgba(160,40,60,${.08+.1*hash(k,5)})`;g.lineWidth=1+hash(k,6)*2;g.beginPath();let x=hash(k,1)*w,y=hash(k,2)*h;g.moveTo(x,y);for(let s=0;s<6;s++){x+=(hash(k,s+3)-.5)*40;y+=(hash(k,s+9)-.5)*40;g.lineTo(x,y);}g.stroke();}});
+const stomachM=new THREE.MeshPhysicalMaterial({color:'#f0a39c',map:stTex,normalMap:rugN,normalScale:new THREE.Vector2(.55,.55),roughness:.28,clearcoat:1,clearcoatRoughness:.08,sheen:.7,sheenColor:new THREE.Color('#ffd0c8'),emissive:'#ff2a3a',emissiveIntensity:0});
+const stomach=new THREE.Mesh(stomachG,stomachM);stomach.castShadow=true;stomach.receiveShadow=true;ST.add(stomach);
+// duodenum continuation + oesophagus
+const duoC=new THREE.CatmullRomCurve3([V(1.75,-.35,-.1),V(2.05,.15,-.2),V(2.2,.9,-.35),V(2.0,1.4,-.5)]);ST.add(new THREE.Mesh(sweep(duoC,u=>lerp(stR(1),.15,u),60,40,.82),stomachM));{const cap=new THREE.Mesh(new THREE.SphereGeometry(.15,32,24),stomachM);cap.scale.set(1,1,.82);cap.position.copy(duoC.getPointAt(1));ST.add(cap);}
+const oeC=new THREE.CatmullRomCurve3([V(-1.0,2.9,0),V(-.9,3.6,-.05),V(-.85,4.6,-.1)]);ST.add(new THREE.Mesh(sweep(oeC,u=>stR(0),40,72,.82),stomachM));
+// vessel web on the stomach surface (follows the sweep's frames)
+const fr=stC.computeFrenetFrames(220,false);
+function surfPt(u,a,lift=1.04){const i=Math.round(u*220);const P=stC.getPointAt(u);const N=fr.normals[i],B=fr.binormals[i];const r=stR(u)*lift;return P.clone().add(N.clone().multiplyScalar(r*Math.cos(a))).add(B.clone().multiplyScalar(r*Math.sin(a)*.82));}
+const vesM=new THREE.MeshPhysicalMaterial({color:'#b3122a',roughness:.22,clearcoat:1,clearcoatRoughness:.05,emissive:'#ff1a30',emissiveIntensity:.25});
+const vessels=[];const vCurves=[];
+for(let b=0;b<9;b++){const u0=.18+b*.075;const side=b%2?1:-1;const pts3=[];for(let k=0;k<=8;k++){const s=k/8;pts3.push(surfPt(clamp(u0+.05*Math.sin(s*2.5+b)+.04*s*side,0,.95),lerp(Math.PI*.5,-Math.PI*.15,s)+.25*Math.sin(s*5+b),1.012));}
+ const c=new THREE.CatmullRomCurve3(pts3);vCurves.push(c);const m=new THREE.Mesh(new THREE.TubeGeometry(c,80,.03,12),vesM);ST.add(m);vessels.push(m);}
+// main gastric artery along the lesser curve, coming from the aorta
+const aortaC=new THREE.CatmullRomCurve3([V(-2.6,6,-1.6),V(-2.6,3,-1.6),V(-2.6,0,-1.6),V(-2.6,-3,-1.6),V(-2.6,-6,-1.6)]);
+const aortaM=new THREE.MeshPhysicalMaterial({color:'#a3142a',roughness:.2,clearcoat:1,clearcoatRoughness:.05,transparent:true,opacity:.55,depthWrite:false,sheen:.4,sheenColor:new THREE.Color('#ff8a9a')});
+const aorta=new THREE.Mesh(new THREE.TubeGeometry(aortaC,80,.42,48),aortaM);ST.add(aorta);
+const trunkC=new THREE.CatmullRomCurve3([V(-2.6,.6,-1.6),V(-2.1,.7,-.8),V(-1.6,.2,-.2),surfPt(.3,0,1.05)]);const trunk=new THREE.Mesh(new THREE.TubeGeometry(trunkC,50,.12,20),vesM);ST.add(trunk);
+// branch to the muscles (right side)
+const musC=new THREE.CatmullRomCurve3([V(-2.6,-2.2,-1.6),V(-1.5,-3.0,-1.0),V(1.0,-3.3,-.7),V(2.6,-2.8,-.5),V(3.4,-2.0,-.4)]);const musArt=new THREE.Mesh(new THREE.TubeGeometry(musC,80,.14,20),vesM);ST.add(musArt);
+// clamp rings that pinch the gut vessels
+const ringM=new THREE.MeshPhysicalMaterial({color:'#e9eef2',metalness:1,roughness:.18,clearcoat:1});
+const rings=[.2,.45,.75].map(u=>{const p=trunkC.getPointAt(u),tg=trunkC.getTangentAt(u);const r=new THREE.Mesh(new THREE.TorusGeometry(.2,.035,24,64),ringM);r.position.copy(p);r.lookAt(p.clone().add(tg));ST.add(r);return r;});
+// muscle bundle (glistening fibres with tendon ends)
+const muscle=new THREE.Group();muscle.position.set(3.5,.2,-.4);muscle.rotation.z=.2;muscle.scale.setScalar(.9);ST.add(muscle);
+const fibN=normalTex(256,64,9,6,6,6);
+const fibM=['#b52a36','#9e2230','#c63c46'].map(c=>new THREE.MeshPhysicalMaterial({color:c,normalMap:fibN,roughness:.3,clearcoat:1,clearcoatRoughness:.12,sheen:.6,sheenColor:new THREE.Color('#ff9a9a'),emissive:'#ff3a2a',emissiveIntensity:0}));
+const tendM=new THREE.MeshPhysicalMaterial({color:'#f4ece0',roughness:.25,clearcoat:1,sheen:.8,sheenColor:new THREE.Color('#ffffff')});
+for(let i=0;i<34;i++){const a=hash(i,1)*Math.PI*2,r=Math.sqrt(hash(i,2))*.55;const c=new THREE.CatmullRomCurve3([V(0,-2.0,0),V(Math.cos(a)*r,-.9,Math.sin(a)*r),V(Math.cos(a)*r*1.1,0,Math.sin(a)*r*1.1),V(Math.cos(a)*r,.9,Math.sin(a)*r),V(0,2.0,0)]);muscle.add(new THREE.Mesh(new THREE.TubeGeometry(c,40,.09,10),fibM[i%3]));}
+[-1,1].forEach(s=>{const t=new THREE.Mesh(new THREE.CapsuleGeometry(.13,.7,8,24),tendM);t.position.y=s*2.3;muscle.add(t);});
+// red blood cells (biconcave lathe discs, instanced)
+const rbcProf=[];for(let i=0;i<=16;i++){const a=i/16*Math.PI;const x=Math.sin(a);const y=Math.cos(a)*(.18+.32*x*x);rbcProf.push(new THREE.Vector2(.001+x*.5,y*.5));}
+const rbcG=new THREE.LatheGeometry(rbcProf,32);rbcG.scale(.18,.18,.18);
+const rbcM=new THREE.MeshPhysicalMaterial({color:'#d01f2e',roughness:.3,clearcoat:1,clearcoatRoughness:.1,sheen:.6,sheenColor:new THREE.Color('#ff8080')});
+const NR=170;const rbc=new THREE.InstancedMesh(rbcG,rbcM,NR);ST.add(rbc);const dm=new THREE.Object3D();
+// nerve sparks (payoff)
+const sparks=[];for(let i=0;i<22;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:dotTex,color:hash(i,3)>.5?'#ffe39a':'#9ff3ff',transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));s.scale.setScalar(.45);ST.add(s);sparks.push(s);}
+// adrenal gland on kidney (zoom-through target, at y=-30)
+const AD=new THREE.Group();AD.position.set(0,-30,0);ST.add(AD);
+const kidG=new THREE.SphereGeometry(1.25,96,64);{const p=kidG.attributes.position;for(let i=0;i<p.count;i++){let x=p.getX(i),y=p.getY(i),z=p.getZ(i);y*=1.45;z*=.6;x*=.95;x-= .45*Math.exp(-y*y*.8)*clamp(x+.2,0,2);p.setXYZ(i,x,y,z);}kidG.computeVertexNormals();}
+const kidM=new THREE.MeshPhysicalMaterial({color:'#7a1a24',normalMap:rugN,normalScale:new THREE.Vector2(.2,.2),roughness:.25,clearcoat:1,clearcoatRoughness:.06,sheen:.5,sheenColor:new THREE.Color('#ff8a8a')});
+const kidney=new THREE.Mesh(kidG,kidM);AD.add(kidney);
+const adG=new THREE.SphereGeometry(.85,80,48);{const p=adG.attributes.position;for(let i=0;i<p.count;i++){let x=p.getX(i),y=p.getY(i),z=p.getZ(i);const k=1-.5*(y/.85+1)/2;x*=1.3*k;z*=.55;y=y*.85+.06*Math.sin(x*3);p.setXYZ(i,x,y,z);}adG.computeVertexNormals();}
+const adM=new THREE.MeshPhysicalMaterial({color:'#e7a43c',normalMap:fibN,normalScale:new THREE.Vector2(.3,.3),roughness:.3,clearcoat:1,clearcoatRoughness:.08,sheen:.6,sheenColor:new THREE.Color('#ffe2a0'),emissive:'#ffb020',emissiveIntensity:.0});
+const adrenal=new THREE.Mesh(adG,adM);adrenal.position.set(.15,2.15,0);AD.add(adrenal);
+const goldM=new THREE.MeshPhysicalMaterial({color:'#ffcf4a',roughness:.05,metalness:.0,transmission:.6,thickness:.3,ior:1.4,clearcoat:1,emissive:'#ffaa10',emissiveIntensity:.5});
+const drops=[];for(let i=0;i<60;i++){const d=new THREE.Mesh(new THREE.SphereGeometry(.07+.06*hash(i,4),24,16),goldM);AD.add(d);drops.push(d);}
+const adDust=pts(200,[10,14,6],31,.06,'#ffe0a0',.5);AD.add(adDust);
+// butterflies: smooth bezier wings with iridescence
+const wingTex=canvasTex(256,256,(g,w,h)=>{const gr=g.createRadialGradient(40,128,10,60,128,230);gr.addColorStop(0,'#bff6ff');gr.addColorStop(.35,'#2fb6ff');gr.addColorStop(.75,'#0b3fd0');gr.addColorStop(.93,'#0a0f2a');gr.addColorStop(1,'#05060d');g.fillStyle=gr;g.fillRect(0,0,w,h);
+ g.strokeStyle='rgba(5,10,30,.55)';g.lineWidth=2;for(let k=0;k<7;k++){g.beginPath();g.moveTo(10,128);g.quadraticCurveTo(120,128+(k-3)*30,250,128+(k-3)*70);g.stroke();}
+ g.fillStyle='rgba(255,255,255,.8)';for(let k=0;k<9;k++){g.beginPath();g.arc(225-hash(k,2)*15,30+k*24,3+hash(k,3)*3,0,7);g.fill();}});
+function wingShape(fore){const s=new THREE.Shape();if(fore){s.moveTo(0,0);s.bezierCurveTo(.3,.55,1.05,1.05,1.25,.85);s.bezierCurveTo(1.4,.55,1.0,.1,0,-.05);}else{s.moveTo(0,-.05);s.bezierCurveTo(.7,-.05,1.0,-.45,.85,-.8);s.bezierCurveTo(.6,-1.05,.2,-.7,0,-.25);}return s;}
+const wingM=new THREE.MeshPhysicalMaterial({map:wingTex,side:THREE.DoubleSide,roughness:.35,metalness:.15,iridescence:1,iridescenceIOR:1.35,iridescenceThicknessRange:[200,700],clearcoat:.25,clearcoatRoughness:.3,transparent:true});
+const bodyM=new THREE.MeshPhysicalMaterial({color:'#15131a',roughness:.4,sheen:1,sheenColor:new THREE.Color('#6a7cff')});
+function uvFix(g){const p=g.attributes.position,uv=g.attributes.uv;for(let i=0;i<p.count;i++)uv.setXY(i,p.getX(i)/1.4,(p.getY(i)+1.1)/2.2);return g;}
+const foreG=uvFix(new THREE.ShapeGeometry(wingShape(true),32)),hindG=uvFix(new THREE.ShapeGeometry(wingShape(false),32));
+const flies=[];for(let i=0;i<14;i++){const b=new THREE.Group();const body=new THREE.Mesh(new THREE.CapsuleGeometry(.05,.55,8,16),bodyM);body.rotation.z=Math.PI/2;b.add(body);
+ const L=new THREE.Group(),R=new THREE.Group();[L,R].forEach((wg,k)=>{const f=new THREE.Mesh(foreG,wingM),h=new THREE.Mesh(hindG,wingM);wg.add(f,h);wg.rotation.y=k?Math.PI:0;b.add(wg);});
+ b.rotation.x=-Math.PI/2;const holder=new THREE.Group();holder.add(b);holder.scale.setScalar(.5+.25*hash(i,9));ST.add(holder);flies.push({holder,L,R,b,seed:i});}
+const sKey=new THREE.SpotLight('#fff0e0',55,60,.55,.6,1.2);sKey.position.set(-4,7,9);sKey.target.position.set(0,0,0);sKey.castShadow=true;sKey.shadow.mapSize.set(2048,2048);sKey.shadow.radius=5;sKey.shadow.bias=-.0004;ST.add(sKey,sKey.target);
+const sRim=new THREE.PointLight('#5ff0e0',70,40,1.5);sRim.position.set(4,3,-5);ST.add(sRim);
+const sRim2=new THREE.PointLight('#ff5a7a',40,40,1.6);sRim2.position.set(-5,-3,-4);ST.add(sRim2);
+ST.add(new THREE.HemisphereLight('#bfe8ff','#200a10',.25));
+const motes=pts(260,[16,18,10],41,.05,'#bff7ef',.45);motes.position.z=-2;ST.add(motes);
+
+// =============== BACKSTAGE (x=300) ===============
+const BS=new THREE.Group();BS.position.set(300,0,0);scene.add(BS);
+const bgB=gradSphere('#1a0a10','#0b0508','#030102',200);BS.add(bgB);
+const curtG=new THREE.PlaneGeometry(26,16,260,60);{const p=curtG.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i);p.setZ(i,.35*Math.sin(x*2.1)+.12*Math.sin(x*5.3+1)+.05*Math.sin(x*11+y*.3)+(y<-6?.25*Math.sin(x*2.1)*(-6-y)*.3:0));}curtG.computeVertexNormals();}
+const velN=normalTex(256,256,15,16,3);velN.repeat.set(8,5);
+const velTex=canvasTex(256,256,(g,w,h)=>noise(g,w,h,'#7d0f1c',.12,12000,5,2));velTex.repeat.set(6,4);
+const curtain=new THREE.Mesh(curtG,new THREE.MeshPhysicalMaterial({color:'#d0202f',map:velTex,normalMap:velN,normalScale:new THREE.Vector2(.5,.5),roughness:.85,sheen:1,sheenRoughness:.4,sheenColor:new THREE.Color('#ff6a7a')}));curtain.position.set(0,6,-3);curtain.receiveShadow=true;BS.add(curtain);
+const plankTex=canvasTex(1024,1024,(g,w,h)=>{g.fillStyle='#6b4226';g.fillRect(0,0,w,h);for(let r=0;r<12;r++){const y=r*h/12;g.fillStyle=`rgba(${70+hash(r,1)*40},${40+hash(r,2)*20},20,.35)`;g.fillRect(0,y,w,h/12);for(let k=0;k<60;k++){g.strokeStyle=`rgba(40,20,8,${.15+.2*hash(k,r)})`;g.lineWidth=1;g.beginPath();const yy=y+hash(k,r+5)*h/12;g.moveTo(0,yy);for(let x=0;x<=w;x+=32)g.lineTo(x,yy+Math.sin(x*.01+k+r)*3);g.stroke();}g.fillStyle='rgba(15,8,3,.8)';g.fillRect(0,y,w,2);}});plankTex.repeat.set(3,3);
+const stage=new THREE.Mesh(new THREE.PlaneGeometry(40,30),new THREE.MeshPhysicalMaterial({map:plankTex,normalMap:fibN,normalScale:new THREE.Vector2(.15,.15),roughness:.35,clearcoat:.8,clearcoatRoughness:.18}));stage.rotation.x=-Math.PI/2;stage.receiveShadow=true;BS.add(stage);
+const chromeM=new THREE.MeshPhysicalMaterial({color:'#dfe3e8',metalness:1,roughness:.12});
+const brushN=normalTex(64,256,23,12,4,.1);
+const micHead=new THREE.Mesh(new THREE.LatheGeometry([[0,-.5],[.22,-.45],[.3,-.2],[.32,.1],[.26,.35],[.12,.48],[0,.5]].map(([r,y])=>new THREE.Vector2(r,y)),64),new THREE.MeshPhysicalMaterial({color:'#c9ced4',metalness:1,roughness:.35,normalMap:normalTex(256,256,27,40,8),normalScale:new THREE.Vector2(.6,.6)}));
+const mic=new THREE.Group();mic.position.set(.6,0,1.2);BS.add(mic);
+const stand=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,3.2,32),chromeM);stand.position.y=1.6;mic.add(stand);
+const base=new THREE.Mesh(new THREE.CylinderGeometry(.55,.6,.08,64),new THREE.MeshPhysicalMaterial({color:'#15161a',metalness:.8,roughness:.3,normalMap:brushN}));base.position.y=.04;mic.add(base);
+const neck=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(0,3.2,0),V(0,3.45,.1),V(-.15,3.6,.35)]),20,.035,12),chromeM);mic.add(neck);
+micHead.position.set(-.2,3.75,.45);micHead.rotation.x=.6;mic.add(micHead);[stand,micHead,base].forEach(m=>m.castShadow=true);
+const spot=new THREE.SpotLight('#fff1d6',140,40,.32,.45,1.2);spot.position.set(-2,13,6);spot.target.position.set(.4,0,1.5);spot.castShadow=true;spot.shadow.mapSize.set(2048,2048);spot.shadow.radius=4;BS.add(spot,spot.target);
+const cone=new THREE.Mesh(new THREE.ConeGeometry(3.6,14,64,1,true),new THREE.MeshBasicMaterial({color:'#ffe7c0',transparent:true,opacity:.045,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));cone.position.set(-.8,6.5,3.7);cone.rotation.z=-.15;cone.rotation.x=.33;BS.add(cone);
+const dust=pts(500,[6,12,6],51,.05,'#ffeccc',.6);dust.position.set(-.5,5,3);BS.add(dust);
+BS.add(new THREE.HemisphereLight('#ffb0a0','#140608',.25));
+const warm=new THREE.PointLight('#ff7a3a',30,30,1.6);warm.position.set(6,2,4);BS.add(warm);
+// LED cue clock (canvas)
+const cueC=document.createElement('canvas');cueC.width=512;cueC.height=200;const cueTex=new THREE.CanvasTexture(cueC);cueTex.colorSpace=THREE.SRGBColorSpace;let cueV=-1;
+function drawCue(v){const g=cueC.getContext('2d');g.fillStyle='#070304';g.fillRect(0,0,512,200);g.fillStyle='#ff3b30';g.font='700 120px G';g.textAlign='center';g.textBaseline='middle';g.fillText(`0:${String(v).padStart(2,'0')}`,256,95);g.font='700 30px G';g.fillStyle='#ff8a80';g.fillText('ON STAGE IN',256,175);g.fillStyle='rgba(0,0,0,.35)';for(let y=0;y<200;y+=4)g.fillRect(0,y,512,1);cueTex.needsUpdate=true;}
+const cueBox=new THREE.Mesh(new RoundedBoxGeometry(2.0,.95,.16,6,.08),new THREE.MeshPhysicalMaterial({color:'#1a1b20',metalness:.8,roughness:.3,normalMap:brushN}));cueBox.position.set(-1.6,4.6,-1.6);BS.add(cueBox);
+const cueScr=new THREE.Mesh(new THREE.PlaneGeometry(1.7,.66),new THREE.MeshBasicMaterial({map:cueTex}));cueScr.position.set(-1.6,4.6,-1.51);BS.add(cueScr);
+const FOGS=new THREE.FogExp2('#07191d',.018),FOGB=new THREE.FogExp2('#0b0508',.03);
+
+// ---------- overlays ----------
+const out=document.getElementById('out');const ctx=out.getContext('2d');
+function txt(s,x,y,size,fill,align='center',font='G',weight=700,w=1000){ctx.font=`${weight} ${size}px ${font}`;ctx.textAlign=align;ctx.textBaseline='middle';ctx.fillStyle=fill;ctx.fillText(s,x,y,w);}
+function pop(x){if(x<=0)return 0;if(x>=1)return 1;return 1+2.4*Math.pow(x-1,3)+1.4*Math.pow(x-1,2);}
+function project(v){const p=v.clone().project(camera);return {x:(p.x+1)/2*W,y:(1-p.y)/2*H};}
+// marquee pill: dark velvet, gold rim, bulb dots
+function marquee(x,y,s,k,{sub='',size=64,t=0}={}){if(k<=0)return;const kk=pop(k);ctx.save();ctx.translate(x,y);ctx.scale(kk,kk);ctx.font=`800 ${size}px P`;const tw=ctx.measureText(s).width;ctx.font=`500 ${size*.42}px G`;const sw=sub?ctx.measureText(sub).width:0;const w=Math.max(tw,sw)+110,h=size*1.3+(sub?size*.62:0)+26;
+ ctx.fillStyle='rgba(30,6,12,.86)';ctx.beginPath();ctx.roundRect(-w/2,-h/2,w,h,h/2>60?44:h/2);ctx.fill();ctx.strokeStyle=GOLD;ctx.lineWidth=4;ctx.stroke();
+ const n=Math.floor(w/34);for(let i=0;i<n;i++){const on=((i+Math.floor(t*8))%3)!==0;ctx.fillStyle=on?'#ffe39a':'rgba(255,227,154,.3)';[-h/2+10,h/2-10].forEach(yy=>{ctx.beginPath();ctx.arc(-w/2+30+i*(w-60)/(n-1),yy,3.5,0,7);ctx.fill();});}
+ txt(s,0,sub?-size*.3:2,size,CREAM,'center','P',800);if(sub)txt(sub,0,size*.6,size*.42,GOLD,'center','G',500);ctx.restore();}
+const CAP=[];SCRIPT.lines.forEach((l,i)=>{const s=S[i];const words=l.say.split(/\s+/);const wt=w=>w.length+1;const total=words.reduce((a,w)=>a+wt(w),0);let acc=0;const ws=words.map(w=>{const st=s.start+(s.end-s.start)*acc/total;acc+=wt(w);return {w,st,en:s.start+(s.end-s.start)*acc/total};});for(let k=0;k<ws.length;k+=3)CAP.push(ws.slice(k,k+3));});
+const KEY=/^(butterflies|blood|losing|gut|adrenaline|stage|starve|fight|flight|pinches|muscles|power|kitchen|drop|why)/i;
+function drawCaption(t){const c=CAP.find(c=>t>=c[0].st&&t<c[c.length-1].en+0.12);if(!c)return;const y=1600,size=80;ctx.font=`700 ${size}px G`;const sp=24;const parts=c.map(o=>o.w);const widths=parts.map(p=>ctx.measureText(p).width);const tot=widths.reduce((a,b)=>a+b,0)+sp*(parts.length-1);const sc=Math.min(1,960/tot);
+ ctx.save();ctx.translate(W/2,y);ctx.scale(sc,sc);let x=-tot/2;parts.forEach((p,j)=>{const cur=t>=c[j].st;const key=KEY.test(p);ctx.save();ctx.translate(x+widths[j]/2,0);const b=t>=c[j].st&&t<c[j].en?pop((t-c[j].st)/.12):0;ctx.scale(1+.08*b,1+.08*b);
+  ctx.shadowColor='rgba(0,0,0,.85)';ctx.shadowBlur=18;ctx.shadowOffsetY=4;txt(p,0,4,size,key&&cur?GOLD:(cur?'#ffffff':'rgba(255,255,255,.45)'),'center','G',700);ctx.restore();x+=widths[j]+sp;});ctx.restore();}
+function seriesTag(){ctx.save();const s='WHY? #31';ctx.font='700 34px G';const w=ctx.measureText(s).width+50;ctx.fillStyle='rgba(30,6,12,.62)';ctx.beginPath();ctx.roundRect(W/2-w/2,72,w,58,29);ctx.fill();ctx.strokeStyle=GOLD;ctx.lineWidth=2.5;ctx.stroke();txt(s,W/2,102,34,CREAM,'center','G',700);ctx.restore();}
+function powerCard(t,k){if(k<=0)return;const kk=pop(k);ctx.save();ctx.translate(W/2,1240);ctx.scale(kk,kk);ctx.fillStyle='rgba(30,6,12,.88)';ctx.beginPath();ctx.roundRect(-430,-130,860,260,28);ctx.fill();ctx.strokeStyle=GOLD;ctx.lineWidth=3;ctx.stroke();
+ const sw=ease(clamp((t-tAn-.6)/.6));txt('KITCHEN',-250,-60,44,sw<.5?CREAM:'rgba(255,244,226,.35)','center','P',800);txt('ENGINE',250,-60,44,sw>.5?GOLD:'rgba(242,193,78,.4)','center','P',800);
+ txt('the gut',-250,10,34,'rgba(255,244,226,.7)','center','G',500);txt('the muscles',250,10,34,'rgba(255,244,226,.85)','center','G',500);
+ ctx.fillStyle='#2a1016';ctx.beginPath();ctx.roundRect(-90,40,180,60,30);ctx.fill();const kx=lerp(-60,60,sw);ctx.fillStyle=sw>.5?GOLD:'#8a7a70';ctx.beginPath();ctx.arc(kx,70,24,0,7);ctx.fill();
+ ctx.strokeStyle=GOLD;ctx.lineWidth=5;ctx.setLineDash([12,10]);ctx.lineDashOffset=-t*60;ctx.beginPath();ctx.moveTo(-130,70);ctx.lineTo(-100,70);ctx.moveTo(100,70);ctx.lineTo(130,70);ctx.stroke();ctx.restore();}
+
+// paths for blood cells
+const flowPaths=vCurves.slice(0,6);
+window.renderAt=function(t){
+ const inBS=t>=tSt&&t<tAd, inAD=t>=tAd&&t<tWt;
+ ST.visible=!inBS;BS.visible=inBS;scene.fog=inBS?FOGB:FOGS;sKey.castShadow=!inBS&&!inAD;spot.castShadow=inBS;
+ const mech=t>=tMe&&t<tPay;
+ // blood state: 1 = rich, 0 = drained
+ const drainHook=t<tSt?1-.75*ease(clamp((t-1.6)/1.2)):1;
+ const pinch=mech?ease(clamp((t-tPin)/.8)):t>=tPay?1:0;
+ const blood=t<tSt?drainHook:(1-.8*pinch);
+ vesM.emissiveIntensity=.08+.4*blood;vesM.color.set(blood>.5?'#b3122a':'#9a3a48');stomachM.emissiveIntensity=.12*blood;stomachM.color.setRGB(lerp(.78,.94,blood),lerp(.68,.64,blood),lerp(.66,.6,blood));
+ rings.forEach((r,i)=>{r.visible=mech||t>=tPay;const k=clamp(pinch*1.2-i*.1);r.scale.setScalar(lerp(1.6,.55,k));});
+ trunk.scale.set(1,1,1);
+ // blood cells
+ const nAorta=60,nGut=60,nMus=50;let idx=0;
+ for(let i=0;i<nAorta;i++){const hr=mech?lerp(1,2.4,clamp((t-tMe-1.2)/2)):t>=tPay?1.6:1;const u=((t*.35*hr+i/nAorta)%1);const p=aortaC.getPointAt(1-u);dm.position.copy(p).add(V(Math.sin(i*2.3)*.2,0,Math.cos(i*1.7)*.2));dm.rotation.set(t*.7+i,i,t*.5);dm.scale.setScalar(1);dm.updateMatrix();rbc.setMatrixAt(idx++,dm.matrix);}
+ for(let i=0;i<nGut;i++){const c=i%2===0?trunkC:flowPaths[(i>>1)%flowPaths.length];const sp=lerp(.08,.55,blood);const u=((t*sp+hash(i,7))%1);const vis=hash(i,8)<lerp(.15,1,blood);const p=c.getPointAt(u);dm.position.copy(p);dm.rotation.set(t+i,i*.5,0);dm.scale.setScalar(vis?(c===trunkC?.9:.55):0);dm.updateMatrix();rbc.setMatrixAt(idx++,dm.matrix);}
+ const reroute=mech?ease(clamp((t-tRe)/1.2)):t>=tPay?1:0;
+ for(let i=0;i<nMus;i++){const u=((t*.45+i/nMus)%1);const p=musC.getPointAt(u);dm.position.copy(p).add(V(0,Math.sin(i*3.1)*.06,Math.cos(i*2.1)*.06));dm.rotation.set(t+i,i,0);dm.scale.setScalar(hash(i,11)<lerp(.15,1,reroute)?.8:0);dm.updateMatrix();rbc.setMatrixAt(idx++,dm.matrix);}
+ for(;idx<NR;idx++){dm.scale.setScalar(0);dm.updateMatrix();rbc.setMatrixAt(idx,dm.matrix);}rbc.instanceMatrix.needsUpdate=true;
+ rbc.visible=t>=tMe;
+ aorta.visible=musArt.visible=muscle.visible=t>=tMe;
+ fibM.forEach((m,i)=>{m.emissiveIntensity=reroute*(.25+.15*Math.sin(t*9+i));});
+ muscle.scale.set(1+.06*reroute*Math.sin(t*6),1,1+.06*reroute*Math.sin(t*6));
+ // stomach breathing / churn
+ stomach.scale.setScalar(1+.012*Math.sin(t*2.2));
+ // butterflies
+ const flyOut=t<tSt?.25+.75*clamp(t/3.0):0, flyBack=t>=tBf?clamp((t-tBf)/2.6):0;
+ const fk=Math.max(flyOut,flyBack);
+ flies.forEach((f,i)=>{const on=fk>0&&(i<(flyBack>0?14:10));f.holder.visible=on;if(!on)return;const s=f.seed;const st=surfPt(.35+.3*hash(s,1),hash(s,2)*6.28,1.0);const dir=V((hash(s,3)-.5)*1.6,.2+hash(s,4)*.9,.9+hash(s,5)*.8).normalize();const d=fk*(2.0+4.0*hash(s,6));
+  f.holder.position.copy(st).add(dir.multiplyScalar(d)).add(V(Math.sin(t*2+s)*.3*fk,Math.sin(t*3.1+s*2)*.25*fk,0));
+  f.holder.rotation.set(.2*Math.sin(t*2+s),Math.atan2(dir.x,dir.z)+.6*Math.sin(t+s),.25*Math.sin(t*1.7+s));
+  const fl=Math.sin(t*(16+4*hash(s,7))+s*3);f.L.rotation.x=.9*fl;f.R.rotation.x=-.9*fl;});
+ // nerve sparks over the stomach wall (payoff)
+ const pay=t>=tPay;sparks.forEach((s,i)=>{s.visible=pay;if(!pay)return;const u=((t*.6+i/22)%1);s.position.copy(surfPt(.15+.7*u,(i/22)*6.28+t*.8,1.06));s.material.opacity=.6+.4*Math.sin(t*12+i);});
+ // adrenal squirt
+ if(inAD){const k=clamp((t-tAd)/.25);adM.emissiveIntensity=.15+.35*k*(.6+.4*Math.sin(t*14));drops.forEach((d,i)=>{const u=((t-tAd)*.9+hash(i,1))%1;const a=hash(i,2)*6.28;const sp=.8+hash(i,3)*1.6;d.position.set(.15+Math.cos(a)*u*sp*1.6,2.6+u*sp*2.2-u*u*1.2,Math.sin(a)*u*sp*.9);d.scale.setScalar(k*(1-u*.4));});}
+ {const p=dust.geometry.attributes.position,b=dust.userData.base;for(let i=0;i<p.count;i++)p.setXYZ(i,b[i*3]+Math.sin(t*.4+i)*.15,b[i*3+1]+Math.sin(t*.25+i*1.7)*.2,b[i*3+2]+Math.cos(t*.3+i)*.15);p.needsUpdate=true;}
+ {const p=motes.geometry.attributes.position,b=motes.userData.base;for(let i=0;i<p.count;i++)p.setXYZ(i,b[i*3]+Math.sin(t*.3+i)*.2,b[i*3+1]+((t*.15+hash(i,5)*18)%18)-9-b[i*3+1]*0,b[i*3+2]);p.needsUpdate=true;}
+ if(inBS){const v=Math.max(3,10-Math.floor((t-tSt)/.55));if(v!==cueV){cueV=v;drawCue(v);}}
+ // camera
+ let cp,cl,fov=34;const hx=Math.sin(t*1.1)*.03,hy=Math.cos(t*.93)*.025;
+ if(t<tSt){const k=ease(clamp(t/tSt));cl=V(.1,lerp(.4,.9,k),0);cp=V(lerp(2.2,.8,k),lerp(.8,1.4,k),lerp(16.5,13.0,k));fov=lerp(36,33,k);}
+ else if(inBS){const k=ease(clamp((t-tSt)/(tAd-tSt)));cl=V(300+lerp(.0,.2,k),lerp(3.0,3.5,k),1.2);cp=V(300+lerp(3.0,1.2,k),lerp(2.6,3.4,k),lerp(15.5,10.5,k));fov=lerp(36,32,k);}
+ else if(inAD){const k=ease(clamp((t-tAd)/(tWt-tAd)));cl=V(0,-30+lerp(1.0,1.2,k),0);const a=lerp(-.5,.15,k);cp=V(Math.sin(a)*lerp(10.5,12.5,k),-30+lerp(2.0,2.6,k),Math.cos(a)*lerp(10.5,12.5,k));fov=34;}
+ else if(t<tMe){cl=V(0,.5,0);cp=V(1.2,1.2,14.5);fov=33;}
+ else if(t<tPay){const k=ease(clamp((t-tMe)/(tPay-tMe)));const a=lerp(.35,-.55,k);const r=lerp(21,22.5,k);cl=V(lerp(.0,.5,k),lerp(.2,-.4,k),-.4);cp=V(Math.sin(a)*r+.4,lerp(1.5,3.2,k),Math.cos(a)*r);fov=36;}
+ else{const k=ease(clamp((t-tPay)/(tE-tPay+1.8)));cl=V(0,lerp(.6,1.2,k),0);cp=V(lerp(2.5,.4,k),lerp(1.6,2.4,k),lerp(13,24,k));fov=lerp(32,38,k);}
+ cp.add(V(hx,hy,0));
+ camera.fov=fov;camera.updateProjectionMatrix();camera.position.copy(cp);camera.lookAt(cl);camera.updateMatrixWorld();
+ bloom.strength=inAD?.35:inBS?.3:.22;
+ composer.render();
+ // zoom-through cut (radial zoom blur) stage→adrenal
+ const zb=Math.max(0,1-Math.abs(t-tAd)/.2);
+ const frz=t>=tWt&&t<tMe;
+ if(zb>0){ctx.drawImage(glc,0,0);ctx.save();for(let i=1;i<=6;i++){const s=1+i*.05*zb;ctx.globalAlpha=.22;ctx.drawImage(glc,W/2-W*s/2,H*.45-H*s*.45,W*s,H*s);}ctx.restore();}
+ else if(frz){ctx.save();ctx.filter='grayscale(1) contrast(1.15) brightness(.9)';ctx.drawImage(glc,0,0);ctx.restore();}
+ else ctx.drawImage(glc,0,0);
+ {const vg=ctx.createRadialGradient(W/2,H*.48,H*.25,W/2,H*.5,H*.78);vg.addColorStop(0,'rgba(4,2,3,0)');vg.addColorStop(1,'rgba(4,2,3,.6)');ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);}
+ [tSt,tMe,tPay].forEach(tt=>{const u=Math.abs(t-tt)/.2;if(u<1){ctx.save();ctx.globalAlpha=(1-u)*(1-u)*.8;ctx.fillStyle='#fff6e8';ctx.fillRect(0,0,W,H);ctx.restore();}});
+ const L=(a,d=0.4)=>clamp((t-a)/d);
+ if(t<tSt){const o=1-clamp((t-tSt+.3)/.25);ctx.save();ctx.globalAlpha=o;const gr=ctx.createLinearGradient(0,150,0,640);gr.addColorStop(0,'rgba(4,2,3,.75)');gr.addColorStop(1,'rgba(4,2,3,0)');ctx.fillStyle=gr;ctx.fillRect(0,150,W,490);
+  txt('Why you get',W/2,270,92,CREAM,'center','P',800);txt('BUTTERFLIES',W/2,400,128,GOLD,'center','P',800);ctx.restore();
+  marquee(W/2,1300,'blood: draining',L(1.7,.35)*o,{size:56,t});}
+ if(inBS){marquee(W/2,330,'10 seconds to go',L(tSt+.3),{sub:'heart pounding, palms sweaty',t});}
+ if(inAD){marquee(W/2,330,'Adrenaline',L(tAd+.15),{sub:'your adrenal glands fire',t});}
+ if(frz){const k=pop(clamp((t-tWt-.05)/.3));ctx.save();ctx.translate(W/2,760);ctx.scale(k,k);ctx.shadowColor='rgba(0,0,0,.6)';ctx.shadowBlur=30;txt('?',0,0,360,GOLD,'center','P',800);ctx.restore();marquee(W/2,330,'Why starve the gut?',L(tWt+.15),{size:56,t});}
+ if(mech){if(t<tAn+0.2)marquee(W/2,330,'Fight or flight',L(tMe+.25),{sub:t<tPin?'heart racing':t<tRe?'gut vessels pinched shut':'blood rerouted to muscles',t});
+  if(t<tPin+.6){const bpm=Math.round(lerp(72,140,clamp((t-tMe-1.2)/2.2)));const k=pop(L(tMe+1.0,.35));ctx.save();ctx.translate(W/2,1250);ctx.scale(k,k);ctx.fillStyle='rgba(30,6,12,.86)';ctx.beginPath();ctx.roundRect(-260,-95,520,190,40);ctx.fill();ctx.strokeStyle=GOLD;ctx.lineWidth=3;ctx.stroke();const b=1+.12*Math.max(0,Math.sin(t*bpm/60*Math.PI*2));ctx.save();ctx.translate(-150,0);ctx.scale(b,b);ctx.fillStyle='#ff4a5e';ctx.beginPath();ctx.moveTo(0,40);ctx.bezierCurveTo(-70,-5,-45,-60,0,-28);ctx.bezierCurveTo(45,-60,70,-5,0,40);ctx.fill();ctx.restore();txt(String(bpm),50,-12,96,CREAM,'center','P',800);txt('BEATS / MIN',50,60,28,GOLD,'center','G',700);ctx.restore();}
+  else marquee(W/2,330,'Power cut',L(tAn+.2),{sub:'the gut is put on hold',t});
+  if(t>tPin+.2&&t<tAn){const p=project(rings[1].position);const k=L(tPin+.2,.3);ctx.save();ctx.globalAlpha=k;ctx.strokeStyle=GOLD;ctx.lineWidth=4;ctx.beginPath();ctx.arc(p.x,p.y,70+8*Math.sin(t*8),0,7);ctx.stroke();txt('SQUEEZE',p.x,p.y-110,40,GOLD,'center','G',700);ctx.restore();}
+  if(t>tRe+.4&&t<tAn){const p=project(muscle.position.clone());const k=L(tRe+.4,.3);ctx.save();ctx.globalAlpha=k;txt('MUSCLES',Math.min(W-170,p.x),p.y-260,44,CREAM,'center','P',800);ctx.restore();}
+  powerCard(t,L(tAn,.35));}
+ if(t>=tPay&&t<tBf){marquee(W/2,330,'Nerves sense the drop',L(tPay+.2),{sub:'digestion slows down',t});}
+ if(t>=tBf&&t<tE){marquee(W/2,330,'= Butterflies',L(tBf+.2),{sub:'harmless: your body getting ready',t});}
+ if(t>=tE){const k=pop(clamp((t-S[5].start+.05)/.35));ctx.save();ctx.translate(W/2,760);ctx.scale(k,k);ctx.fillStyle='rgba(30,6,12,.9)';ctx.beginPath();ctx.roundRect(-420,-150,840,300,40);ctx.fill();ctx.strokeStyle=GOLD;ctx.lineWidth=4;ctx.stroke();txt('Follow',0,-40,140,CREAM,'center','P',800);txt('for a new Why every day',0,80,46,GOLD,'center','G',700);ctx.restore();}
+ seriesTag();
+ drawCaption(t);
+ return out.toDataURL('image/jpeg',0.9);
+};
+window.READY=true;
+</script></body></html>
