@@ -66,6 +66,11 @@ python3 render.py videos/<slug> stills 2,10,20   # check frames before the full 
 - Facts must be checked with a web search before narration.
 - Owner decisions 30 Nov 2026: no repeat topics (see "Made topics" in SCHEDULE.md), at least one body-"why" topic a day, no blocky/low-poly/flatShading shapes (smooth high-segment geometry, physical materials, anatomical cutaways), first surprising fact in sentence 2 and a visual change every ≤2 s in seconds 3-10, 35-45 s (owner, 6 Dec 2026: longer, clearer, cover the whole topic step by step; was 20-25 s), a "WHY? #NN" tag from frame 0, and a short "Follow for a new Why every day." ending.
 
+## Audio (owner, 7 Dec 2026: no hiss at the start)
+
+- After `muzik_ekle.py`, run `./ses_temizle.sh videos/<slug>` and publish `final_c.mp4` (de-esser, soft high shelf, 40 ms fade-in, -14 LUFS).
+- No noise-based SFX in the first seconds (earshot "drain", "wind", "rain", "static" are broadband hiss). Before using a new sample, check its energy above 4 kHz; keep hiss-like ones (> ~10 %) out of the hook. v34's "drain" sample was the hiss the owner heard and was removed.
+
 ## Schedule
 
 `SCHEDULE.md` lists every posting slot and its status; take the first free 13:00/19:00 New York slot (see the table there).

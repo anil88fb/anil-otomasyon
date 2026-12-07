@@ -48,7 +48,7 @@ Note (24 Nov): the nuxtjs repo could not be attached in the scheduled run (no ad
 | 6 Dec 2026 (Sun) | 13:00 | 6 Dec 21:00 | WHY? #31 — Why Do We Get Butterflies in the Stomach? | videos/v31-why-butterflies-stomach | published (25 s cut) (https://www.youtube.com/watch?v=bpZVY0nTPbg) |
 | 6 Dec 2026 (Sun) | 19:00 | 7 Dec 03:00 | WHY? #32 — What If You Didn't Sleep for a Week? | videos/v32-what-if-no-sleep-week | scheduled by Claude (https://www.youtube.com/watch?v=yRGEMQXUZ2M) |
 | 7 Dec 2026 (Mon) | 13:00 | 7 Dec 21:00 | WHY? #33 — Why Does Your Stomach Growl? | videos/v33-why-stomach-growl | scheduled by Claude (https://www.youtube.com/watch?v=nsM5n2aUi6g) |
-| 7 Dec 2026 (Mon) | 19:00 | 8 Dec 03:00 | WHY? #34 — What If the Ocean Disappeared? | videos/v34-what-if-ocean-disappeared | scheduled by Claude (https://www.youtube.com/watch?v=Q6HBz5s6hNo) |
+| 7 Dec 2026 (Mon) | 19:00 | 8 Dec 03:00 | WHY? #34 — What If the Ocean Disappeared? | videos/v34-what-if-ocean-disappeared | scheduled by Claude (https://www.youtube.com/watch?v=NopEncAu4vE) — audio-fixed re-upload; first upload Q6HBz5s6hNo left private |
 
 Note (6 Dec): the slots 3 Dec 19:00 – 5 Dec 19:00 New York were left empty (no run produced videos for them); they are in the past, so the 6 Dec run took the first future slots.
 
