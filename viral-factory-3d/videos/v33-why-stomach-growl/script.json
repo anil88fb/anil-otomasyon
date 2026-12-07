@@ -1,0 +1,11 @@
+{"voice":"bm_lewis","speed":1.15,"lines":[
+{"say":"Your stomach growls loudest when there's nothing in it at all.","caption":"Empty","pause_before":0.05},
+{"say":"And most of that roar isn't even your stomach. It echoes up from your intestines.","caption":"Intestines"},
+{"say":"Eleven a.m., a silent meeting, and your belly goes off like a lion.","caption":"Meeting"},
+{"say":"Wait... why is an empty gut so loud?","caption":"Wait"},
+{"say":"You see, about two hours after a meal, your gut muscles start a squeezing wave.","caption":"Wave"},
+{"say":"It's a cleaning crew, sweeping leftover crumbs and bacteria down the pipe.","caption":"Sweep"},
+{"say":"With no food to muffle it, gas and fluid gurgle like water in an empty drainpipe.","caption":"Gurgle"},
+{"say":"The sweep comes back every ninety minutes or so, while a hormone called ghrelin tells your brain: eat.","caption":"Ghrelin"},
+{"say":"So that embarrassing roar? It's your gut cleaning up after lunch.","caption":"Lunch"},
+{"say":"Follow for a new Why every day.","caption":"Follow","pause_before":0.25}]}

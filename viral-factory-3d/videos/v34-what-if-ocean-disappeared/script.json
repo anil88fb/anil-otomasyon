@@ -1,0 +1,52 @@
+{
+ "voice": "af_kore",
+ "speed": 1.2,
+ "lines": [
+  {
+   "say": "Drain every ocean, and Earth's longest mountain range finally sees the sun.",
+   "caption": "Drain",
+   "pause_before": 0.05
+  },
+  {
+   "say": "It's the mid-ocean ridge: sixty-five thousand kilometres of mountains, wrapped around the planet.",
+   "caption": "Ridge"
+  },
+  {
+   "say": "Seventy-one percent of Earth becomes a dry basin, eleven kilometres deep at the Mariana Trench.",
+   "caption": "Trench"
+  },
+  {
+   "say": "Wait... couldn't we just move down there?",
+   "caption": "Wait"
+  },
+  {
+   "say": "You see, the ocean is Earth's air conditioner, soaking up about ninety percent of the extra heat we trap.",
+   "caption": "Heat"
+  },
+  {
+   "say": "Without it, days bake and nights freeze, like a desert everywhere.",
+   "caption": "Desert"
+  },
+  {
+   "say": "The rain stops too, because most rain starts as ocean water.",
+   "caption": "Rain"
+  },
+  {
+   "say": "And the tiny plankton that make half our oxygen? Gone.",
+   "caption": "Oxygen"
+  },
+  {
+   "say": "What's left is salt: enough to cover all the land, forty storeys deep.",
+   "caption": "Salt"
+  },
+  {
+   "say": "We'd finally reach the bottom of the sea, and find nothing to drink.",
+   "caption": "Drink"
+  },
+  {
+   "say": "Follow for a new Why every day.",
+   "caption": "Follow",
+   "pause_before": 0.25
+  }
+ ]
+}
