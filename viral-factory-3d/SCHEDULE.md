@@ -49,7 +49,7 @@ Note (24 Nov): the nuxtjs repo could not be attached in the scheduled run (no ad
 | 6 Dec 2026 (Sun) | 19:00 | 7 Dec 03:00 | WHY? #32 — What If You Didn't Sleep for a Week? | videos/v32-what-if-no-sleep-week | scheduled by Claude (https://www.youtube.com/watch?v=yRGEMQXUZ2M) |
 | 7 Dec 2026 (Mon) | 13:00 | 7 Dec 21:00 | (empty — #33 moved to 8 Dec for the audio fix; first upload nsM5n2aUi6g left private) | — | cancelled |
 | 7 Dec 2026 (Mon) | 19:00 | 8 Dec 03:00 | WHY? #34 — What If the Ocean Disappeared? | videos/v34-what-if-ocean-disappeared | scheduled by Claude (https://www.youtube.com/watch?v=NopEncAu4vE) — audio-fixed re-upload; first upload Q6HBz5s6hNo left private |
-| 8 Dec 2026 (Tue) | 13:00 | 8 Dec 21:00 | WHY? #33 — Why Does Your Stomach Growl? | videos/v33-why-stomach-growl | booked: audio-fixed re-upload (shorts-media/v33-why-stomach-growl-v2.mp4, vidIQ draft ebf93ddd) after the vidIQ upload limit resets on 8 Dec 08:00 UTC |
+| 8 Dec 2026 (Tue) | 13:00 | 8 Dec 21:00 | WHY? #33 — Why Does Your Stomach Growl? | scheduled by Claude (https://www.youtube.com/watch?v=pZUpHzGG00Q) — audio-fixed re-upload |
 | 8 Dec 2026 (Tue) | 19:00 | 9 Dec 03:00 | WHY? #35 — Why Do Bruises Change Color? | videos/v35-why-bruises-change-color | scheduled by Claude (https://www.youtube.com/watch?v=PavDiuTX9WI) |
 | 9 Dec 2026 (Wed) | 13:00 | 9 Dec 21:00 | WHY? #36 — What If You Could Breathe Underwater? | videos/v36-what-if-breathe-underwater | scheduled by Claude (https://www.youtube.com/watch?v=Pb4KyWdqa7o) |
 
