@@ -1,6 +1,6 @@
 ---
 name: parody-short
-description: Comedy shorts about a group's own life - a team's launch, quarter end, office move or leaving do; a club's season; a class's year; a family's Christmas - or about a shared topic everyone recognises (video calls, the return to the office), told in a borrowed genre (80s action intro, creature feature, Dickens Christmas ad, heist, nature documentary) and starring the group's real, animated photos or an invented cast. Covers mining the group's own context for in-jokes (chat, email, calendars, shared docs, plus domain tools like a CRM, helpdesk or git), mapping a genre's beats onto the real event, costuming and animating photos (image_edit then LTX), and per-genre look and sound. Use when someone asks for a fun, parody, spoof, holiday or "for the giggles" video about their team, colleagues, club, class or family, a party or all-hands video, or wants people's photos animated into a story.
+description: "Comedy parody shorts in a borrowed genre about a group or shared topic, with animated photos or an invented cast."
 ---
 
 > **Bundled tools:** the `tools/*.py` scripts this skill refers to are included in this skill's own `tools/` folder (copied from digitalsamba/claude-code-video-toolkit). Run them from there, e.g. `python3 <this-skill-dir>/tools/<script>.py`, or copy them into the project's `tools/` folder first.

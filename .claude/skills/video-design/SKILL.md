@@ -1,6 +1,6 @@
 ---
 name: video-design
-description: Visual design for videos - colour by act, type scale, chart and layout rules for 16:9 and 9:16 scenes, a design.md handoff that any design skill can fill, and a contact-sheet critique of the render. Use when designing or refining how a video looks (title cards, data scenes, slides, a whole video's palette), when a scene looks generic or busy, when choosing colours for a video, or when /design or /scene-review asks for visual work. Works on its own with a brand, or takes direction from a design source such as taste-skill, Anthropic's frontend-design, or the user's own design skill.
+description: "Visual design for videos: colour, type, layouts for 16:9 and 9:16, and review of a render's look."
 ---
 
 > **Bundled tools:** the `tools/*.py` scripts this skill refers to are included in this skill's own `tools/` folder (copied from digitalsamba/claude-code-video-toolkit). Run them from there, e.g. `python3 <this-skill-dir>/tools/<script>.py`, or copy them into the project's `tools/` folder first.

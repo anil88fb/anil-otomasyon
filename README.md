@@ -4,7 +4,7 @@ Anıl Otomasyon
 
 ## Claude becerileri
 
-`.claude/skills/` klasöründe 30 beceri var (Aralık 2026'da limit tasarrufu için video, Shorts, tasarım ve sosyal medya dışındakiler kaldırıldı). Claude Code bu depoda açıldığında bunları otomatik olarak tanır. Aynı beceriler `anil-otomasyon` eklentisi olarak Claude hesabına da yüklüdür.
+`.claude/skills/` klasöründe 29 beceri var (Aralık 2026'da limit tasarrufu için video, Shorts, tasarım ve sosyal medya dışındakiler kaldırıldı). Claude Code bu depoda açıldığında bunları otomatik olarak tanır. Aynı beceriler `anil-otomasyon` eklentisi olarak Claude hesabına da yüklüdür.
 
 | Beceri | Kaynak |
 |---|---|
@@ -27,7 +27,6 @@ Anıl Otomasyon
 | `parody-short` | digitalsamba/claude-code-video-toolkit |
 | `pulse` | alirezarezvani/claude-skills |
 | `remotion-captions` | remotion-dev/skills |
-| `remotion-maps` | remotion-dev/skills |
 | `remotion-markup` | remotion-dev/skills |
 | `remotion-render` | remotion-dev/skills |
 | `remotion-studio` | remotion-dev/skills |

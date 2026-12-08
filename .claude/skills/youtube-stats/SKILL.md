@@ -1,6 +1,6 @@
 ---
 name: youtube-stats
-description: How published videos are doing on YouTube, and what to learn from it. Views, likes, comments and subscribers per video, plus watch time, retention and traffic sources (Shorts feed, search, external) with the Analytics scope, saved as snapshots so trends show; GitHub traffic beside it to see whether YouTube sends people to the repo. Use when asked how a video or the channel is doing, which title, cover or genre worked, whether to make more of something, or for a weekly stats check.
+description: "How published YouTube videos and the channel are doing: views, retention, traffic sources, trends, what worked."
 ---
 
 > **Bundled tools:** the `tools/*.py` scripts this skill refers to are included in this skill's own `tools/` folder (copied from digitalsamba/claude-code-video-toolkit). Run them from there, e.g. `python3 <this-skill-dir>/tools/<script>.py`, or copy them into the project's `tools/` folder first.

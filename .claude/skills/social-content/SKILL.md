@@ -1,6 +1,6 @@
 ---
 name: "social-content"
-description: "Write a LinkedIn post, X thread, Instagram, TikTok or Facebook post with each platform's hook, length and format. Use whenever the user wants a post or thread, or one idea for several platforms."
+description: "Write a post or thread for Instagram, TikTok, X, LinkedIn or Facebook with each platform's format."
 license: MIT
 metadata:
   version: 1.0.0

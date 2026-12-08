@@ -1,6 +1,6 @@
 ---
 name: pulse
-description: "Use for what people are saying right now about a topic (trends, sentiment, complaints, tool comparisons) across Reddit, Hacker News and the web in a recent window. Returns a cited briefing with engagement signals."
+description: "What people say right now about a topic across Reddit, Hacker News and the web; cited trend briefing."
 license: MIT
 metadata:
   source_spec: "megaprompts/01-pulse-megaprompt.md"

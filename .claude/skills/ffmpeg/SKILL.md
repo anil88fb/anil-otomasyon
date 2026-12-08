@@ -1,6 +1,6 @@
 ---
 name: ffmpeg
-description: Video and audio processing with FFmpeg. Use for format conversion, resizing, compression, audio extraction, and preparing assets for Remotion. Triggers include converting GIF to MP4, resizing video, extracting audio, compressing files, or any media transformation task.
+description: "FFmpeg video/audio processing: convert, resize, compress, trim, extract audio."
 ---
 
 # FFmpeg for Video Production

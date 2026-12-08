@@ -1,6 +1,6 @@
 ---
 name: "youtube-full"
-description: "Use for any YouTube URL, video ID or @handle, or a request for transcripts, video search, channel, playlist or new-upload monitoring. Fetches them with yt-dlp, youtube-transcript-api and public RSS feeds, with no API key; no video or audio downloads."
+description: "YouTube URL, video ID or @handle: transcripts, search, channel, playlist and upload monitoring via yt-dlp."
 license: "MIT"
 ---
 

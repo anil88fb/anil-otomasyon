@@ -1,6 +1,6 @@
 ---
 name: "browser-automation"
-description: "Automate a browser: scrape websites, fill forms, pull structured data from web pages. Use whenever the user wants to grab data from a site, fill a web form or extract a table. Browser testing: playwright-pro."
+description: "Automate a browser: scrape sites, fill forms, extract tables and data."
 ---
 
 # Browser Automation - POWERFUL

@@ -1,6 +1,6 @@
 ---
 name: music-to-video
-description: 'Use when the user has a music track (an audio file, or a video to pull audio from) and wants a beat-synced HyperFrames video, calm to hard-hitting. The music drives everything: one analyzer reads it once, the orchestrator lays out the frames and fills a per-frame plan, and one sub-agent builds each frame. Typography and templates are the floor - a complete video needs zero assets - but any images or videos the user supplies are cut into the frames on the same beat grid (beat-cut / ken-burns). The genre (lyric video, slideshow, kinetic promo) falls out of the per-frame choices; the pipeline never branches on it.'
+description: "Make a beat-synced HyperFrames video from a music track (lyric video, slideshow, kinetic promo)."
 ---
 
 # music-to-video — one music-grounded, beat-synced video workflow

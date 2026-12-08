@@ -1,6 +1,6 @@
 ---
 name: video-content-strategist
-description: "Use for video strategy, scripts, YouTube SEO, short-form pipelines (Reels, TikTok, Shorts) or turning long content into video, before scripting. Sets hooks, structure and repurposing per platform."
+description: "Video strategy, scripts, hooks, YouTube SEO and Shorts/Reels/TikTok pipelines."
 ---
 
 # Video Content Strategist

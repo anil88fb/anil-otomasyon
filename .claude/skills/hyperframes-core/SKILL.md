@@ -1,6 +1,6 @@
 ---
 name: hyperframes-core
-description: The HyperFrames composition contract - build one renderable project. Use for composition structure, the `data-*` timing attributes, `class="clip"`, tracks, sub-compositions, variables, framework-owned media playback, deterministic-render rules, and validation. Read before writing composition HTML.
+description: "HyperFrames composition contract: HTML structure, data-* timing, clips, tracks, deterministic render rules."
 ---
 
 # HyperFrames Core

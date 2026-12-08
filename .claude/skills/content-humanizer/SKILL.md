@@ -1,6 +1,6 @@
 ---
 name: "content-humanizer"
-description: "Make a draft sound less like AI: fix generic, robotic text with rhythm, specifics, personality and brand voice. Use whenever the user says copy sounds like ChatGPT, bland or stiff, or not like them."
+description: "Rewrite AI-sounding text to sound natural and human."
 license: MIT
 metadata:
   version: 1.0.0

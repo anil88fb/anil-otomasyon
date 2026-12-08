@@ -1,6 +1,6 @@
 ---
 name: "social-media-manager"
-description: "Plan social media: strategy, content calendar, community management, follower growth. Use whenever the user asks what to post and when, or how to grow followers. Single posts: social-content."
+description: "Plan social media: strategy, content calendar, follower growth."
 license: MIT
 metadata:
   version: 1.0.0

@@ -1,6 +1,6 @@
 ---
 name: hyperframes-media
-description: Audio and media assets for HyperFrames compositions, produced by one shared audio engine (`scripts/audio.mjs`) - multi-provider TTS (HeyGen / ElevenLabs / Kokoro local), background music + sound effects (HeyGen audio-library retrieval by default, with local Lyria / MusicGen BGM generation and a bundled SFX library as the no-credential fallback), Whisper transcription, background removal, and caption authoring. Use for voiceover / TTS, BGM, SFX / sound effects, transcription, captions / subtitles / lyrics / karaoke / per-word styling, voice + provider selection, and music-mood prompting.
+description: "HyperFrames audio and media: TTS voiceover, music, sound effects, transcription, captions."
 ---
 
 > **Before installing:** the BGM/TTS scripts can run `pip install` (e.g. google-genai, MusicGen and its PyTorch dependencies) quietly when a dependency is missing. Tell the user what will be installed and get their OK before running them on their machine.
