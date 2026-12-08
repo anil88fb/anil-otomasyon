@@ -1,0 +1,52 @@
+{
+ "voice": "am_adam",
+ "speed": 1.18,
+ "lines": [
+  {
+   "say": "Even with gills, you could suffocate in the ocean.",
+   "caption": "Gills",
+   "pause_before": 0.05
+  },
+  {
+   "say": "Seawater holds over thirty times less oxygen than the same amount of air.",
+   "caption": "Oxygen"
+  },
+  {
+   "say": "Just resting, you'd need at least thirty-seven litres of water flowing past every minute.",
+   "caption": "Litres"
+  },
+  {
+   "say": "And water is about eight hundred times heavier than air.",
+   "caption": "Heavy"
+  },
+  {
+   "say": "Wait... then how do fish manage?",
+   "caption": "Wait"
+  },
+  {
+   "say": "You see, gills are a one-way street: in through the mouth, out through the sides.",
+   "caption": "OneWay"
+  },
+  {
+   "say": "Blood runs the opposite way, and can grab around eighty percent of the oxygen.",
+   "caption": "Counter"
+  },
+  {
+   "say": "Your lungs work like bellows, so you'd haul that heavy water in, and back out.",
+   "caption": "Bellows"
+  },
+  {
+   "say": "Water also steals heat about twenty-five times faster than air.",
+   "caption": "Heat"
+  },
+  {
+   "say": "Congratulations, you can breathe underwater. You just can't do anything else.",
+   "caption": "Else"
+  },
+  {
+   "say": "Follow for a new Why every day.",
+   "caption": "Follow",
+   "pause_before": 0.25
+  }
+ ]
+}

@@ -1,0 +1,52 @@
+{
+ "voice": "af_bella",
+ "speed": 1.18,
+ "lines": [
+  {
+   "say": "Your bruise changes color because something is eating it.",
+   "caption": "Eat",
+   "pause_before": 0.05
+  },
+  {
+   "say": "Bump your shin, and tiny blood vessels burst, spilling red blood under your skin.",
+   "caption": "Burst"
+  },
+  {
+   "say": "In a day or two, that trapped blood loses oxygen and looks blue-purple.",
+   "caption": "Purple"
+  },
+  {
+   "say": "Wait... then why does it turn green?",
+   "caption": "Wait"
+  },
+  {
+   "say": "You see, immune cells called macrophages arrive like a cleanup crew and swallow the stranded red cells.",
+   "caption": "Crew"
+  },
+  {
+   "say": "They take hemoglobin apart, and one leftover is biliverdin, which is green.",
+   "caption": "Green"
+  },
+  {
+   "say": "That step even releases a tiny puff of carbon monoxide.",
+   "caption": "Gas"
+  },
+  {
+   "say": "Next, biliverdin turns into bilirubin, which is yellow.",
+   "caption": "Yellow"
+  },
+  {
+   "say": "The iron gets packed away as a brown stain, fading after about two weeks.",
+   "caption": "Brown"
+  },
+  {
+   "say": "So the ugliest colors on your bruise mean it's getting better.",
+   "caption": "Better"
+  },
+  {
+   "say": "Follow for a new Why every day.",
+   "caption": "Follow",
+   "pause_before": 0.25
+  }
+ ]
+}
