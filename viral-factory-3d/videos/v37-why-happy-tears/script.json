@@ -1,0 +1,52 @@
+{
+ "voice": "af_sarah",
+ "speed": 1.17,
+ "lines": [
+  {
+   "say": "You can cry because you're too happy.",
+   "caption": "Happy",
+   "pause_before": 0.05
+  },
+  {
+   "say": "A wedding, a reunion, a winning goal, and suddenly your eyes are pouring.",
+   "caption": "Pouring"
+  },
+  {
+   "say": "Joy sets off your body's alarm: your heart can race past a hundred beats a minute.",
+   "caption": "Heart"
+  },
+  {
+   "say": "Your brain can't hold that much feeling for long.",
+   "caption": "Overflow"
+  },
+  {
+   "say": "Wait... why would joy make you cry?",
+   "caption": "Wait"
+  },
+  {
+   "say": "You see, your body hates extremes, like a thermostat fighting a heat wave.",
+   "caption": "Thermostat"
+  },
+  {
+   "say": "So it flips to the opposite: tears, a wobbly chin, a lump in your throat.",
+   "caption": "Flip"
+  },
+  {
+   "say": "Your calming nerves take over, and your heart slows back down.",
+   "caption": "Calm"
+  },
+  {
+   "say": "A Yale study found people who cry at happy news settle down faster.",
+   "caption": "Yale"
+  },
+  {
+   "say": "So those tears are a cooling fan. You're just crying to stay happy.",
+   "caption": "Fan"
+  },
+  {
+   "say": "Follow for a new Why every day.",
+   "caption": "Follow",
+   "pause_before": 0.25
+  }
+ ]
+}

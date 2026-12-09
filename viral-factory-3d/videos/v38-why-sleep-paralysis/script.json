@@ -1,0 +1,52 @@
+{
+ "voice": "bm_george",
+ "speed": 1.15,
+ "lines": [
+  {
+   "say": "You can wake up and still be paralyzed.",
+   "caption": "Paralyzed",
+   "pause_before": 0.05
+  },
+  {
+   "say": "Your eyes open, you can't move a finger, and a shadow stands in the corner.",
+   "caption": "Dark"
+  },
+  {
+   "say": "It's called sleep paralysis, and about eight in a hundred people get it.",
+   "caption": "Eight"
+  },
+  {
+   "say": "Wait... why would your body freeze?",
+   "caption": "Wait"
+  },
+  {
+   "say": "In dream sleep, your brain tells the spine to switch your muscles off.",
+   "caption": "Signal"
+  },
+  {
+   "say": "It's a safety lock so you don't act out your dreams, and it repeats every ninety minutes.",
+   "caption": "Lock"
+  },
+  {
+   "say": "Sometimes you wake up before the lock lets go: brain on, body still off.",
+   "caption": "Early"
+  },
+  {
+   "say": "Your dreaming brain then paints scary shapes onto the dark, and your chest feels heavy.",
+   "caption": "Paints"
+  },
+  {
+   "say": "It fades in seconds to a couple of minutes, and it isn't dangerous.",
+   "caption": "Fades"
+  },
+  {
+   "say": "You were awake. Your body just hadn't got the memo.",
+   "caption": "Memo"
+  },
+  {
+   "say": "Follow for a new Why every day.",
+   "caption": "Follow",
+   "pause_before": 0.25
+  }
+ ]
+}
