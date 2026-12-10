@@ -54,7 +54,7 @@ Note (24 Nov): the nuxtjs repo could not be attached in the scheduled run (no ad
 | 9 Dec 2026 (Wed) | 13:00 | 9 Dec 21:00 | WHY? #36 — What If You Could Breathe Underwater? | videos/v36-what-if-breathe-underwater | scheduled by Claude (https://www.youtube.com/watch?v=Pb4KyWdqa7o) |
 | 9 Dec 2026 (Wed) | 19:00 | 10 Dec 03:00 | WHY? #37 — Why Do We Cry When We're Happy? | videos/v37-why-happy-tears | scheduled by Claude (https://www.youtube.com/watch?v=zrd_rj0UE_Q) |
 | 10 Dec 2026 (Thu) | 13:00 | 10 Dec 21:00 | WHY? #38 — Why Do We Get Sleep Paralysis? | videos/v38-why-sleep-paralysis | scheduled by Claude (vidIQ post cffd245c) |
-| 10 Dec 2026 (Thu) | 19:00 | 11 Dec 03:00 | WHY? #39 — Why Do We Get Hangry? | videos/v39-why-we-get-hangry | STATUS39 |
+| 10 Dec 2026 (Thu) | 19:00 | 11 Dec 03:00 | WHY? #39 — Why Do We Get Hangry? | videos/v39-why-we-get-hangry | scheduled by Claude (https://www.youtube.com/watch?v=WkT0F_ynEZo) |
 
 Note (6 Dec): the slots 3 Dec 19:00 – 5 Dec 19:00 New York were left empty (no run produced videos for them); they are in the past, so the 6 Dec run took the first future slots.
 
