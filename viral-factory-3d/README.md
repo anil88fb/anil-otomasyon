@@ -61,12 +61,13 @@ python3 render.py videos/<slug> stills 2,10,20   # check frames before the full 
 | videos/v36-what-if-breathe-underwater | What If You Could Breathe Underwater? (WHY? #36) | decision-C look: sunlit sea (caustic sand, god rays, kelp, bubbles), glassy anatomical lungs with branching airways and feathery red gills under a vertigo dolly zoom; two glass flasks of O₂ molecules (air vs seawater), 37 glass litre bottles filling, brass balance tipping (800×); lofted iridescent fish with grayscale freeze-frame and see-through gill chamber (orbit), counter-current lamellae with blood cells, bellows breathing, heat drain turning blue, pull-back reveal on the seabed; dive-computer HUD pills, Bebas Neue + Sora; ~38 s; music: muzik.py **merak** | am_adam |
 | videos/v37-why-happy-tears | Why Do We Cry When We're Happy? (WHY? #37) | decision-C look: warm rose studio; glossy macro eye (veined sclera, iris texture, cornea transmission, skin lids, tears; vertigo dolly zoom, speed-ramp tear), anatomical heart + live ECG/BPM dial, glass beaker overflowing (grayscale freeze-frame WAIT), brushed-metal thermostat dial, lacrimal-gland cutaway orbit, glass tubes (Yale), cooling fan pull-back reveal; Playfair/Outfit; music: muzik.py **sakin** | af_sarah |
 | videos/v38-why-sleep-paralysis | Why Do We Get Sleep Paralysis? (WHY? #38) | decision-C look: moonlit bedroom (fabric duvet, wood floor, window shadow, shadow figure glitch), eye hook with vertigo dolly zoom, 100 glossy pebble-people (8 glow), freeze-frame WAIT, anatomical brain + spinal cord with nerve pulses and muscles going slack (orbit), brass padlock zoom-through to REM timeline, two glass bulbs (brain ON / body OFF) + memo, pull-back reveal; Anton/Space Grotesk; music: muzik.py **gerilim** | bm_george |
+| videos/v39-why-we-get-hangry | Why Do We Get Hangry? (WHY? #39) | decision-C look: black-marble kitchen counter under orange tile (procedural marble veins, clearcoat), empty lathe glass cookie jar + crumbs under a vertigo dolly zoom with a pulsing red light; chart-grow glass cylinders filling with glowing orange liquid (+37 % irritable, +34 % angry, Swami 2022); glossy anatomical brain (ridged gyri, cerebellum, vertex-painted) fed by glowing glucose streams with 2 % / 20 % dials; grayscale freeze-frame WAIT; flight through a wet blood vessel (biconcave red cells, glucose thinning, alarm glow, glucose dial 95→62 mg/dL); orbit around a glossy kidney + adrenal gland spraying gold/amber droplets (cortisol/adrenaline); brain front dims with a politeness battery; translucent brain with a red hypothalamus core radiating neuropeptide Y; brain glowing hot with STRESS ON / BRAKES OFF dials; pull-back reveal to a sandwich (bevelled bread slices, lettuce, tomato, cheese) on a porcelain plate; dark-amber pills with orange rims, Lilita One + Nunito; ~45 s; music: muzik.py **oyuncu** | am_onyx |
 
 ## Channel rules (standing decisions)
 
 - English, plain titles (no clickbait add-ons), no looping endings.
 - Each video gets its own look, palette, voice and music: change `voice` in script.json (af_heart, am_michael, bf_emma, bm_george, am_adam, af_bella …), the scene and the chord set in `sfx.py`.
-- 2 videos a day in total (no separate daily "5 facts" Short from 25 Nov 2026), at the US peak hours 13:00 and 19:00 America/New_York (= 21:00 and 03:00 Istanbul in winter), uploaded and scheduled through vidIQ.
+- 1 video a day (owner, 10 Dec 2026: the 13:00 New York / 21:00 Istanbul slot is stopped), at 19:00 America/New_York (= 03:00 Istanbul in winter), uploaded and scheduled through vidIQ.
 - Realistic look from v19 on: follow `REALISM.md` (PBR materials, environment reflections, soft shadows, light bloom, real camera moves).
 - Facts must be checked with a web search before narration.
 - Owner decisions 30 Nov 2026: no repeat topics (see "Made topics" in SCHEDULE.md), at least one body-"why" topic a day, no blocky/low-poly/flatShading shapes (smooth high-segment geometry, physical materials, anatomical cutaways), first surprising fact in sentence 2 and a visual change every ≤2 s in seconds 3-10, 35-45 s (owner, 6 Dec 2026: longer, clearer, cover the whole topic step by step; was 20-25 s), a "WHY? #NN" tag from frame 0, and a short "Follow for a new Why every day." ending.
@@ -78,7 +79,7 @@ python3 render.py videos/<slug> stills 2,10,20   # check frames before the full 
 
 ## Schedule
 
-`SCHEDULE.md` lists every posting slot and its status; take the first free 13:00/19:00 New York slot (see the table there).
+`SCHEDULE.md` lists every posting slot and its status; take the first free 19:00 New York slot (see the table there).
 
 Note: `npm i --no-save <pkg>` prunes other unsaved packages (three.js disappears); install every package in one command as `setup.sh` does.
 

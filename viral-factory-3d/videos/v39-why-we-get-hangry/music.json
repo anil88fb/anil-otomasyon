@@ -1,0 +1,12 @@
+{"bpm": 96, "chords": [[60,64,67]], "pad": 0, "arp": 0, "kick": 0, "hat": 0, "music_gain": 0, "whoosh_all": 0, "fx": [
+{"type":"file","name":"impact-bass-2","seg":0,"at":0.05,"gain":0.35},{"type":"file","name":"pop","seg":0,"at":1.6,"gain":0.2},
+{"type":"file","name":"whoosh","seg":1,"at":-0.2,"gain":0.3},{"type":"file","name":"riser","seg":1,"at":0.5,"gain":0.12},{"type":"file","name":"ping","seg":1,"at":2.1,"gain":0.2},{"type":"file","name":"ping","seg":1,"at":3.9,"gain":0.2},
+{"type":"file","name":"whoosh-short","seg":2,"at":-0.2,"gain":0.3},{"type":"file","name":"sparkle","seg":2,"at":1.0,"gain":0.2},{"type":"file","name":"click-soft","seg":2,"at":2.0,"gain":0.2},
+{"type":"file","name":"whoosh-cinematic","seg":3,"at":-0.2,"gain":0.3},{"type":"file","name":"impact-bass-1","seg":3,"at":0.5,"gain":0.4},
+{"type":"file","name":"whoosh","seg":4,"at":-0.2,"gain":0.3},{"type":"file","name":"error","seg":4,"at":2.5,"gain":0.2},
+{"type":"file","name":"whoosh-short","seg":5,"at":-0.2,"gain":0.3},{"type":"file","name":"riser","seg":5,"at":0.4,"gain":0.15},{"type":"file","name":"impact-bass-1","seg":5,"at":3.0,"gain":0.3},
+{"type":"file","name":"whoosh","seg":6,"at":-0.2,"gain":0.3},{"type":"file","name":"glitch-1","seg":6,"at":2.4,"gain":0.2},
+{"type":"file","name":"whoosh-cinematic","seg":7,"at":-0.2,"gain":0.3},{"type":"file","name":"glitch-2","seg":7,"at":1.5,"gain":0.2},
+{"type":"file","name":"impact-bass-2","seg":8,"at":-0.05,"gain":0.35},{"type":"file","name":"pop","seg":8,"at":1.1,"gain":0.25},
+{"type":"file","name":"whoosh","seg":9,"at":-0.2,"gain":0.3},{"type":"file","name":"pop","seg":9,"at":0.6,"gain":0.25},{"type":"file","name":"chime","seg":9,"at":1.2,"gain":0.2},
+{"type":"file","name":"notification","seg":10,"at":-0.05,"gain":0.3}]}

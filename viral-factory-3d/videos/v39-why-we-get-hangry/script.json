@@ -1,0 +1,61 @@
+{
+ "voice": "am_onyx",
+ "speed": 1.2,
+ "lines": [
+  {
+   "say": "An empty stomach can make you angry. It's not your personality, it's chemistry.",
+   "caption": "Angry",
+   "pause_before": 0.05
+  },
+  {
+   "say": "In one study, hungry people got thirty-seven percent more irritable, and thirty-four percent angrier.",
+   "caption": "Study",
+   "pause_before": 0.18
+  },
+  {
+   "say": "Your brain is two percent of your body, but burns twenty percent of your energy, mostly sugar.",
+   "caption": "Brain",
+   "pause_before": 0.18
+  },
+  {
+   "say": "Wait... why would low fuel make you angry, not just tired?",
+   "caption": "Wait",
+   "pause_before": 0.18
+  },
+  {
+   "say": "You see, when blood sugar drops, your body treats it like an emergency.",
+   "caption": "Sugar",
+   "pause_before": 0.18
+  },
+  {
+   "say": "Your adrenal glands pump out cortisol and adrenaline, the same chemicals as a fight.",
+   "caption": "Fight",
+   "pause_before": 0.18
+  },
+  {
+   "say": "Meanwhile, the front of your brain, the part that keeps you polite, runs low.",
+   "caption": "Brakes",
+   "pause_before": 0.18
+  },
+  {
+   "say": "Hunger also releases neuropeptide Y, a chemical linked to aggression.",
+   "caption": "NPY",
+   "pause_before": 0.18
+  },
+  {
+   "say": "Stress on, brakes off. That's hangry.",
+   "caption": "Hangry",
+   "pause_before": 0.18
+  },
+  {
+   "say": "So the cure for your worst mood might be a sandwich.",
+   "caption": "Sandwich",
+   "pause_before": 0.18
+  },
+  {
+   "say": "Follow for a new Why every day.",
+   "caption": "Follow",
+   "pause_before": 0.25
+  }
+ ]
+}
