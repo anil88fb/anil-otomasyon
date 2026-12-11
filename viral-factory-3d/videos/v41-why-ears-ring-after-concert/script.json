@@ -1,0 +1,11 @@
+{"voice":"am_michael","speed":1.15,"lines":[
+{"say":"That ringing after a concert is a sound that is not there.","caption":"Ringing","pause_before":0.05},
+{"say":"A rock concert hits over one hundred decibels. Your ears are safe for only about fifteen minutes.","caption":"Decibels","pause_before":0.18},
+{"say":"Wait... if the music stopped, where is the ringing coming from?","caption":"Wait","pause_before":0.18},
+{"say":"You see, deep in your ear is the cochlea, a snail-shaped tube full of fluid.","caption":"Cochlea","pause_before":0.18},
+{"say":"Inside, about fifteen thousand hair cells sway with every sound, like grass in the wind.","caption":"Hair cells","pause_before":0.18},
+{"say":"Loud sound bends their tiny hairs too far, and some break or die.","caption":"Bend","pause_before":0.18},
+{"say":"Fewer signals reach your brain, so it turns up the volume, and hears its own static.","caption":"Static","pause_before":0.18},
+{"say":"The ringing usually fades in a day or two. But dead hair cells never grow back.","caption":"Forever","pause_before":0.18},
+{"say":"That's why the silence after a show can be the loudest part.","caption":"Silence","pause_before":0.18},
+{"say":"Follow for a new Why every day.","caption":"Follow","pause_before":0.25}]}
