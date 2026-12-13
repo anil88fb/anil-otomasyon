@@ -58,7 +58,7 @@ Note (24 Nov): the nuxtjs repo could not be attached in the scheduled run (no ad
 | 11 Dec 2026 (Fri) | 19:00 | 12 Dec 03:00 | WHY? #40 — Why Do We Blush? | videos/v40-why-we-blush | scheduled by Claude (https://www.youtube.com/watch?v=KpQnS5INFAI) |
 | 12 Dec 2026 (Sat) | 19:00 | 13 Dec 03:00 | WHY? #41 — Why Do Your Ears Ring After a Concert? | videos/v41-why-ears-ring-after-concert | scheduled by Claude (https://www.youtube.com/watch?v=KufBYzENzvA) |
 | 13 Dec 2026 (Sun) | 19:00 | 14 Dec 03:00 | WHY? #42 — Why Do You Jerk Awake While Falling Asleep? | videos/v42-why-you-jerk-awake | scheduled by Claude (https://www.youtube.com/watch?v=wseooJKy1tw) |
-| 14 Dec 2026 (Mon) | 19:00 | 15 Dec 03:00 | WHY? #43 — Why Don't Giant Cruise Ships Tip Over? | videos/v43-why-cruise-ships-dont-tip | scheduled by Claude (vidIQ post f1d24f30) |
+| 14 Dec 2026 (Mon) | 19:00 | 15 Dec 03:00 | WHY? #43 — Why Don't Giant Cruise Ships Tip Over? | videos/v43-why-cruise-ships-dont-tip | scheduled by Claude (https://www.youtube.com/watch?v=tSZDlo3LOmE) |
 
 Note (6 Dec): the slots 3 Dec 19:00 – 5 Dec 19:00 New York were left empty (no run produced videos for them); they are in the past, so the 6 Dec run took the first future slots.
 
