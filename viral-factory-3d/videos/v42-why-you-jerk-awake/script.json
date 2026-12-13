@@ -1,0 +1,12 @@
+{"voice":"bf_isabella","speed":1.14,"lines":[
+{"say":"Your body can kick you awake just as you fall asleep.","caption":"Kick","pause_before":0.05},
+{"say":"Up to seventy percent of people have felt it: a sudden fall, in their own bed.","caption":"Seventy","pause_before":0.15},
+{"say":"Wait... you're lying perfectly still, so why are you falling?","caption":"Wait","pause_before":0.18},
+{"say":"You see, it's called a hypnic jerk, and it starts in your brain.","caption":"Hypnic","pause_before":0.18},
+{"say":"As you drift off, your muscles let go, and your breathing slows.","caption":"Relax","pause_before":0.18},
+{"say":"But the switch to sleep is messy, like a night shift arriving while the day crew is still working.","caption":"Switch","pause_before":0.18},
+{"say":"In the brainstem, your startle circuit can suddenly misfire.","caption":"Misfire","pause_before":0.18},
+{"say":"One theory: your brain mistakes loose muscles for a fall, and yanks them tight.","caption":"Theory","pause_before":0.18},
+{"say":"Caffeine, stress and lost sleep make it more likely.","caption":"Triggers","pause_before":0.18},
+{"say":"So your brain heroically saves you, from your own mattress.","caption":"Mattress","pause_before":0.18},
+{"say":"Follow for a new Why every day.","caption":"Follow","pause_before":0.25}]}
