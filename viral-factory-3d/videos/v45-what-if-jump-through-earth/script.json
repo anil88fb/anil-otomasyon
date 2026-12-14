@@ -1,0 +1,66 @@
+{
+ "voice": "am_puck",
+ "speed": 1.2,
+ "lines": [
+  {
+   "say": "Jump into a hole through the whole Earth, and you'd pop out the other side in about thirty-eight minutes.",
+   "caption": "Jump",
+   "pause_before": 0.05
+  },
+  {
+   "say": "No engine, no fuel, just falling.",
+   "caption": "Falling",
+   "pause_before": 0.14
+  },
+  {
+   "say": "Picture a tunnel from pole to pole, with walls that survive five thousand degrees, and no air inside.",
+   "caption": "Tunnel",
+   "pause_before": 0.14
+  },
+  {
+   "say": "You step off, and gravity pulls you faster and faster.",
+   "caption": "Faster",
+   "pause_before": 0.14
+  },
+  {
+   "say": "Wait... won't you get stuck in the middle?",
+   "caption": "Wait",
+   "pause_before": 0.14
+  },
+  {
+   "say": "You see, at the center, Earth pulls you equally in every direction, so you feel weightless.",
+   "caption": "Center",
+   "pause_before": 0.14
+  },
+  {
+   "say": "But you're already going over twenty-eight thousand kilometers an hour, so you shoot right past.",
+   "caption": "Speed",
+   "pause_before": 0.14
+  },
+  {
+   "say": "Then the planet behind you pulls back, like a swing climbing up the other side.",
+   "caption": "Swing",
+   "pause_before": 0.14
+  },
+  {
+   "say": "You slow down, and stop right at the surface.",
+   "caption": "Stop",
+   "pause_before": 0.14
+  },
+  {
+   "say": "Grab the edge! Miss it, and you fall all the way back.",
+   "caption": "Grab",
+   "pause_before": 0.14
+  },
+  {
+   "say": "So the fastest trip to the other side of the world has one tiny catch: don't miss.",
+   "caption": "Miss",
+   "pause_before": 0.14
+  },
+  {
+   "say": "Follow for a new Why every day.",
+   "caption": "Follow",
+   "pause_before": 0.25
+  }
+ ]
+}

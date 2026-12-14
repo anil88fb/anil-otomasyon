@@ -1,0 +1,66 @@
+{
+ "voice": "af_nova",
+ "speed": 1.17,
+ "lines": [
+  {
+   "say": "The voice you hate on recordings is the one everyone else actually hears.",
+   "caption": "Hate",
+   "pause_before": 0.05
+  },
+  {
+   "say": "Your own skull has been secretly editing it your whole life.",
+   "caption": "Skull",
+   "pause_before": 0.14
+  },
+  {
+   "say": "Play back a voice message, and a thinner, higher stranger is talking.",
+   "caption": "Stranger",
+   "pause_before": 0.14
+  },
+  {
+   "say": "Wait... is that really me?",
+   "caption": "Wait",
+   "pause_before": 0.14
+  },
+  {
+   "say": "You see, your voice reaches your ears by two roads.",
+   "caption": "Roads",
+   "pause_before": 0.14
+  },
+  {
+   "say": "Road one goes out your mouth, through the air, and into your eardrum.",
+   "caption": "Air",
+   "pause_before": 0.14
+  },
+  {
+   "say": "Road two stays inside: your vocal cords buzz over a hundred times a second, and shake your skull.",
+   "caption": "Bone",
+   "pause_before": 0.14
+  },
+  {
+   "say": "Bone carries the deep notes really well, so you hear a richer, fuller you.",
+   "caption": "Deep",
+   "pause_before": 0.14
+  },
+  {
+   "say": "A microphone only catches the air, so your bonus bass is gone.",
+   "caption": "Gone",
+   "pause_before": 0.14
+  },
+  {
+   "say": "Plug your ears and hum. That booming sound is your skull.",
+   "caption": "Hum",
+   "pause_before": 0.14
+  },
+  {
+   "say": "So the stranger on the recording? That's been you all along.",
+   "caption": "You",
+   "pause_before": 0.14
+  },
+  {
+   "say": "Follow for a new Why every day.",
+   "caption": "Follow",
+   "pause_before": 0.25
+  }
+ ]
+}
