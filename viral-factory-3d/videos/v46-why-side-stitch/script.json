@@ -1,0 +1,66 @@
+{
+ "voice": "af_nova",
+ "speed": 1.22,
+ "lines": [
+  {
+   "say": "Running is good for you, yet two out of three runners get stabbed in the side every year.",
+   "caption": "Stabbed",
+   "pause_before": 0.05
+  },
+  {
+   "say": "No knife, no injury, just sharp pain under your ribs.",
+   "caption": "Pain",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Picture your belly as a bag of organs, wrapped in a thin, slippery lining.",
+   "caption": "Lining",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Every stride, your stomach and guts bounce like water in a bottle.",
+   "caption": "Bounce",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Wait... can bouncing really hurt?",
+   "caption": "Wait",
+   "pause_before": 0.1
+  },
+  {
+   "say": "You see, that lining is packed with nerves, and scientists think a full stomach rubs and irritates it.",
+   "caption": "Rubs",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Drink something sugary right before a run, and the rubbing gets worse.",
+   "caption": "Sugar",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Stranger still, that lining shares a nerve with your shoulder, so the pain can show up there.",
+   "caption": "Shoulder",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Slow down, breathe out through pursed lips, and press on the spot.",
+   "caption": "Slow down",
+   "pause_before": 0.1
+  },
+  {
+   "say": "The rubbing eases, and the pain fades.",
+   "caption": "Fades",
+   "pause_before": 0.1
+  },
+  {
+   "say": "So a side stitch is just your belly, complaining about the bumpy ride.",
+   "caption": "Complaining",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Follow for a new Why every day.",
+   "caption": "Follow",
+   "pause_before": 0.22
+  }
+ ]
+}

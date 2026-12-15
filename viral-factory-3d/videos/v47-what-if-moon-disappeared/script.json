@@ -1,0 +1,61 @@
+{
+ "voice": "am_michael",
+ "speed": 1.22,
+ "lines": [
+  {
+   "say": "If the Moon vanished tonight, nothing would crash, yet Earth would never be the same.",
+   "caption": "Vanished",
+   "pause_before": 0.05
+  },
+  {
+   "say": "First, your nights would go dark, with only stars left.",
+   "caption": "Dark",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Picture the Moon, nearly four hundred thousand kilometers away, simply switching off.",
+   "caption": "Gone",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Next, the tides would shrink to about a third, because only the Sun would pull the ocean.",
+   "caption": "Tides",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Wait... is that all the Moon does?",
+   "caption": "Wait",
+   "pause_before": 0.1
+  },
+  {
+   "say": "You see, Earth is tilted like a spinning top, and the Moon is the steady hand that holds it.",
+   "caption": "Top",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Without it, Jupiter and the other planets would tug the tilt around, over millions of years.",
+   "caption": "Tug",
+   "pause_before": 0.1
+  },
+  {
+   "say": "The tilt could swing wildly, and the seasons would swing with it.",
+   "caption": "Seasons",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Like a top without a steady hand, Earth would slowly lose its balance.",
+   "caption": "Balance",
+   "pause_before": 0.1
+  },
+  {
+   "say": "So the Moon is not just a night light, it quietly keeps us standing.",
+   "caption": "Standing",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Follow for a new Why every day.",
+   "caption": "Follow",
+   "pause_before": 0.22
+  }
+ ]
+}
