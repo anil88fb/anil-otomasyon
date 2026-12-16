@@ -64,7 +64,7 @@ Note (24 Nov): the nuxtjs repo could not be attached in the scheduled run (no ad
 | 17 Dec 2026 (Thu) | 19:00 | 18 Dec 03:00 | WHY? #46 — Why Do You Get a Side Stitch When You Run? | videos/v46-why-side-stitch | scheduled by Claude (https://www.youtube.com/watch?v=CxPPMg5y9YU) |
 | 18 Dec 2026 (Fri) | 19:00 | 19 Dec 03:00 | WHY? #47 — What If the Moon Disappeared? | videos/v47-what-if-moon-disappeared | scheduled by Claude (https://www.youtube.com/watch?v=6IE3EmLaT34) |
 | 19 Dec 2026 (Sat) | 19:00 | 20 Dec 03:00 | WHY? #48 — Why Do You Get a Fever? | videos/v48-why-fever | scheduled by Claude (https://www.youtube.com/watch?v=PC2QnDFUMjM) |
-| 20 Dec 2026 (Sun) | 19:00 | 21 Dec 03:00 | WHY? #49 — What If Earth Had Rings? | videos/v49-what-if-earth-rings | scheduled by Claude (vidIQ post 11c7c75c) |
+| 20 Dec 2026 (Sun) | 19:00 | 21 Dec 03:00 | WHY? #49 — What If Earth Had Rings? | videos/v49-what-if-earth-rings | scheduled by Claude (https://www.youtube.com/watch?v=YbatMh6yORA) |
 
 Note (6 Dec): the slots 3 Dec 19:00 – 5 Dec 19:00 New York were left empty (no run produced videos for them); they are in the past, so the 6 Dec run took the first future slots.
 
