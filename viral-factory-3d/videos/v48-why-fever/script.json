@@ -1,0 +1,66 @@
+{
+ "voice": "af_heart",
+ "speed": 1.16,
+ "lines": [
+  {
+   "say": "A fever is not your body failing. Your brain is doing it on purpose.",
+   "caption": "Purpose",
+   "pause_before": 0.05
+  },
+  {
+   "say": "You're under two blankets, and still freezing.",
+   "caption": "Freezing",
+   "pause_before": 0.1
+  },
+  {
+   "say": "It started when immune cells spotted a germ.",
+   "caption": "Germ",
+   "pause_before": 0.1
+  },
+  {
+   "say": "They send alarm signals that reach your brain.",
+   "caption": "Alarm",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Your brain then turns its thermostat up, from thirty seven degrees to thirty nine.",
+   "caption": "Thermostat",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Wait... so why do you feel cold?",
+   "caption": "Wait",
+   "pause_before": 0.1
+  },
+  {
+   "say": "You see, it works like a heater with a new setting. Until you reach it, you're too cold.",
+   "caption": "Heater",
+   "pause_before": 0.1
+  },
+  {
+   "say": "So you shiver to make heat, and tighten skin blood vessels to keep it in.",
+   "caption": "Shiver",
+   "pause_before": 0.1
+  },
+  {
+   "say": "The extra heat slows many germs, and helps your immune cells fight.",
+   "caption": "Fight",
+   "pause_before": 0.1
+  },
+  {
+   "say": "When the threat fades, the thermostat drops, and you start to sweat.",
+   "caption": "Sweat",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Those chills are just you, preheating the oven.",
+   "caption": "Oven",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Follow for a new Why every day.",
+   "caption": "Follow",
+   "pause_before": 0.22
+  }
+ ]
+}

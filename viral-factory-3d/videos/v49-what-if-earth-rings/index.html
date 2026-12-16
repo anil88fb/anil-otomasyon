@@ -1,0 +1,235 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:AN;font-weight:400;src:url(/node_modules/@fontsource/anton/files/anton-latin-400-normal.woff2)}
+@font-face{font-family:RB;font-weight:600;src:url(/node_modules/@fontsource/rubik/files/rubik-latin-600-normal.woff2)}
+@font-face{font-family:RB;font-weight:800;src:url(/node_modules/@fontsource/rubik/files/rubik-latin-800-normal.woff2)}
+body{margin:0;background:#000}canvas{display:block}
+</style></head><body><canvas id="out" width="1080" height="1920"></canvas>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// v49 "What If Earth Had Rings?" — physically placed ring (ray / equatorial-plane intersection) over a twilight lake with
+// reflections, latitude morph, space view with a torn moon, instanced rock ring, ring shadow, satellite, ancient Earth.
+// Effects: speed-ramp latitude morph, freeze-frame, zoom-through, dissolve-to-ring, orbit, pull-back.
+import * as THREE from 'three';
+import {W,H,clamp,ease,lerp,sm,V,pop,hash,fbm,canvasTex,pixelTex,normalTex,pts,setup,shadowLight,rrect} from '/assets/kit.js';
+import {makeOverlay} from '/assets/ov.js';
+await Promise.all(['400 40px AN','600 40px RB','800 40px RB'].map(f=>document.fonts.load(f)));
+const TIMING=await (await fetch('timing.json')).json(),SCRIPT=await (await fetch('script.json')).json(),S=TIMING.segments;
+const {glc,renderer,scene,camera,composer,ctx}=setup({envI:.35,exposure:1.0,bloomS:.22,bloomT:.88});
+camera.far=900;
+const T=i=>S[i].start-0.1;
+const tLine=T(1),tBow=T(2),tWait=T(3),tTorn=T(4),tRing=T(5),tShad=T(6),tSat=T(7),tOld=T(8),tCoat=T(9),tF=T(10);
+const GOLD='#ffc75a',SKY='#8fd6ff',INK='rgba(8,10,28,.9)';
+const phys=o=>new THREE.MeshPhysicalMaterial(o);
+const add=(g,geo,mat,x=0,y=0,z=0)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;g.add(m);return m;};
+const M=new THREE.Object3D();
+const G={};const mk=n=>{const g=new THREE.Group();scene.add(g);G[n]=g;return g;};
+// ring banding texture (shared by sky shader, space ring and shadow)
+const bandT=canvasTex(1024,4,(g,w)=>{for(let x=0;x<w;x++){const u=x/w;let a=.55+.9*(fbm(u*40,1,3,4)-.5)+.35*(fbm(u*180,2,5,2)-.5);if(Math.abs(u-.62)<.028)a*=.08;if(Math.abs(u-.34)<.008)a*=.25;a*=sm(0,.06,u)*(1-sm(.93,1,u));a=clamp(a*1.25);const c=fbm(u*25,7,9,3);g.fillStyle=`rgba(${Math.round(215+40*c)},${Math.round(180+55*c)},${Math.round(140+70*c)},${a})`;g.fillRect(x,0,1,4);}},false);
+bandT.wrapS=THREE.ClampToEdgeWrapping;
+const RIN=1.3,ROUT=2.3;
+
+// ---------- 1. lake under the ring ----------
+const lake=mk('lake');
+const U={band:{value:bandT},lat:{value:.7},yaw:{value:0},sun:{value:new THREE.Vector3(.55,.18,.8).normalize()},night:{value:1},time:{value:0},winter:{value:0}};
+const skyFn=`
+uniform sampler2D band;uniform float lat,yaw,night,time,winter;uniform vec3 sun;
+float h21(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+1.),f.x),f.y);}
+vec3 skyCol(vec3 d){
+ float y=max(d.y,0.);
+ vec3 col=mix(mix(vec3(.62,.2,.1),vec3(.9,.45,.18),night*0.),vec3(.03,.06,.17),pow(y,.38));
+ col=mix(col,vec3(.008,.015,.05),sm_(y));
+ col=mix(col,mix(vec3(.16,.2,.28),vec3(.02,.03,.07),pow(y,.4)),winter);
+ vec2 sp=vec2(atan(d.z,d.x)*180.,d.y*260.);vec2 c=floor(sp);float s=step(.985,h21(c))*smoothstep(.35,0.,length(fract(sp)-.5))*(.4+.6*h21(c+3.));
+ col+=vec3(s)*(1.-winter*.7)*.9;
+ // observer on the globe (radius 1) looking d; local frame: x=east, y=up, z=south
+ float a=yaw;vec3 dl=vec3(cos(a)*d.x+sin(a)*d.z,d.y,-sin(a)*d.x+cos(a)*d.z);
+ vec3 up=vec3(cos(lat),sin(lat),0.),north=vec3(-sin(lat),cos(lat),0.),east=vec3(0.,0.,-1.);
+ vec3 w=-dl.x*east+dl.y*up+dl.z*north; vec3 o=up*1.0008;
+ if(abs(w.y)>1e-5){float t=-o.y/w.y;if(t>0.){vec3 p=o+w*t;float r=length(p);
+   float u=(r-${RIN.toFixed(2)})/${(ROUT-RIN).toFixed(2)};
+   if(u>0.&&u<1.&&d.y>-.01){vec4 b=texture2D(band,vec2(u,.5));
+     float along=dot(p,vec3(.3,0.,.954)); float shadow=1.-.82*(step(along,0.)*(1.-smoothstep(.9,1.05,length(p-vec3(.3,0.,.954)*along))));
+     float ang=atan(p.z,p.x);float grain=.75+.5*vn(vec2(ang*260.,r*90.));
+     float edge=clamp(1./(1.+abs(w.y)*3.),0.,1.);
+     float al=clamp(b.a*(.92+.5*edge),0.,1.);
+     vec3 rc=b.rgb*b.rgb*b.rgb*(.82*shadow)*grain;
+     col=mix(col,rc,al*.9);}}}
+ // thin edge-on line near the equator
+ float eq=1.-smoothstep(.0,.16,abs(lat));
+ if(eq>0.){float plane=abs(dot(normalize(w),vec3(0.,1.,0.)));col+=vec3(1.,.82,.55)*eq*smoothstep(.012,.001,plane)*step(0.,d.y)*1.1;}
+ return col;}`;
+const skyPre='float sm_(float y){return smoothstep(.25,1.,y);}\n';
+const skyM=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:U,
+ vertexShader:'varying vec3 vd;void main(){vd=(modelMatrix*vec4(position,1.)).xyz-cameraPosition;gl_Position=projectionMatrix*viewMatrix*modelMatrix*vec4(position,1.);}',
+ fragmentShader:skyPre+skyFn+'varying vec3 vd;void main(){gl_FragColor=vec4(skyCol(normalize(vd)),1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}'});
+const sky=new THREE.Mesh(new THREE.SphereGeometry(400,64,48),skyM);lake.add(sky);
+const waterM=new THREE.ShaderMaterial({uniforms:U,
+ vertexShader:'varying vec3 wp;void main(){vec4 p=modelMatrix*vec4(position,1.);wp=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
+ fragmentShader:skyPre+skyFn+`varying vec3 wp;void main(){vec3 v=normalize(wp-cameraPosition);
+ vec2 q=wp.xz;float dist=length(wp-cameraPosition);float amp=.028/(1.+dist*.02);
+ float e=.15;float t=time;
+ #define HT(p) (vn((p)*vec2(.7,1.6)+vec2(t*.35,t*.5))+.5*vn((p)*vec2(2.1,3.7)-vec2(t*.6,t*.2)))
+ float h0=HT(q),hx=HT(q+vec2(e,0.)),hz=HT(q+vec2(0.,e));
+ vec3 n=normalize(vec3(-(hx-h0)*amp/e,1.,-(hz-h0)*amp/e));vec3 r=reflect(v,n);r.y=abs(r.y);
+ float fr=.12+.88*pow(1.-max(dot(-v,n),0.),3.);
+ vec3 col=mix(vec3(.004,.012,.022),skyCol(r)*.85,fr);
+ col=mix(col,vec3(.55,.62,.72)*(.25+.5*vn(q*.35)),winter*smoothstep(.45,.75,vn(q*.12)+.15));
+ gl_FragColor=vec4(col,1.);
+ #include <tonemapping_fragment>
+ #include <colorspace_fragment>
+ }`});
+const water=new THREE.Mesh(new THREE.PlaneGeometry(900,900),waterM);water.rotation.x=-Math.PI/2;lake.add(water);
+// mountains: smooth displaced ridges
+function ridge(z,h,seed,color,rough){const geo=new THREE.PlaneGeometry(420,60,500,60);geo.rotateX(-Math.PI/2);const p=geo.attributes.position,col=[];for(let i=0;i<p.count;i++){const x=p.getX(i),zz=p.getZ(i);const prof=Math.max(0,1-Math.pow(zz/30,2));const side=.25+.75*sm(6,70,Math.abs(x+8));const y=prof*side*h*(.35+1.15*fbm(x*.03+seed,zz*.05,seed,5))+(fbm(x*.25,zz*.25,seed+4,3)-.5)*rough*prof-.4;p.setY(i,y);const snowK=clamp((y-h*.55)/(h*.25));const c=new THREE.Color(color).lerp(new THREE.Color('#c9d4ea'),snowK);col.push(c.r,c.g,c.b);}geo.setAttribute('color',new THREE.Float32BufferAttribute(col,3));geo.computeVertexNormals();const m=add(lake,geo,phys({vertexColors:true,roughness:.95,envMapIntensity:.15}),0,0,z);return m;}
+ridge(-150,19,2,'#1a2140',3);ridge(-95,9,8,'#0d1226',2);
+const bankG=new THREE.SphereGeometry(1,128,64);{const p=bankG.attributes.position;const v=V(0,0,0);for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const k=1+(fbm(v.x*5,v.z*5+v.y*3,3,4)-.5)*.35;p.setXYZ(i,v.x*k,v.y*k,v.z*k);}bankG.computeVertexNormals();}
+const rockN=normalTex(256,256,7,16,8);
+const stoneM=phys({color:'#232532',roughness:.7,clearcoat:.35,normalMap:rockN,normalScale:new THREE.Vector2(1.2,1.2),envMapIntensity:.4});
+const stones=[[-2.6,-.05,4,1,.35,.8],[-1.7,-.08,5,.5,.22,.45],[3.0,-.05,3.4,1.2,.4,1],[2.3,-.1,4.8,.45,.2,.4],[-4.6,0,-1,1.6,.55,1.2]];
+for(const [x,y,z,a,b,c] of stones){const s=add(lake,bankG,stoneM,x,y,z);s.scale.set(a,b,c);}
+// reeds
+{const reedM=phys({color:'#10151f',roughness:.8});for(let i=0;i<90;i++){const side=i%2?1:-1,x=side*(2.0+hash(i,1)*2.2),z=1.5+hash(i,2)*4,h=.6+hash(i,3)*1.1;const c=new THREE.CatmullRomCurve3([V(x,0,z),V(x+.05*side,h*.6,z),V(x+(hash(i,4)-.3)*.5,h,z)]);add(lake,new THREE.TubeGeometry(c,12,.012,6),reedM).castShadow=false;if(i%5===0)add(lake,new THREE.CapsuleGeometry(.04,.16,8,16),phys({color:'#2a1a14',roughness:.7}),c.getPoint(1).x,h,z).castShadow=false;}}
+const lakeKey=new THREE.DirectionalLight('#ffd9a0',1.4);lakeKey.position.set(20,14,30);lake.add(lakeKey);
+const snowP=pts(1400,[24,14,20],17,.05,'#ffffff',.9,false);snowP.position.set(0,6,-2);lake.add(snowP);
+const flies=pts(120,[12,3,10],27,.06,'#ffd27a',.8);flies.position.set(0,1.2,-1);lake.add(flies);
+
+// ---------- 2. space ----------
+const sp=mk('space');
+const EW=1024,EH=512;const landR=(u,v)=>fbm(u*5+3,v*2.6,11,6)+.25*fbm(u*14,v*7,12,3)-.08*Math.abs(v-.5);const landF=(u,v)=>landR(u,v)*(1-u)+landR(u-1,v)*u;
+function earthTex(old){return pixelTex(EW,EH,(u,v)=>{const l=landF(u,v);const lat=Math.abs(v-.5)*2;if(!old&&lat>.86+.06*fbm(u*20,1,3,2))return [236,244,250];if(l>.56){const k=.6+.6*fbm(u*40,v*20,4,3);const d=clamp((l-.56)*5);const a=old?[150,92,62]:[58,110,48],b=old?[190,140,96]:[150,120,78];return [lerp(a[0],b[0],d)*k,lerp(a[1],b[1],d)*k,lerp(a[2],b[2],d)*k];}const d=clamp((.56-l)*4);return old?[lerp(36,8,d),lerp(104,48,d),lerp(120,70,d)]:[lerp(24,5,d),lerp(94,36,d),lerp(150,86,d)];});}
+const nowT=earthTex(false),oldT=earthTex(true);
+const cloudT=pixelTex(1024,512,(u,v)=>{const cf=(a,b)=>fbm(a*7,b*4,31,5);const c=clamp(((cf(u,v)*(1-u)+cf(u-1,v)*u)-.52)*4);return [255,255,255,c*200];});
+const earthG=new THREE.Group();sp.add(earthG);
+const sunDir={value:new THREE.Vector3(1,.35,.6).normalize()},shadowK={value:0},frostK={value:0};
+const earthM=phys({map:nowT,roughness:.62,clearcoat:.3,clearcoatRoughness:.35,envMapIntensity:.15});
+earthM.onBeforeCompile=sh=>{Object.assign(sh.uniforms,{uSun:sunDir,uShadow:shadowK,uFrost:frostK,uBand:{value:bandT}});
+ sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 wpos;').replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nwpos=(modelMatrix*vec4(transformed,1.)).xyz;');
+ sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nuniform vec3 uSun;uniform float uShadow,uFrost;uniform sampler2D uBand;varying vec3 wpos;uniform mat3 uRingInv;').replace('#include <opaque_fragment>',`
+ vec3 q=wpos/2.0; vec3 nn=vec3(0.,1.,0.); float sh=0.;
+ float tt=-q.y/uSun.y; if(tt>0.){vec3 h=q+uSun*tt;float u=(length(h)-${RIN.toFixed(2)})/${(ROUT-RIN).toFixed(2)};if(u>0.&&u<1.)sh=texture2D(uBand,vec2(u,.5)).a;}
+ outgoingLight*=1.-.88*sh*uShadow;
+ outgoingLight=mix(outgoingLight,vec3(.55,.68,.85)*(.25+.75*max(dot(normalize(q),uSun),0.)),sh*uShadow*uFrost*.55);
+ #include <opaque_fragment>`);};
+const earth=add(earthG,new THREE.SphereGeometry(2,160,112),earthM);earth.castShadow=false;earth.receiveShadow=false;
+const clouds=add(earthG,new THREE.SphereGeometry(2.02,96,64),phys({map:cloudT,transparent:true,roughness:1,depthWrite:false,envMapIntensity:.1}));clouds.castShadow=false;clouds.receiveShadow=false;
+sp.add(new THREE.Mesh(new THREE.SphereGeometry(2.11,96,64),new THREE.ShaderMaterial({side:THREE.BackSide,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,vertexShader:'varying vec3 n,v;void main(){n=normalize(normalMatrix*normal);vec4 mv=modelViewMatrix*vec4(position,1.);v=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}',fragmentShader:'varying vec3 n,v;void main(){float i=pow(clamp(.7-dot(n,v),0.,1.),3.);gl_FragColor=vec4(vec3(.25,.55,1.)*i*.7,i*.55);}'})));
+const ringGeo=new THREE.RingGeometry(2*RIN,2*ROUT,256,8);{const p=ringGeo.attributes.position,uv=ringGeo.attributes.uv;for(let i=0;i<p.count;i++){const r=Math.hypot(p.getX(i),p.getY(i));uv.setXY(i,(r-2*RIN)/(2*(ROUT-RIN)),.5);}}
+const disc=new THREE.Mesh(ringGeo,new THREE.MeshBasicMaterial({map:bandT,side:THREE.DoubleSide,transparent:true,depthWrite:false,color:'#d9c9ae'}));disc.rotation.x=-Math.PI/2;sp.add(disc);
+function rockGeo(seed){const g=new THREE.IcosahedronGeometry(1,4);const p=g.attributes.position,v=V(0,0,0);for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).normalize();const k=1+(fbm(v.x*2+seed,v.y*2+v.z*1.3,seed,4)-.5)*.7;p.setXYZ(i,v.x*k,v.y*k*.8,v.z*k);}g.computeVertexNormals();return g;}
+const rockM=phys({color:'#b9a58c',roughness:.8,normalMap:rockN,normalScale:new THREE.Vector2(1,1),envMapIntensity:.35});
+const RN=2600,rocks=new THREE.InstancedMesh(rockGeo(3),rockM,RN);rocks.frustumCulled=false;sp.add(rocks);
+const dustR=pts(9000,[0,0,0],5,.035,'#ffe2b8',.75,false);sp.add(dustR);
+const moonG=new THREE.Group();sp.add(moonG);
+const moonT=pixelTex(512,256,(u,v)=>{const k=clamp(.35+.75*fbm(u*12,v*6,5,5)+.4*(fbm(u*40,v*20,6,3)-.5),.15,1);return [185*k,178*k,168*k];});
+const moonBody=add(moonG,(()=>{const g=new THREE.SphereGeometry(.5,128,96);const p=g.attributes.position,v=V(0,0,0);for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const k=1+(fbm(v.x*6+3,v.y*6+v.z*4,9,4)-.5)*.14;p.setXYZ(i,v.x*k,v.y*k,v.z*k);}g.computeVertexNormals();return g;})(),phys({map:moonT,roughness:.9,normalMap:rockN,envMapIntensity:.2,emissive:'#ff5a10',emissiveIntensity:0}));
+const DN=420,deb=new THREE.InstancedMesh(rockGeo(8),rockM,DN);deb.frustumCulled=false;sp.add(deb);
+const spSun=new THREE.DirectionalLight('#fff0dc',3.1);sp.add(spSun);
+const spFill=new THREE.HemisphereLight('#4468b0','#05060e',.3);sp.add(spFill);
+const stars=pts(2600,[420,420,420],7,.9,'#dfe8ff',.9);sp.add(stars);
+// satellite
+const sat=new THREE.Group();sp.add(sat);
+const foilN=normalTex(256,256,12,10,9);
+add(sat,new THREE.CapsuleGeometry(.17,.34,24,48),phys({color:'#e0a93e',metalness:1,roughness:.3,normalMap:foilN,clearcoat:.6}));
+const cellT=canvasTex(512,256,(g,w,h)=>{g.fillStyle='#c9ced8';g.fillRect(0,0,w,h);for(let x=0;x<8;x++)for(let y=0;y<4;y++){const gr=g.createLinearGradient(x*64,y*64,x*64+64,y*64+64);gr.addColorStop(0,'#1b3a8c');gr.addColorStop(1,'#0a1640');g.fillStyle=gr;g.beginPath();g.roundRect(x*64+4,y*64+4,56,56,8);g.fill();}});
+const panels=[];for(const s of [-1,1]){const p=new THREE.Group();p.position.x=s*.2;sat.add(p);add(p,new THREE.CylinderGeometry(.018,.018,.2,16),phys({color:'#dfe3ea',metalness:1,roughness:.25}),s*.08,0,0).rotation.z=Math.PI/2;const sh=new THREE.Shape();sh.absellipse(0,0,.4,.19,0,Math.PI*2);const e=new THREE.ExtrudeGeometry(sh,{depth:.012,bevelEnabled:true,bevelSize:.008,bevelThickness:.008,bevelSegments:2,curveSegments:64});{const uv=e.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)/.8+.5,uv.getY(i)/.38+.5);}add(p,e,phys({map:cellT,roughness:.2,metalness:.4,clearcoat:1}),s*.57,0,0);panels.push(p);}
+const dish=add(sat,new THREE.SphereGeometry(.17,48,24,0,6.3,0,.9),phys({color:'#eef1f6',metalness:.7,roughness:.25,side:THREE.DoubleSide}),0,.5,0);dish.rotation.x=Math.PI;
+const sparks=pts(260,[0,0,0],33,.05,'#ffb347',1);sp.add(sparks);
+// ancient-earth craters near the equator
+const craters=new THREE.Group();earthG.add(craters);
+{const rm=phys({color:'#5a2c18',roughness:.8,emissive:'#ff7a20',emissiveIntensity:.9});for(let i=0;i<21;i++){const a=i/21*6.283+hash(i,3)*.2,l=(hash(i,4)-.5)*.62;const d=V(Math.cos(l)*Math.cos(a),Math.sin(l),Math.cos(l)*Math.sin(a));const c=add(craters,new THREE.TorusGeometry(.05+.04*hash(i,6),.012,12,40),rm);c.position.copy(d).multiplyScalar(2.035);c.quaternion.setFromUnitVectors(V(0,0,1),d);c.castShadow=false;}}
+
+// ---------- overlays ----------
+const OV=makeOverlay(ctx,SCRIPT,S,{A:GOLD,B:SKY,INK,head:'AN',body:'RB',tag:'WHY? #49',KEY:/(rings|arch|equator|line|bow|wait|moon|torn|gravity|ring|shadow|colder|satellites|gravel|million|coat|follow)/i,capY:1620,capSize:96,headW:400});
+const show=n=>{for(const k in G)G[k].visible=k===n;};
+const rockBase=[];for(let i=0;i<RN;i++){const u=hash(i,1);rockBase.push([2*(RIN+u*(ROUT-RIN)),hash(i,2)*6.283,(hash(i,3)-.5)*.05,.006+.035*Math.pow(hash(i,4),4),u]);}
+window.renderAt=function(t){
+ const frozen=t>=tWait+.55&&t<tTorn;const tf=frozen?tWait+.55:t;
+ const sc=tf<tTorn?'lake':tf<tCoat?'space':'lake';show(sc);
+ const hx=Math.sin(tf*.9)*.015,hy=Math.cos(tf*.7)*.012;let cp=V(0,1.6,8),cl=V(0,4,-20),fov=60;
+ if(sc==='lake'){
+  const winter=tf>=tCoat?sm(tCoat+1.2,tCoat+3.0,tf):0;U.winter.value=winter;U.time.value=tf;
+  // latitude: 42° hook, speed-ramp to the equator, then open into a bow up north
+  let lat=40,yaw=0;
+  if(tf<tLine){lat=lerp(34,30,tf/tLine);yaw=lerp(-.3,.12,ease(tf/tLine));}
+  else if(tf<tBow){const k=ease(clamp((tf-tLine)/1.1));lat=lerp(30,0,k);yaw=lerp(.12,1.5708,k);}
+  else if(tf<tTorn){const k=ease(clamp((tf-tBow)/2.2));lat=lerp(0,33,k);yaw=lerp(1.5708,0,k);}
+  else{lat=32;yaw=.1;}
+  U.lat.value=lat*Math.PI/180;U.yaw.value=yaw*1.0;
+  if(tf<tLine){ // tilt up from the water into the arch
+    const k=ease(clamp(tf/1.5)),k2=ease(clamp((tf-2.9)/2.4));cp=V(0,lerp(1.5,1.9,k),lerp(9,7.5,k)-k2*1.5);cl=V(lerp(0,2,k2),lerp(4.4,8.5,k)-k2*.5,-20);fov=lerp(66,76,k);}
+  else if(tf<tBow){const k=ease(clamp((tf-tLine)/(tBow-tLine)));cp=V(0,1.8,8);cl=V(0,lerp(9,12,k),-20);fov=74;}
+  else if(tf<tTorn){const k=ease(clamp((tf-tBow)/(tTorn-tBow)));cp=V(0,1.8,lerp(8,6,k));cl=V(0,lerp(11,9,k),-20);fov=lerp(74,80,clamp((tf-tBow)/2));}
+  else{const k=ease(clamp((tf-tCoat)/(tF-tCoat+2)));cp=V(0,lerp(1.4,2.6,k),lerp(6,10,k));cl=V(0,lerp(7,7.5,k),-20);fov=72;}
+  lakeKey.color.set(winter>.5?'#bcd4ff':'#ffd9a0');
+  snowP.material.opacity=winter*.9;{const q=snowP.geometry.attributes.position,b=snowP.userData.base;for(let i=0;i<q.count;i++)q.setXYZ(i,b[i*3]+Math.sin(tf*1.3+i)*.2,((b[i*3+1]-tf*(.7+hash(i,5))+140)%14)-7,b[i*3+2]);q.needsUpdate=true;}
+  flies.material.opacity=.8*(1-winter);{const q=flies.geometry.attributes.position,b=flies.userData.base;for(let i=0;i<q.count;i++)q.setXYZ(i,b[i*3]+Math.sin(tf*.8+i)*.3,b[i*3+1]+Math.sin(tf*1.1+i*2)*.2,b[i*3+2]);q.needsUpdate=true;}
+  renderer.toneMappingExposure=1.05;
+ } else {
+  renderer.toneMappingExposure=1.0;
+  const seg=tf<tRing?'torn':tf<tShad?'ring':tf<tSat?'shadow':tf<tOld?'sat':'old';
+  const sd=seg==='shadow'?V(.75,.55,.55):seg==='torn'?V(.8,.5,.9):V(.9,.42,.7);sd.normalize();sunDir.value.copy(sd);spSun.position.copy(sd).multiplyScalar(20);
+  earth.rotation.y=tf*.09;clouds.rotation.y=tf*.11;
+  shadowK.value=seg==='shadow'?sm(tShad,tShad+.6,tf):(seg==='sat'?.7:0);frostK.value=seg==='shadow'?sm(tShad+1.2,tShad+2.8,tf):0;
+  const old=seg==='old';earthM.map=old?oldT:nowT;earthM.needsUpdate=false;craters.visible=old;clouds.visible=!old||tf>tOld+.1;clouds.material.opacity=old?.45:1;
+  // ring formation
+  const form=seg==='torn'?0:seg==='ring'?ease(clamp((tf-tRing)/2.6)):1;
+  const fade=old?1-.55*sm(tOld+3.2,tOld+4.6,tf):1;
+  disc.visible=form>.5;disc.material.opacity=sm(.55,1,form)*.82*fade;
+  rocks.visible=form>.01;rocks.count=Math.floor(RN*clamp(form*1.6)*fade);
+  const moonA=.55,moonR=3.55;const tear=seg==='torn'?sm(tTorn+3.2,tTorn+5.6,tf):1;
+  const moonIn=seg==='torn'?lerp(5.6,moonR,ease(clamp((tf-tTorn-.4)/3.2))):moonR;
+  const mpos=V(Math.cos(moonA)*moonIn,0,Math.sin(moonA)*moonIn);
+  moonG.visible=seg==='torn'&&tear<.97;moonG.position.copy(mpos);moonBody.rotation.y=tf*.3;
+  const stretch=seg==='torn'?sm(tTorn+2.2,tTorn+4.6,tf):0;moonG.rotation.y=-moonA;moonBody.scale.set(1-.4*tear,(1-.4*tear)*(1-.18*stretch),(1+.55*stretch)*(1-.55*tear));moonBody.material.emissiveIntensity=stretch*.08;
+  deb.visible=seg==='torn'&&tear>0||seg==='ring'&&form<.9;
+  for(let i=0;i<DN;i++){const born=clamp((tear*1.35-hash(i,31)*.6)*1.4);const spread=seg==='ring'?form:0;
+   const a=moonA+(hash(i,32)-.5)*2.6*born+(hash(i,33)-.3)*born*1.2+spread*(hash(i,34)-.5)*5.5+(seg==='ring'?(tf-tRing)*.25:0);
+   const r=moonR+(hash(i,35)-.5)*(.5+1.4*born);
+   M.position.set(Math.cos(a)*r,(hash(i,36)-.5)*.6*(1-born*.8)*(1-spread),Math.sin(a)*r);M.rotation.set(i+tf,i*.7,tf*.5);M.scale.setScalar(born*(.012+.075*Math.pow(hash(i,37),3))*(1-sm(.6,.9,spread)));M.updateMatrix();deb.setMatrixAt(i,M.matrix);}deb.instanceMatrix.needsUpdate=true;
+  const spreadAll=seg==='ring'?form:1;
+  if(rocks.visible){for(let i=0;i<rocks.count;i++){const [r,a0,y,s,u]=rockBase[i];const om=.55*Math.pow(2*RIN/r,1.5);const a=moonA+((a0-3.1416)*spreadAll)+tf*om*.35;const rr=lerp(moonR,r,sm(0,.8,spreadAll));M.position.set(Math.cos(a)*rr,y*(1+(1-spreadAll)*5),Math.sin(a)*rr);M.rotation.set(a0*3+tf*.3,a0*5,i);M.scale.setScalar(s);M.updateMatrix();rocks.setMatrixAt(i,M.matrix);}rocks.instanceMatrix.needsUpdate=true;}
+  {const q=dustR.geometry.attributes.position;dustR.visible=form>.05;for(let i=0;i<q.count;i++){const u=hash(i,41);const r=2*(RIN+u*(ROUT-RIN));const a=moonA+(hash(i,42)*6.283-3.1416)*spreadAll+tf*.55*Math.pow(2*RIN/r,1.5)*.35;const rr=lerp(moonR,r,sm(0,.8,spreadAll));const hole=Math.abs(u-.62)<.03;q.setXYZ(i,Math.cos(a)*rr,hole?99:(hash(i,43)-.5)*.02,Math.sin(a)*rr);}q.needsUpdate=true;dustR.material.opacity=.6*clamp(form*2)*fade;}
+  sat.visible=seg==='sat';sparks.visible=seg==='sat';
+  if(seg==='torn'){const k=ease(clamp((tf-tTorn)/(tRing-tTorn)));const look=V(0,0,0).lerp(mpos,sm(.05,.7,k)*.78);
+    const zoomIn=ease(clamp((tf-tTorn)/.9));cp=V(lerp(9,3.2,k),lerp(7.5,3.4,k),lerp(15,9.2,k)).multiplyScalar(lerp(.45,1,zoomIn));cl=look;fov=40;}
+  else if(seg==='ring'){const k=ease(clamp((tf-tRing)/(tShad-tRing)));cp=V(lerp(5,0,k),lerp(5,10,k),lerp(13,12.5,k));cl=V(0,-.3,0);fov=42;}
+  else if(seg==='shadow'){const k=ease(clamp((tf-tShad)/(tSat-tShad)));cp=V(lerp(9,7,k),lerp(1.2,3.6,k),lerp(7,7.5,k));cl=V(0,-.15,0);fov=40;}
+  else if(seg==='sat'){const u=tf-tSat;const k=ease(clamp(u/(tOld-tSat)));
+    const P=V(0,.1,5.2);sat.position.set(P.x+lerp(-.5,.25,k),P.y+.03*Math.sin(tf*2),P.z);sat.rotation.set(.3,u*.35,.15);
+    const hit=tSat+1.6;const br=sm(hit,hit+1.2,tf);panels[1].position.set(.2+br*.7,br*.35,br*.4);panels[1].rotation.set(br*1.6,br*.9,br*1.2);
+    {const q=sparks.geometry.attributes.position;const age=tf-hit;for(let i=0;i<q.count;i++){const d=V(hash(i,51)-.5,hash(i,52)-.5,hash(i,53)-.5).normalize().multiplyScalar(age>0?age*(.4+hash(i,54)):0);q.setXYZ(i,age>0?sat.position.x+.35+d.x:99,sat.position.y+d.y,sat.position.z+d.z);}q.needsUpdate=true;sparks.material.opacity=clamp(1.6-age);}
+    cp=V(lerp(1.6,.2,k),lerp(1.3,.8,k),lerp(11.8,10.6,k));cl=V(0,.05,4.4);fov=38;
+    // rocks streaming past the craft
+    deb.visible=true;for(let i=0;i<DN;i++){const x=((hash(i,61)*8+tf*(2+2.5*hash(i,62)))%8)-4;M.position.set(-x,(hash(i,63)-.5)*1.6,5.2+(hash(i,64)-.5)*1.8);if(Math.hypot(M.position.x-sat.position.x,M.position.y)<.5&&Math.abs(M.position.z-5.2)<.4)M.position.y+=.8;M.rotation.set(tf*2+i,i,tf);M.scale.setScalar(.008+.05*Math.pow(hash(i,65),4));M.updateMatrix();deb.setMatrixAt(i,M.matrix);}deb.instanceMatrix.needsUpdate=true;
+    const bang=tf-hit;if(bang>0&&bang<.5){cp.x+=Math.sin(tf*70)*.05*(.5-bang)*2;cp.y+=Math.cos(tf*83)*.05*(.5-bang)*2;}}
+  else{const k=ease(clamp((tf-tOld)/(tCoat-tOld)));earthG.rotation.y=(tf-tOld)*.22;cp=V(lerp(4,1.5,k),lerp(3.8,2.6,k),lerp(11,13,k));cl=V(0,0,0);fov=40;}
+ }
+ camera.position.set(cp.x+hx,cp.y+hy,cp.z);camera.fov=fov;camera.updateProjectionMatrix();camera.lookAt(cl);
+ composer.render();
+ ctx.filter=frozen?'grayscale(1) contrast(1.15)':'none';ctx.drawImage(glc,0,0);ctx.filter='none';
+ // zoom-through / light flash on the big scene changes
+ for(const c of [tTorn,tCoat]){const d=Math.abs(t-c);if(d<.22){ctx.fillStyle=`rgba(255,226,180,${(1-d/.22)*.9})`;ctx.fillRect(0,0,W,H);}}
+ {let g=ctx.createLinearGradient(0,0,0,440);g.addColorStop(0,'rgba(2,3,12,.6)');g.addColorStop(1,'rgba(2,3,12,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,440);g=ctx.createLinearGradient(0,1420,0,H);g.addColorStop(0,'rgba(2,3,12,0)');g.addColorStop(1,'rgba(2,3,12,.6)');ctx.fillStyle=g;ctx.fillRect(0,1420,W,500);}
+ OV.tag();
+ const h=(a,b,title,sub,c=GOLD,y=300,sz=92)=>{if(t>=a&&t<b)OV.hud(y,title,sub,a===0?1:(t-a)/.3,c,sz);};
+ h(0,3.0,'IF EARTH HAD RINGS','what would you see at night?',GOLD,300,90);
+ h(3.0,tLine,'A GIANT ARCH','rock and dust across the sky',GOLD);
+ h(tLine,tBow,'AT THE EQUATOR','just a thin bright line',SKY);
+ h(tBow,tWait,'FARTHER NORTH','the line opens into a bow',SKY);
+ if(t>=tWait&&t<tTorn)OV.hud(330,'WAIT…','where does the rock come from?',(t-tWait)/.3,SKY,130);
+ h(tTorn,tRing,'1 · A MOON TOO CLOSE','about 12,000 km up: torn apart',GOLD,300,84);
+ h(tRing,tShad,'2 · IT SPREADS OUT','debris flattens into a ring',GOLD);
+ h(tShad,tSat,'3 · RING SHADOW','colder winters underneath',SKY);
+ h(tSat,tOld,'4 · SATELLITE TRAFFIC','many would hit the gravel',GOLD,300,86);
+ h(tOld,tCoat,'466 MILLION YEARS AGO','scientists think Earth had a ring',SKY,300,78);
+ h(tCoat,tF,'PRETTIEST SKY EVER','longest winter coat',GOLD,300,86);
+ if(t>=tShad+.8&&t<tSat)OV.dial(880,520,'❄',clamp((t-tShad-.8)/2),'WINTER',SKY,(t-tShad-.8)/.3);
+ OV.drawCaption(t);
+ if(t>=tF){const k=pop((t-tF)/.35);ctx.save();ctx.translate(W/2,330);ctx.scale(k,k);ctx.fillStyle=GOLD;rrect(ctx,-430,-100,860,200,40);ctx.fill();OV.txt('FOLLOW',0,-28,110,'#0a0e22',{font:'AN',w:400});OV.txt('a new Why every day',0,54,44,'#0a0e22',{w:800});ctx.restore();}
+ return out.toDataURL('image/jpeg',.93);
+};
+const out=document.getElementById('out');
+window.READY=true;
+</script></body></html>

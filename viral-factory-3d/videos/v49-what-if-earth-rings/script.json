@@ -1,0 +1,61 @@
+{
+ "voice": "bm_fable",
+ "speed": 1.18,
+ "lines": [
+  {
+   "say": "With rings around Earth, night would never feel dark. A giant arch of glittering rock would cross your sky.",
+   "caption": "Arch",
+   "pause_before": 0.05
+  },
+  {
+   "say": "On the equator, it looks like a thin bright line.",
+   "caption": "Line",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Travel north, and it opens into a huge bow.",
+   "caption": "Bow",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Wait... where would all that rock come from?",
+   "caption": "Wait",
+   "pause_before": 0.1
+  },
+  {
+   "say": "You see, a small moon that drifts too close, about twelve thousand kilometers up, gets torn apart by gravity.",
+   "caption": "Torn",
+   "pause_before": 0.1
+  },
+  {
+   "say": "The pieces spread into a flat ring, like pizza dough spinning.",
+   "caption": "Ring",
+   "pause_before": 0.1
+  },
+  {
+   "say": "But the ring casts a shadow, so winters underneath it turn colder.",
+   "caption": "Shadow",
+   "pause_before": 0.1
+  },
+  {
+   "say": "And many satellites would fly straight into gravel.",
+   "caption": "Gravel",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Scientists even think Earth wore a ring, four hundred sixty six million years ago.",
+   "caption": "Ancient",
+   "pause_before": 0.1
+  },
+  {
+   "say": "So you get the prettiest sky ever, and pay with a longer winter coat.",
+   "caption": "Coat",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Follow for a new Why every day.",
+   "caption": "Follow",
+   "pause_before": 0.22
+  }
+ ]
+}
