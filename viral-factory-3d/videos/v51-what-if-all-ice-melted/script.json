@@ -1,0 +1,61 @@
+{
+ "voice": "am_eric",
+ "speed": 1.18,
+ "lines": [
+  {
+   "say": "If all Earth's ice melted, the sea would rise about seventy meters. That's a twenty story building.",
+   "caption": "Rise",
+   "pause_before": 0.05
+  },
+  {
+   "say": "Picture the Statue of Liberty in New York harbor.",
+   "caption": "Liberty",
+   "pause_before": 0.1
+  },
+  {
+   "say": "The water swallows the island, climbs the pedestal, and reaches her waist.",
+   "caption": "Waist",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Wait... where is all that water hiding?",
+   "caption": "Wait",
+   "pause_before": 0.1
+  },
+  {
+   "say": "You see, most of it sits on Antarctica, in ice about two kilometers thick.",
+   "caption": "Antarctica",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Greenland holds most of the rest. Think of two giant freezers full of ocean.",
+   "caption": "Greenland",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Floating sea ice barely counts, like ice cubes in a full glass.",
+   "caption": "Glass",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Ice on land is different. It would drown London, Shanghai, and most of Florida.",
+   "caption": "Drown",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Luckily, melting it all would take thousands of years.",
+   "caption": "Years",
+   "pause_before": 0.1
+  },
+  {
+   "say": "So a beach house may finally come to you. Bring a very long snorkel.",
+   "caption": "Snorkel",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Follow for a new Why every day.",
+   "caption": "Follow",
+   "pause_before": 0.22
+  }
+ ]
+}

@@ -1,0 +1,61 @@
+{
+ "voice": "af_jessica",
+ "speed": 1.12,
+ "lines": [
+  {
+   "say": "Chili can burn your mouth without any heat at all. Your tongue is being tricked.",
+   "caption": "Trick",
+   "pause_before": 0.05
+  },
+  {
+   "say": "You bite one red pepper, and seconds later you're sweating.",
+   "caption": "Bite",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Your nose runs. Your eyes stream. Your face turns red.",
+   "caption": "Run",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Wait... the pepper is cold, so why does it burn?",
+   "caption": "Wait",
+   "pause_before": 0.1
+  },
+  {
+   "say": "You see, your tongue has nerve sensors that watch for heat above forty three degrees Celsius.",
+   "caption": "Sensor",
+   "pause_before": 0.1
+  },
+  {
+   "say": "A molecule called capsaicin fits them like a key, and switches them on.",
+   "caption": "Key",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Your brain thinks you're really burning, so it cools you down with sweat.",
+   "caption": "Brain",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Water barely helps, because capsaicin is oily.",
+   "caption": "Water",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Milk does better. Its protein, casein, grabs it and carries it away.",
+   "caption": "Milk",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Birds can't feel it at all. To them, your fiery pepper is just candy.",
+   "caption": "Bird",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Follow for a new Why every day.",
+   "caption": "Follow",
+   "pause_before": 0.22
+  }
+ ]
+}
