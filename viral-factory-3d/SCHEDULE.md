@@ -68,7 +68,7 @@ Note (24 Nov): the nuxtjs repo could not be attached in the scheduled run (no ad
 | 21 Dec 2026 (Mon) | 19:00 | 22 Dec 03:00 | WHY? #50 — Why Does Chili Burn Your Mouth? | videos/v50-why-chili-burns | scheduled by Claude (https://www.youtube.com/watch?v=fOPwr2d96yo) |
 | 22 Dec 2026 (Tue) | 19:00 | 23 Dec 03:00 | WHY? #51 — What If All the Ice on Earth Melted? | videos/v51-what-if-all-ice-melted | scheduled by Claude (https://www.youtube.com/watch?v=ns7qLmiaZ88) |
 | 23 Dec 2026 (Wed) | 19:00 | 24 Dec 03:00 | WHY? #52 — Why Do You Get a Head Rush When You Stand Up? | videos/v52-why-head-rush | scheduled by Claude (https://www.youtube.com/watch?v=KG4uJyIuZLw) |
-| 24 Dec 2026 (Thu) | 19:00 | 25 Dec 03:00 | WHY? #53 — Why Do We Snore? | videos/v53-why-we-snore | in production (18 Dec run) |
+| 24 Dec 2026 (Thu) | 19:00 | 25 Dec 03:00 | WHY? #53 — Why Do We Snore? | videos/v53-why-we-snore | scheduled by Claude (https://www.youtube.com/watch?v=faZzogJP19w) |
 
 Note (6 Dec): the slots 3 Dec 19:00 – 5 Dec 19:00 New York were left empty (no run produced videos for them); they are in the past, so the 6 Dec run took the first future slots.
 
