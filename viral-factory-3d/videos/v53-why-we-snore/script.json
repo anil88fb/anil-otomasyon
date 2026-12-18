@@ -1,0 +1,61 @@
+{
+ "voice": "bm_george",
+ "speed": 1.18,
+ "lines": [
+  {
+   "say": "A snore is just your throat flapping like a flag.",
+   "caption": "Flag",
+   "pause_before": 0.05
+  },
+  {
+   "say": "And forty four percent of men do it regularly, along with twenty eight percent of women.",
+   "caption": "Regular",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Picture someone asleep on their back, rattling the whole room.",
+   "caption": "Rattle",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Wait... what is even flapping in there?",
+   "caption": "Wait",
+   "pause_before": 0.1
+  },
+  {
+   "say": "You see, when you fall asleep, the muscles in your throat relax.",
+   "caption": "Relax",
+   "pause_before": 0.1
+  },
+  {
+   "say": "On your back, gravity pulls the tongue and soft palate backward, narrowing the airway.",
+   "caption": "Gravity",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Air squeezes through that gap faster and harder, like wind through a half closed door.",
+   "caption": "Squeeze",
+   "pause_before": 0.1
+  },
+  {
+   "say": "The soft palate has no bone to steady it, so it flutters, and that flutter is the sound.",
+   "caption": "Flutter",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Roll onto your side, and gravity lets go, so the airway opens and the noise often fades.",
+   "caption": "Side",
+   "pause_before": 0.1
+  },
+  {
+   "say": "So the cheapest snore cure is a gentle elbow.",
+   "caption": "Elbow",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Follow for a new Why every day.",
+   "caption": "Follow",
+   "pause_before": 0.22
+  }
+ ]
+}

@@ -1,0 +1,220 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:AN;font-weight:400;src:url(/node_modules/@fontsource/anton/files/anton-latin-400-normal.woff2)}
+@font-face{font-family:SO;font-weight:600;src:url(/node_modules/@fontsource/sora/files/sora-latin-600-normal.woff2)}
+@font-face{font-family:SO;font-weight:800;src:url(/node_modules/@fontsource/sora/files/sora-latin-800-normal.woff2)}
+body{margin:0;background:#000}canvas{display:block}
+</style></head><body><canvas id="out" width="1080" height="1920"></canvas>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// v52 "Why Do You Get a Head Rush When You Stand Up?" — glass-skinned figure rising (speed-ramp), blood sinking into the legs,
+// brain dimming (vertigo dolly zoom + roll), freeze-frame, vein macro with pooling red cells, heart + aorta + glowing baroreceptors,
+// nerve pulses, squeezing vessels, brain relighting, pull-back with "patch installed".
+import * as THREE from 'three';
+import {W,H,clamp,ease,lerp,sm,V,pop,hash,fbm,canvasTex,pixelTex,normalTex,pts,gradSphere,setup,shadowLight,rrect} from '/assets/kit.js';
+import {makeOverlay} from '/assets/ov.js';
+import {human} from '/assets/human.js';
+await Promise.all(['400 40px AN','600 40px SO','800 40px SO'].map(f=>document.fonts.load(f)));
+const TIMING=await (await fetch('timing.json')).json(),SCRIPT=await (await fetch('script.json')).json(),S=TIMING.segments;
+const {glc,renderer,scene,camera,composer,ctx}=setup({envI:.55,exposure:1.0,bloomS:.22,bloomT:.88});
+const T=i=>S[i].start-0.1;
+const tLegs=T(1),tGray=T(2),tWait=T(3),tPool=T(4),tDrop=T(5),tSens=T(6),tSq=T(7),tRec=T(8),tPatch=T(9),tF=T(10);
+const RED='#ff4d5e',CY='#5de0ff',GOLD='#ffd36a',GRN='#7dffb0',INK='rgba(6,16,30,.9)';
+const phys=o=>new THREE.MeshPhysicalMaterial(o);
+const add=(g,geo,mat,x=0,y=0,z=0)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;g.add(m);return m;};
+const M=new THREE.Object3D();
+const noiseN=normalTex(256,256,5,24,6),noiseN2=normalTex(256,256,9,8,4);
+const key=shadowLight('#dff0ff',2.3,[4,9,7],9);scene.add(key);
+const rim=new THREE.DirectionalLight('#ff7a8a',1.6);rim.position.set(-6,3,-6);scene.add(rim);
+const hemi=new THREE.HemisphereLight('#8fb6e8','#150a18',.45);scene.add(hemi);
+const bg=gradSphere('#07162e','#143a5e','#050a14',120);scene.add(bg);
+const bgc=(a,b,c)=>{bg.material.uniforms.a.value.set(a);bg.material.uniforms.b.value.set(b);bg.material.uniforms.c.value.set(c);};
+const G={};const mk=n=>{const g=new THREE.Group();scene.add(g);G[n]=g;return g;};
+function organic(r,amp,fr,seed,detail=64){const g=new THREE.SphereGeometry(r,detail*2,detail);const p=g.attributes.position;const v=new THREE.Vector3();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const n=v.clone().normalize();const d=(fbm(n.x*fr+5,n.y*fr+n.z*fr*.7,seed,4)-.5)*amp;v.addScaledVector(n,d);p.setXYZ(i,v.x,v.y,v.z);}g.computeVertexNormals();return g;}
+// oxygenated-brain level 0..1 (drives every brain in the video)
+function oxy(t){return t<tLegs+.3?1:t<tGray?lerp(1,.28,sm(tLegs+.3,tGray,t)):t<tRec?lerp(.28,.12,sm(tGray,tWait,t)):lerp(.12,1,sm(tRec,tRec+2.3,t));}
+const brass=phys({color:'#d8a24a',metalness:1,roughness:.28,normalMap:noiseN,normalScale:new THREE.Vector2(.08,.08),clearcoat:.4});
+const bloodM=phys({color:'#c3182a',roughness:.22,clearcoat:1,sheen:.5,sheenColor:new THREE.Color('#ff6a5a'),emissive:'#4a0008',emissiveIntensity:.6});
+const vesM=phys({color:'#d11f33',roughness:.2,clearcoat:1,emissive:'#500008',emissiveIntensity:.5});
+
+// ---------- brain (shared geometry, shared material) ----------
+const brainM=phys({color:'#e79aa4',roughness:.36,clearcoat:.8,clearcoatRoughness:.25,sheen:.8,sheenColor:new THREE.Color('#ffd0d0'),emissive:'#ff5a7a',emissiveIntensity:1,transparent:true,opacity:.62,depthWrite:false});
+const gyr=(x,y,z)=>{const n=fbm(x*2.3+z*1.1+9,y*2.3-z*.9+4,6,4);return 1-Math.pow(Math.abs(Math.sin((n*7+x*.9+y*.6)*3.1)),.35);};
+function brainHalf(s){const g=new THREE.SphereGeometry(1,256,192);const p=g.attributes.position;const v=new THREE.Vector3();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const n=v.clone().normalize();const k=1-.085*gyr(n.x,n.y,n.z);let x=n.x*.78*k,y=n.y*1.0*k,z=n.z*1.28*k;if(s*x<0)x*=.12;if(y<-.35)y=-.35+(y+.35)*.45;p.setXYZ(i,x+s*.06,y,z);}g.computeVertexNormals();return g;}
+const brainGeo=[-1,1].map(brainHalf);
+function makeBrain(parent,sc){const g=new THREE.Group();parent.add(g);for(let i=0;i<2;i++){const m=add(g,brainGeo[i],brainM);m.castShadow=false;m.renderOrder=3;}
+ add(g,organic(.55,.12,7,14,48),phys({color:'#c96d7c',roughness:.4,clearcoat:.6}),0,-.55,-.75).scale.set(1.2,.7,1);
+ add(g,new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(0,-.1,-.15),V(0,-.7,-.3),V(0,-1.2,-.38),V(0,-1.6,-.4)]),60,.12,32),phys({color:'#e0a0a8',roughness:.4,clearcoat:.6}));
+ g.scale.setScalar(sc);return g;}
+
+// ---------- 1. body: glass figure with blood inside ----------
+const bd=mk('body');
+{const fl=add(bd,new THREE.CircleGeometry(16,96),phys({color:'#0c1c30',roughness:.5,metalness:.25,clearcoat:.4,clearcoatRoughness:.3,normalMap:noiseN2,normalScale:new THREE.Vector2(.3,.3)}),0,0,0);fl.rotation.x=-Math.PI/2;fl.castShadow=false;
+ const ring=add(bd,new THREE.TorusGeometry(3.2,.025,16,160),new THREE.MeshBasicMaterial({color:'#5de0ff',transparent:true,opacity:.55}),0,.02,0);ring.rotation.x=Math.PI/2;}
+const glassSkin=phys({color:'#a9cdea',roughness:.1,clearcoat:1,clearcoatRoughness:.08,sheen:.7,sheenColor:new THREE.Color('#cfe8ff'),transparent:true,opacity:.3,depthWrite:false,envMapIntensity:1.6});
+const P=new THREE.Group();bd.add(P);const hu=human(glassSkin,.03);hu.root.position.z=-2.27;P.add(hu.root);
+const inner=new THREE.Group();hu.root.add(inner);
+{const tb=(a,r)=>add(inner,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(a),40,r,20),vesM);
+ tb([V(0,.3,-1.15),V(0,.28,-.6),V(0,.27,.1),V(0,.26,.52)],.05);
+ for(const s of [-1,1])tb([V(s*.02,.26,.5),V(s*.2,.25,.7),V(s*.24,.2,1.5),V(s*.27,.17,2.15)],.042);}
+const legFill=[-1,1].map(s=>{const m=add(inner,new THREE.CapsuleGeometry(.07,1,14,32),phys({color:'#d11f33',roughness:.15,clearcoat:1,emissive:'#80000f',emissiveIntensity:.9,transparent:true,opacity:.92}),s*.25,.18,1.4);m.rotation.x=Math.PI/2;m.userData.s=s;m.castShadow=false;return m;});
+const torsoBlood=add(inner,new THREE.SphereGeometry(1,48,32),phys({color:'#d11f33',roughness:.15,clearcoat:1,emissive:'#80000f',emissiveIntensity:.7,transparent:true,opacity:.78}),0,.28,-.25);
+const headGlow=add(inner,organic(.17,.05,5,3,32),phys({color:'#ff9ab0',emissive:'#ff4a6a',emissiveIntensity:2,roughness:.3,clearcoat:1}),0,.5,-1.52);
+const headL=new THREE.PointLight('#ff6a8a',2,3,2);headL.position.set(0,.5,-1.5);inner.add(headL);
+const DN=70,drops=new THREE.InstancedMesh(new THREE.SphereGeometry(.045,20,14),bloodM,DN);drops.frustumCulled=false;inner.add(drops);
+const dust=pts(300,[10,6,8],4,.05,'#9fd8ff',.4);dust.position.set(0,3,0);bd.add(dust);
+const bkL=new THREE.PointLight('#5de0ff',3,16,2);bkL.position.set(3,2,-4);bd.add(bkL);
+
+// ---------- 2. brain close-up ----------
+const br=mk('brain');const brainBig=makeBrain(br,1);
+const stars=pts(260,[9,9,5],51,.05,'#d6e8ff',.5);br.add(stars);
+const neuro=pts(120,[3,3,3],77,.045,'#ffd0e0',.9);br.add(neuro);
+
+// ---------- 3. vein macro with pooling red cells ----------
+const vn=mk('vein');
+const VR=96,VS=120,VH=8;
+const veinGeo=new THREE.CylinderGeometry(1,1,VH,VR,VS,true);
+const vesselT=pixelTex(512,512,(u,v)=>{const k=fbm(u*8,v*8,3,5);const vv=Math.abs(fbm(u*5,v*14,8,4)-.5)<.03?1.3:1;return [185*(.6+k)*vv,70*(.6+k),92*(.6+k)];});vesselT.repeat.set(3,3);
+const veinM=phys({map:vesselT,side:THREE.DoubleSide,roughness:.3,clearcoat:.9,clearcoatRoughness:.2,normalMap:noiseN2,normalScale:new THREE.Vector2(1,1),transparent:true,opacity:.42,depthWrite:false,sheen:.6,sheenColor:new THREE.Color('#ffb0b8')});
+const vein=add(vn,veinGeo,veinM);vein.castShadow=false;vein.renderOrder=2;
+const veinBase=veinGeo.attributes.position.array.slice();
+function veinShape(pool){const p=veinGeo.attributes.position;for(let i=0;i<p.count;i++){const x0=veinBase[i*3],y=veinBase[i*3+1],z0=veinBase[i*3+2];const a=Math.atan2(z0,x0);const yn=(y+VH/2)/VH;
+  const r=1.15+.07*Math.sin(y*1.7)+pool*.55*Math.exp(-Math.pow(yn/.32,2))+(fbm(a*1.5,y*.5,9,3)-.5)*.1;
+  p.setXYZ(i,Math.cos(a)*r,y,Math.sin(a)*r);}p.needsUpdate=true;veinGeo.computeVertexNormals();}
+const RC=300,rcG=new THREE.LatheGeometry([[0,.09],[.14,.07],[.28,.14],[.38,.1],[.41,0],[.38,-.1],[.28,-.14],[.14,-.07],[0,-.09]].map(p=>new THREE.Vector2(...p)),40);
+const rcM=phys({color:'#c3182a',roughness:.26,clearcoat:.8,sheen:.5,sheenColor:new THREE.Color('#ff6a5a'),emissive:'#3a0006',emissiveIntensity:.5});
+const rcs=new THREE.InstancedMesh(rcG,rcM,RC);rcs.frustumCulled=false;vn.add(rcs);rcs.scale.setScalar(.58);
+{const l=new THREE.PointLight('#ffb0b8',18,14,2);l.position.set(2.5,1,4);vn.add(l);}
+const plasmaV=pts(260,[2,8,2],61,.05,'#ffc6c0',.5);vn.add(plasmaV);
+// gravity arrow
+const arrow=new THREE.Group();vn.add(arrow);{const am=phys({color:'#5de0ff',emissive:'#2ab8e8',emissiveIntensity:1.6,roughness:.3,clearcoat:1});add(arrow,new THREE.CylinderGeometry(.07,.07,2.2,24),am,0,.4,0);add(arrow,new THREE.ConeGeometry(.22,.55,32),am,0,-1,0);arrow.position.set(-2.4,1.2,0);}
+
+// ---------- 4. chest: heart + aorta + carotids + mini brain ----------
+const ch=mk('chest');
+const heartM=phys({color:'#b3202f',roughness:.3,clearcoat:1,clearcoatRoughness:.2,sheen:.6,sheenColor:new THREE.Color('#ff7080'),normalMap:noiseN2,normalScale:new THREE.Vector2(.5,.5)});
+const heart=new THREE.Group();heart.position.set(0,-2.6,0);ch.add(heart);
+add(heart,organic(1.0,.07,2.2,21,64),heartM,.2,0,0).scale.set(1,1.25,.95);
+add(heart,organic(.8,.06,2.4,22,56),heartM,-.55,.25,.15).scale.set(.9,1.1,.9);
+add(heart,organic(.42,.04,3,23,40),heartM,.85,.95,.1);add(heart,organic(.38,.04,3,24,40),heartM,-.85,.95,.15);
+const aorta=new THREE.CatmullRomCurve3([V(.1,-1.7,.1),V(.15,-1.1,.2),V(.1,-.2,.15),V(0,.6,.1),V(0,1.2,.1)]);
+const vesselM2=phys({color:'#c11a2b',roughness:.25,clearcoat:1,emissive:'#3a0006',emissiveIntensity:.4,normalMap:noiseN2,normalScale:new THREE.Vector2(.4,.4)});
+const aortaMesh=add(ch,new THREE.TubeGeometry(aorta,80,.26,28),vesselM2);
+const carL=new THREE.CatmullRomCurve3([V(-.05,1.2,.1),V(-.45,1.7,.12),V(-.4,2.4,.1),V(-.2,3.0,.05)]),carR=new THREE.CatmullRomCurve3([V(.05,1.2,.1),V(.45,1.7,.12),V(.4,2.4,.1),V(.2,3.0,.05)]);
+const car=[carL,carR].map(c=>add(ch,new THREE.TubeGeometry(c,60,.15,24),vesselM2));
+const miniBrain=makeBrain(ch,.62);miniBrain.position.set(0,3.9,-.1);miniBrain.rotation.y=-1.3;
+const senseM=phys({color:'#ffd36a',emissive:'#ffb020',emissiveIntensity:2.2,roughness:.3,clearcoat:1});
+const sensors=[V(-.43,1.75,.12),V(.43,1.75,.12),V(.08,.15,.35)].map(p=>{const m=add(ch,new THREE.SphereGeometry(.17,40,28),senseM,p.x,p.y,p.z);const r=add(ch,new THREE.TorusGeometry(.26,.018,12,64),new THREE.MeshBasicMaterial({color:'#ffd36a',transparent:true,opacity:.7}),p.x,p.y,p.z);r.userData.m=m;return r;});
+const nerveUp=[new THREE.CatmullRomCurve3([V(-.43,1.75,.3),V(-.8,2.4,.5),V(-.3,3.3,.4)]),new THREE.CatmullRomCurve3([V(.43,1.75,.3),V(.8,2.4,.5),V(.3,3.3,.4)]),new THREE.CatmullRomCurve3([V(.08,.15,.5),V(.9,1.3,.6),V(.5,2.6,.5),V(.2,3.3,.4)])];
+const nerveDown=new THREE.CatmullRomCurve3([V(0,3.3,.4),V(-1.2,2.0,.8),V(-1.3,-.2,.9),V(-.6,-1.6,.8),V(-.2,-2.2,.5)]);
+const nerveM=phys({color:'#ffe9a0',emissive:'#ffc040',emissiveIntensity:.9,roughness:.3,transparent:true,opacity:.65});
+for(const c of [...nerveUp,nerveDown])add(ch,new THREE.TubeGeometry(c,60,.025,10),nerveM).castShadow=false;
+const PN=60,pulses=new THREE.InstancedMesh(new THREE.SphereGeometry(.07,20,14),new THREE.MeshBasicMaterial({color:'#fff3b0'}),PN);pulses.frustumCulled=false;ch.add(pulses);
+const FN=40,flow=new THREE.InstancedMesh(new THREE.SphereGeometry(.09,18,12),bloodM,FN);flow.frustumCulled=false;ch.add(flow);
+const chL=new THREE.PointLight('#ffd0c0',16,22,2);chL.position.set(3,1,6);ch.add(chL);
+const mist=pts(300,[10,14,6],81,.06,'#ff8a9a',.3);ch.add(mist);
+
+// ---------- overlays ----------
+const OV=makeOverlay(ctx,SCRIPT,S,{A:RED,B:CY,INK,head:'AN',body:'SO',tag:'WHY? #52',KEY:/(brain|blood|legs|gravity|pool|pressure|sensors|baroreceptors|heart|faster|squeeze|patch|follow|gray|stars)/i,capY:1620,capSize:96,headW:400});
+const show=n=>{for(const k in G)G[k].visible=k===n;};
+function star4(x,y,r,a){ctx.save();ctx.translate(x,y);ctx.globalAlpha=a;ctx.fillStyle='#fff';ctx.beginPath();for(let i=0;i<8;i++){const rr=i%2?r*.18:r,an=i*Math.PI/4;ctx.lineTo(Math.cos(an)*rr,Math.sin(an)*rr);}ctx.closePath();ctx.fill();ctx.restore();}
+const heartPhase=t=>t<tSq?1.15*t:1.15*tSq+2.0*(t-tSq);
+const beat=ph=>{const f=ph%1;return Math.pow(Math.max(0,Math.sin(f*Math.PI)),6);};
+window.renderAt=function(t){
+ const frozen=t>=tWait&&t<tWait+.95;const tf=frozen?tWait-.02:t;
+ let sc=tf<tGray?'body':tf<tPool?'brain':tf<tDrop?'vein':tf<tRec?'chest':tf<tPatch?'brain':'body';
+ show(sc);const ox=oxy(tf);
+ camera.up.set(0,1,0);
+ const hx=Math.sin(tf*1.1)*.02,hy=Math.cos(tf*.8)*.015;let cp=V(0,0,9),cl=V(0,0,0),fov=34;
+ key.intensity=2.3;rim.intensity=1.6;hemi.intensity=.45;rim.color.set('#ff7a8a');scene.fog=null;bgc('#07162e','#143a5e','#050a14');
+ // brain material follows oxygen level
+ brainM.emissiveIntensity=.08+1.5*ox*ox;brainM.color.set('#8d98ac').lerp(new THREE.Color('#e79aa4'),ox);brainM.emissive.set('#5a6a8a').lerp(new THREE.Color('#ff5a7a'),ox);
+ headGlow.material.emissiveIntensity=.2+2.2*ox;headL.intensity=.2+2.2*ox;
+ if(sc==='body'){
+  const end=tf>=tPatch;
+  const rise=pop(clamp((tf-.12)/1.0));P.rotation.x=Math.PI/2*(end?1:rise);P.position.z=0;
+  const drain=sm(tLegs+.2,tGray-.6,tf)*(tf<tRec?1:1-.45*sm(tRec,tRec+2.3,tf));const dr=tf<tPatch?drain:.55*(1-sm(tPatch,tPatch+1,tf))+.55*sm(tPatch,tPatch+1,tf);
+  for(const m of legFill){const f=clamp(.3+.7*(tf<tPatch?drain:.55),.05,1);const len=1.6*f;m.scale.set(1,Math.max(.05,len-.3),1);m.position.set(m.userData.s*.26,.19,2.12-len/2);}
+  torsoBlood.scale.set(.2,.12,.62*(1-.55*(tf<tPatch?drain:.5)));torsoBlood.position.z=-.25+(tf<tPatch?drain:.5)*.1;
+  const active=(tf>tLegs&&tf<tGray+.5)||(tf>.9&&tf<tLegs);
+  for(let i=0;i<DN;i++){const sp=tf<tLegs?.55:1.5;const u=(hash(i,3)+tf*sp*(.7+.6*hash(i,4)))%1;const z=lerp(-1.1,2.1,u);const s=i%2?1:-1;const x=z>.5?s*lerp(.02,.25,sm(.5,.9,z)):(hash(i,5)-.5)*.06;M.position.set(x,.27,z);M.scale.setScalar(active?1:0);M.rotation.set(0,0,0);M.updateMatrix();drops.setMatrixAt(i,M.matrix);}drops.instanceMatrix.needsUpdate=true;
+  { const q=dust.geometry.attributes.position,b=dust.userData.base;for(let i=0;i<q.count;i++)q.setXYZ(i,b[i*3]+Math.sin(tf*.5+i)*.2,((b[i*3+1]+tf*.25+12)%6),b[i*3+2]);q.needsUpdate=true;}
+  if(!end){
+   if(tf<tLegs){const k=ease(clamp(tf/tLegs));cp=V(lerp(8,4.5,k),lerp(1.2,2.6,k),lerp(10,12,k));cl=V(0,lerp(.5,2.0,ease(clamp((tf-.3)/1.3))),0);fov=38;}
+   else{const k=ease(clamp((tf-tLegs)/(tGray-tLegs)));cp=V(lerp(4.5,-2.4,k),lerp(2.6,1.4,k),lerp(12,7.5,k));cl=V(0,lerp(2.0,.9,k),0);fov=36;}
+  }else{bgc('#06223a','#1d5a74','#04101a');rim.color.set('#7dffb0');bkL.color.set('#7dffb0');const k=ease(clamp((tf-tPatch)/(tF-tPatch)));cp=V(lerp(-1.8,2.6,k),lerp(1.4,3.2,k),lerp(6.5,13.5,k));cl=V(0,lerp(1.5,1.9,k),0);fov=36;}
+ }
+ if(sc==='brain'){
+  bgc('#0a1024','#1a2444','#04060e');const second=tf>=tRec;
+  brainBig.rotation.y=-1.2+tf*.18;
+  { const q=stars.geometry.attributes.position,b=stars.userData.base;for(let i=0;i<q.count;i++)q.setXYZ(i,b[i*3]+Math.sin(tf*.6+i)*.1,b[i*3+1]+Math.cos(tf*.5+i)*.1,b[i*3+2]);q.needsUpdate=true;}
+  stars.material.opacity=.15+.5*ox;
+  { const q=neuro.geometry.attributes.position,b=neuro.userData.base;for(let i=0;i<q.count;i++){const n=V(b[i*3],b[i*3+1],b[i*3+2]).normalize().multiplyScalar(1.15+.05*Math.sin(tf*3+i));q.setXYZ(i,n.x,n.y,n.z);}q.needsUpdate=true;neuro.material.opacity=ox;}
+  if(!second){const u=clamp((tf-tGray)/(tWait-tGray+.1));const d=lerp(5,10.5,ease(u));fov=2*Math.atan(2.1/d)*180/Math.PI;cp=V(0,.1,d);cl=V(0,0,0);
+   const roll=Math.sin(tf*2.4)*.16*sm(tGray+.9,tWait,tf);camera.up.set(Math.sin(roll),Math.cos(roll),0);}
+  else{const k=ease(clamp((tf-tRec)/(tPatch-tRec)));const a=lerp(-.6,.7,k);cp=V(Math.sin(a)*8.5,lerp(.5,1.2,k),Math.cos(a)*8.5);cl=V(0,0,0);fov=34;rim.color.set('#7dffb0');}
+ }
+ if(sc==='vein'){
+  bgc('#1a0610','#3a0f1c','#10040a');key.intensity=1.5;rim.color.set('#ff9a7a');
+  const u=clamp((tf-tPool)/(tDrop-tPool));const pool=ease(clamp(u*1.3));veinShape(pool);
+  for(let i=0;i<RC;i++){const ang=hash(i,1)*6.283,rr=Math.sqrt(hash(i,2))*(.75+pool*.18);const y0=-VH/2+.4+hash(i,3)*(VH-.8);const rank=hash(i,4);
+   const settle=-VH/2+.55+(rank*rank)*3.6+.5*Math.sin(i);const fall=Math.min(1,u*1.5*(.5+hash(i,5)));let y=lerp(y0,Math.min(y0,settle),fall);
+   const jit=(1-fall)*.15;M.position.set(Math.cos(ang)*rr*(1+pool*.3*sm(-VH/2,-VH/2+3,y)),y+Math.sin(tf*1.4+i)*.05*(1-fall),Math.sin(ang)*rr*(1+pool*.3*sm(-VH/2,-VH/2+3,y))+jit);M.rotation.set(tf*.5+i,tf*.4+i*.7,i);M.scale.setScalar(.9+.4*hash(i,6));M.updateMatrix();rcs.setMatrixAt(i,M.matrix);}rcs.instanceMatrix.needsUpdate=true;
+  {const q=plasmaV.geometry.attributes.position,b=plasmaV.userData.base;for(let i=0;i<q.count;i++)q.setXYZ(i,b[i*3],((b[i*3+1]-tf*(.7*(1-pool*.7))+80)%8)-4,b[i*3+2]);q.needsUpdate=true;}
+  arrow.position.y=1.0+.15*Math.sin(tf*4);
+  const k=ease(clamp(u));cp=V(lerp(-5.5,3.5,k),lerp(2.2,-2.2,k),lerp(8.5,7.5,k));cl=V(0,lerp(.8,-2,k),0);fov=40;
+ }
+ if(sc==='chest'){
+  const sq=tf>=tSq,rec=tf>=tRec;bgc('#12060e','#3a1020','#0a0408');const ph=heartPhase(tf);const b=beat(ph);
+  const squeeze=sq?lerp(1,.62,sm(tSq+.2,tSq+1.4,tf)):1;
+  heart.scale.setScalar(1+.07*b*(tf<tSq?.7:1.3));
+  aortaMesh.scale.set(squeeze,1,squeeze);car.forEach(c=>c.scale.set(squeeze,1,squeeze));
+  const flowAmt=tf<tDrop?0:tf<tSq?.38:1;
+  for(let i=0;i<FN;i++){const sp=tf<tSq?.45:1.0;const u=(hash(i,7)+tf*sp*(.7+.5*hash(i,8)))%1;const vis=hash(i,9)<flowAmt;const p=aorta.getPoint(u*.99);const upper=u>.7?carR.getPoint((u-.7)/.3*.99):p;
+   const pp=u>.7?upper:p;M.position.set(pp.x+(hash(i,2)-.5)*.1,pp.y,pp.z+(hash(i,3)-.5)*.1);M.scale.setScalar(vis?1:0);M.rotation.set(0,0,0);M.updateMatrix();flow.setMatrixAt(i,M.matrix);}flow.instanceMatrix.needsUpdate=true;
+  const sOn=tf>=tSens?1:0;sensors.forEach((s,i)=>{s.userData.m.material.emissiveIntensity=sOn?1.2+1.6*Math.abs(Math.sin(tf*5+i)):.5;const k=sOn?1+.25*((tf*2+i*.3)%1):1;s.scale.setScalar(k);s.material.opacity=sOn?.8*(1-((tf*2+i*.3)%1)):.25;});
+  // pulses: sensors -> brain (S6), brain -> heart (S7+)
+  for(let i=0;i<PN;i++){const up=tf>=tSens&&tf<tSq+.3,down=tf>=tSq;M.scale.setScalar(0);
+   if(up){const c=nerveUp[i%3];const p=((tf-tSens)*.75+hash(i,11))%1;const pt=c.getPoint(p);M.position.copy(pt);M.scale.setScalar(.9*(1-.3*p));}
+   else if(down&&i%2===0){const p=((tf-tSq)*.8+hash(i,12))%1;const pt=nerveDown.getPoint(p);M.position.copy(pt);M.scale.setScalar(.9);}
+   M.rotation.set(0,0,0);M.updateMatrix();pulses.setMatrixAt(i,M.matrix);}pulses.instanceMatrix.needsUpdate=true;
+  miniBrain.rotation.y=-1.3+Math.sin(tf*.4)*.15;
+  {const q=mist.geometry.attributes.position,bb=mist.userData.base;for(let i=0;i<q.count;i++)q.setXYZ(i,bb[i*3]+Math.sin(tf*.5+i)*.2,((bb[i*3+1]+tf*.3+20)%14)-5,bb[i*3+2]);q.needsUpdate=true;}
+  if(tf<tSens){const k=ease(clamp((tf-tDrop)/(tSens-tDrop)));cp=V(lerp(2.5,-1.5,k),lerp(-2.5,-.3,k),lerp(11.5,14,k));cl=V(0,lerp(-2.4,0,k),0);fov=40;}
+  else if(tf<tSq){const k=ease(clamp((tf-tSens)/(tSq-tSens)));cp=V(lerp(-2.6,2.4,k),lerp(1.2,2.6,k),lerp(8.8,7.2,k));cl=V(0,lerp(1.8,2.5,k),0);fov=40;}
+  else{const k=ease(clamp((tf-tSq)/(tRec-tSq)));cp=V(lerp(3,-1.6,k),lerp(2.2,-.4,k),lerp(7,10.8,k));cl=V(0,lerp(2.0,-.8,k),0);fov=40;}
+ }
+ camera.position.set(cp.x+hx,cp.y+hy,cp.z);camera.fov=fov;camera.updateProjectionMatrix();camera.lookAt(cl);
+ composer.render();
+ ctx.filter=frozen?'grayscale(1) contrast(1.12)':'none';ctx.drawImage(glc,0,0);ctx.filter='none';
+ // gray tunnel vision while the brain is starved (during the head-rush beats)
+ {const tun=(tf>=tLegs+.4&&tf<tRec+.6)?clamp(1-ox*1.15)*(tf<tPool?1:.35):(tf>=tRec&&tf<tRec+2.3?clamp(1-ox):0);
+  if(tun>0.02&&(sc==='body'||sc==='brain')){const g=ctx.createRadialGradient(W/2,H*.46,120,W/2,H*.46,H*.62);g.addColorStop(0,'rgba(20,24,30,0)');g.addColorStop(.55,`rgba(24,28,34,${.45*tun})`);g.addColorStop(1,`rgba(8,10,14,${.92*tun})`);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);}
+  if(tf>=tGray&&tf<tWait+.9){for(let i=0;i<9;i++){const ph=(tf*1.7+hash(i,40)*3)%1;star4(W*(.18+.64*hash(i,41))+Math.sin(tf*2+i)*30,H*(.22+.4*hash(i,42))+Math.cos(tf*1.6+i)*30,34+30*hash(i,43),Math.sin(ph*Math.PI)*.95);}}}
+ // transitions: quick white flash
+ for(const c of [tLegs,tGray,tPool,tDrop,tSens,tSq,tRec,tPatch]){const d=Math.abs(t-c-.1);if(d<.14){ctx.fillStyle=`rgba(225,240,255,${(1-d/.14)*.7})`;ctx.fillRect(0,0,W,H);}}
+ { let g=ctx.createLinearGradient(0,0,0,460);g.addColorStop(0,'rgba(2,6,14,.65)');g.addColorStop(1,'rgba(2,6,14,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,460);
+  g=ctx.createLinearGradient(0,1420,0,H);g.addColorStop(0,'rgba(2,6,14,0)');g.addColorStop(1,'rgba(2,6,14,.6)');ctx.fillStyle=g;ctx.fillRect(0,1420,W,500);}
+ OV.tag();
+ const h=(a,b,title,sub,c=RED,y=300,sz=92)=>{if(t>=a&&t<b)OV.hud(y,title,sub,a===0?1:(t-a)/.3,c,sz);};
+ h(0,tLegs,'STAND UP FAST?','your brain runs short of blood',RED);
+ h(tLegs,tGray,'BLOOD SINKS','½ – 1 LITER INTO YOUR LEGS',CY,300,84);
+ h(tGray,tWait,'LIGHTS DIMMING','gray · stars · room tilts',GOLD);
+ if(frozen)OV.hud(330,'WAIT…','why does this happen?',(t-tWait)/.25,CY,130);
+ h(tWait+.95,tPool,'WHY SO FAST?','the answer is gravity',CY);
+ h(tPool,tDrop,'1 · BLOOD POOLS','veins stretch like soft hoses',CY,300,86);
+ h(tDrop,tSens,'2 · PRESSURE DROPS','less blood in → weaker beat',RED,300,82);
+ h(tSens,tSq,'3 · SENSORS FIRE','baroreceptors: neck + chest',GOLD,300,86);
+ h(tSq,tRec,'4 · THE FIX','faster heart · tighter vessels',GRN,300,86);
+ h(tRec,tPatch,'PRESSURE BACK','the brain lights up again',GRN);
+ h(tPatch,tF,'QUICK PATCH','a short lag, then normal',GRN);
+ // pressure dial
+ if(t>=tDrop&&t<tF-.2){const pr=t<tDrop?1:t<tSq?.42:t<tRec?lerp(.42,.8,sm(tSq+.5,tRec,t)):lerp(.8,1,sm(tRec,tRec+2,t));const col=pr<.55?RED:pr<.9?GOLD:GRN;OV.dial(880,560,Math.round(pr*100)+'%',pr,'PRESSURE',col,(t-tDrop)/.3);}
+ if(t>=tPool+.4&&t<tDrop){const k=pop((t-tPool-.4)/.3);ctx.save();ctx.translate(W/2,1330);ctx.scale(k,k);ctx.fillStyle=INK;rrect(ctx,-330,-80,660,160,80);ctx.fill();ctx.strokeStyle=CY;ctx.lineWidth=4;rrect(ctx,-322,-72,644,144,72);ctx.stroke();OV.txt('½ – 1 L',0,-14,92,'#fff',{font:'AN',w:400});OV.txt('pooled in leg + trunk veins',0,50,32,CY,{w:600});ctx.restore();}
+ if(t>=tPatch+.3&&t<tF){const k=pop((t-tPatch-.3)/.3);ctx.save();ctx.translate(W/2,1280);ctx.scale(k,k);ctx.fillStyle=INK;rrect(ctx,-380,-70,760,140,70);ctx.fill();ctx.fillStyle=GRN;rrect(ctx,-350,-14,700*clamp((t-tPatch-.3)/1.6),28,14);ctx.fill();OV.txt('PATCH INSTALLED ✓',0,-34,40,'#fff',{w:800});ctx.restore();}
+ OV.drawCaption(t);
+ if(t>=tF){const k=pop((t-tF)/.35);ctx.save();ctx.translate(W/2,400);ctx.scale(k,k);ctx.fillStyle=RED;rrect(ctx,-430,-100,860,200,100);ctx.fill();OV.txt('FOLLOW',0,-30,104,'#12060e',{font:'AN',w:400});OV.txt('a new Why every day',0,50,46,'#12060e',{w:800});ctx.restore();}
+ return out.toDataURL('image/jpeg',.93);
+};
+const out=document.getElementById('out');
+window.READY=true;
+</script></body></html>

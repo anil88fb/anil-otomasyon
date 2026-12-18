@@ -1,0 +1,61 @@
+{
+ "voice": "bf_emma",
+ "speed": 1.18,
+ "lines": [
+  {
+   "say": "Stand up too fast, and your brain briefly runs short of blood.",
+   "caption": "Brain",
+   "pause_before": 0.05
+  },
+  {
+   "say": "Gravity just dragged half a liter to a full liter of it down into your legs.",
+   "caption": "Legs",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Your vision fades to gray. Stars flicker. The room tilts.",
+   "caption": "Gray",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Wait... how does a body this smart get caught off guard?",
+   "caption": "Wait",
+   "pause_before": 0.1
+  },
+  {
+   "say": "You see, veins are soft, stretchy tubes. Standing lets blood pool in them, like water sagging in a hose.",
+   "caption": "Pool",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Less blood returns to the heart, so every beat pushes out less. Pressure to your head drops.",
+   "caption": "Drop",
+   "pause_before": 0.1
+  },
+  {
+   "say": "But sensors in your neck and chest, called baroreceptors, notice at once.",
+   "caption": "Sensors",
+   "pause_before": 0.1
+  },
+  {
+   "say": "They tell the heart to beat faster, and your vessels to squeeze tight.",
+   "caption": "Squeeze",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Within seconds, pressure recovers, and the stars fade.",
+   "caption": "Recover",
+   "pause_before": 0.1
+  },
+  {
+   "say": "So a head rush is just your body running a very quick patch.",
+   "caption": "Patch",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Follow for a new Why every day.",
+   "caption": "Follow",
+   "pause_before": 0.22
+  }
+ ]
+}
