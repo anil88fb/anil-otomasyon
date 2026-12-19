@@ -1,0 +1,66 @@
+{
+ "voice": "af_sky",
+ "speed": 1.18,
+ "lines": [
+  {
+   "say": "Your nose starts leaking the moment you step into the cold.",
+   "caption": "Leak",
+   "pause_before": 0.05
+  },
+  {
+   "say": "And it happens even when you are perfectly healthy.",
+   "caption": "Healthy",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Picture a skier, breath steaming, tissue already in hand.",
+   "caption": "Skier",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Wait... why would a healthy nose do that?",
+   "caption": "Wait",
+   "pause_before": 0.1
+  },
+  {
+   "say": "You see, your nose is an air conditioner, warming every breath to about thirty five degrees.",
+   "caption": "Warm",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Cold air is also dry, so your nose switches on its mucus glands to add moisture.",
+   "caption": "Glands",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Then comes the second trick: your breath leaves warm and wet, and meets a cold nose.",
+   "caption": "Breath",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Like a cold glass on a summer day, it condenses into droplets, and they run.",
+   "caption": "Condense",
+   "pause_before": 0.1
+  },
+  {
+   "say": "The mucus is thin and watery, so it drips instead of sticking.",
+   "caption": "Drip",
+   "pause_before": 0.1
+  },
+  {
+   "say": "A scarf keeps the air warm, and slows the flow.",
+   "caption": "Scarf",
+   "pause_before": 0.1
+  },
+  {
+   "say": "So your nose is not sick, it is just crying from the cold.",
+   "caption": "Cry",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Follow for a new Why every day.",
+   "caption": "Follow",
+   "pause_before": 0.22
+  }
+ ]
+}

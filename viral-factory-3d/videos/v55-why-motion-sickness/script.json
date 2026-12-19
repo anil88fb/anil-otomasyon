@@ -1,0 +1,66 @@
+{
+ "voice": "bm_lewis",
+ "speed": 1.18,
+ "lines": [
+  {
+   "say": "You can feel seasick while sitting perfectly still.",
+   "caption": "Still",
+   "pause_before": 0.05
+  },
+  {
+   "say": "Ten minutes of reading in a car can turn your stomach, though your seat never moved.",
+   "caption": "Reading",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Picture a kid in the back seat, staring at a phone, going pale.",
+   "caption": "Pale",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Wait... how does reading make you sick?",
+   "caption": "Wait",
+   "pause_before": 0.1
+  },
+  {
+   "say": "You see, your inner ear has three fluid filled loops that sense every turn and bump.",
+   "caption": "Ear",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Your eyes, meanwhile, are locked on the phone, which says nothing is moving.",
+   "caption": "Eyes",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Your ears shout motion, your eyes whisper stillness, and the brain gets two stories that disagree.",
+   "caption": "Mismatch",
+   "pause_before": 0.1
+  },
+  {
+   "say": "One theory says the brain suspects poison, and triggers nausea to get rid of it.",
+   "caption": "Poison",
+   "pause_before": 0.1
+  },
+  {
+   "say": "That is why the horizon helps: your eyes finally agree with your ears.",
+   "caption": "Horizon",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Fresh air and facing forward help too.",
+   "caption": "Forward",
+   "pause_before": 0.1
+  },
+  {
+   "say": "So the best cure for car sickness is to put the phone down and look up.",
+   "caption": "Up",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Follow for a new Why every day.",
+   "caption": "Follow",
+   "pause_before": 0.22
+  }
+ ]
+}

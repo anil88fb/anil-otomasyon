@@ -1,0 +1,178 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:AB;font-weight:400;src:url(/node_modules/@fontsource/archivo-black/files/archivo-black-latin-400-normal.woff2)}
+@font-face{font-family:OU;font-weight:500;src:url(/node_modules/@fontsource/outfit/files/outfit-latin-500-normal.woff2)}
+@font-face{font-family:OU;font-weight:700;src:url(/node_modules/@fontsource/outfit/files/outfit-latin-700-normal.woff2)}
+body{margin:0;background:#000}canvas{display:block}
+</style></head><body><canvas id="out" width="1080" height="1920"></canvas>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// v54 "Why Does Your Nose Run When It's Cold?" — glass profile head in a snowy dusk (wool beanie, tear), nasal-passage cutaway
+// (turbinates, glands, warmed air particles, condensing beads), cold glass of ice water analogy, scarf fix.
+// Effects: macro push-in, vertigo dolly zoom, freeze-frame, tracking glide through the nose, orbit, pull-back.
+import * as THREE from 'three';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+import {W,H,clamp,ease,lerp,sm,V,pop,hash,fbm,canvasTex,pixelTex,normalTex,pts,gradSphere,setup,shadowLight,rrect} from '/assets/kit.js';
+import {makeOverlay} from '/assets/ov.js';
+await Promise.all(['400 40px AB','500 40px OU','700 40px OU'].map(f=>document.fonts.load(f)));
+const TIMING=await (await fetch('timing.json')).json(),SCRIPT=await (await fetch('script.json')).json(),S=TIMING.segments;
+const {glc,renderer,scene,camera,composer,ctx}=setup({envI:.4,exposure:.85,bloomS:.2,bloomT:.9});
+const T=i=>S[i].start-0.1;
+const tHealthy=T(1),tSkier=T(2),tWait=T(3),tWarm=T(4),tGland=T(5),tBreath=T(6),tCond=T(7),tDrip=T(8),tScarf=T(9),tCry=T(10),tF=T(11);
+const ICE='#7fd8ff',WARM='#ff9a4a',MINT='#b8ffe0',INK='rgba(8,18,38,.9)';
+const phys=o=>new THREE.MeshPhysicalMaterial(o);
+const add=(g,geo,mat,x=0,y=0,z=0)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;g.add(m);return m;};
+const M=new THREE.Object3D();
+const noiseN=normalTex(256,256,5,24,6),noiseN2=normalTex(256,256,9,8,4),fineN=normalTex(256,256,13,90,4);
+const key=shadowLight('#dfeaff',1.9,[5,9,8],10);scene.add(key);
+const rim=new THREE.DirectionalLight('#ffb27a',1.7);rim.position.set(-6,3,-6);scene.add(rim);
+const hemi=new THREE.HemisphereLight('#a8c4ff','#202a44',.5);scene.add(hemi);
+const bg=gradSphere('#12203e','#3a5586','#7088b4',120);scene.add(bg);
+const G={};const mk=n=>{const g=new THREE.Group();scene.add(g);G[n]=g;return g;};
+const toScreen=(v,g)=>{const p=v.clone();if(g)g.localToWorld(p);p.project(camera);return [(p.x*.5+.5)*W,(-p.y*.5+.5)*H];};
+function organic(r,amp,fr,seed,detail=48){const g=new THREE.SphereGeometry(r,detail*2,detail);const p=g.attributes.position;const v=new THREE.Vector3();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const n=v.clone().normalize();const d=1+amp*(fbm(n.x*fr+9,n.y*fr+n.z*fr,seed,3)-.5)*2;p.setXYZ(i,v.x*d,v.y*d,v.z*d);}g.computeVertexNormals();return g;}
+
+// ---------- head scene (outdoor + cutaway) ----------
+const hd=mk('head');
+{const sn=add(hd,new THREE.CircleGeometry(40,96),phys({color:'#8da3c8',roughness:.7,sheen:.6,sheenColor:new THREE.Color('#cfe4ff'),normalMap:noiseN,normalScale:new THREE.Vector2(1.6,1.6),clearcoat:.2}),0,-4.55,0);sn.rotation.x=-Math.PI/2;sn.castShadow=false;}
+const headPts=[[1.9,-4.5],[1.75,-1.8],[2.7,.8],[2.2,3.2],[.4,4.3],[-1.9,3.6],[-2.5,2.3],[-2.75,1.55],[-3.6,.75],[-2.9,.35],[-3.0,-.35],[-2.7,-1.0],[-2.5,-2.0],[-1.3,-2.7],[-.7,-4.5]].map(p=>new THREE.Vector2(p[0],p[1]));
+{const c=new THREE.SplineCurve(headPts);const sh=new THREE.Shape(c.getPoints(160));
+ const eg=new THREE.ExtrudeGeometry(sh,{depth:1.2,bevelEnabled:true,bevelSize:.3,bevelThickness:.3,bevelSegments:10,curveSegments:2});eg.translate(0,0,-.6);
+ add(hd,eg,phys({color:'#8fbbe0',roughness:.08,clearcoat:1,clearcoatRoughness:.06,transparent:true,opacity:.26,depthWrite:false,sheen:.6,sheenColor:new THREE.Color('#e4f2ff'),envMapIntensity:1.8})).castShadow=false;}
+// wool beanie + pompom
+const wool=(c,s)=>phys({color:c,roughness:.95,sheen:1,sheenColor:new THREE.Color(s),sheenRoughness:.6,normalMap:fineN,normalScale:new THREE.Vector2(1.4,1.4)});
+{const hat=add(hd,new THREE.SphereGeometry(1,96,48,0,Math.PI*2,0,Math.PI/2),wool('#d83a4a','#ffb0b8'),-.1,3.0,0);hat.scale.set(2.6,1.75,1.3);
+ add(hd,new THREE.TorusGeometry(1,.34,32,128),wool('#b82c3c','#ff9aa4'),-.1,3.05,0).scale.set(2.7,.9,1.4);
+ const hb=hd.children[hd.children.length-1];hb.rotation.x=Math.PI/2;hb.scale.set(2.45,1.05,.62);hb.position.y=3.15;
+ add(hd,organic(.55,.08,5,3,40),wool('#f4f1ea','#ffffff'),-.1,4.85,0);}
+// nasal passage
+const nPath=new THREE.CatmullRomCurve3([V(-3.55,.62,0),V(-3.0,.72,0),V(-2,1.0,0),V(-.9,1.0,0),V(.2,.85,0),V(.95,.25,0)]);
+const outPath=new THREE.CatmullRomCurve3([V(-8.5,1.4,0),V(-6,1.0,0),V(-4.2,.78,0),V(-3.55,.66,0),V(-3.0,.72,0),V(-2,1.0,0),V(-.9,1.0,0),V(.2,.85,0),V(.95,.25,0)]);
+const mucM=phys({color:'#f08a98',roughness:.25,clearcoat:1,clearcoatRoughness:.15,transparent:true,opacity:.4,side:THREE.DoubleSide,depthWrite:false,sheen:.7,sheenColor:new THREE.Color('#ffc0c8'),emissive:'#401018',emissiveIntensity:.3});
+add(hd,new THREE.TubeGeometry(nPath,120,.38,40,false),mucM).castShadow=false;
+const turbM=phys({color:'#e8707e',roughness:.22,clearcoat:1,clearcoatRoughness:.12,sheen:.8,sheenColor:new THREE.Color('#ffb0b8'),normalMap:fineN,normalScale:new THREE.Vector2(.5,.5)});
+for(const [x,y,s] of [[-2.4,1.22,1],[-1.6,1.25,1.1],[-.8,1.2,1],[-2.1,.55,.8],[-1.2,.55,.9]]){const m=add(hd,organic(.4,.1,3,Math.round(x*7+40),40),turbM,x,y,0);m.scale.set(1.2*s,.3,.7);}
+// glands (glossy beads on the walls)
+const NG=70,gl=new THREE.InstancedMesh(new THREE.SphereGeometry(.05,20,14),phys({color:'#9fffe0',roughness:.1,clearcoat:1,emissive:'#4de0b0',emissiveIntensity:.9}),NG);gl.frustumCulled=false;hd.add(gl);
+const glPos=[];for(let i=0;i<NG;i++){const u=.12+.8*hash(i,1);const p=nPath.getPoint(u),tg=nPath.getTangent(u);const n=V(-tg.y,tg.x,0).normalize();const sg=hash(i,2)<.5?-1:1;glPos.push(p.clone().add(n.multiplyScalar(sg*.33)).add(V(0,0,(hash(i,3)-.5)*.3)));}
+// condensation beads at the nostril rim
+const NC=44,cb=new THREE.InstancedMesh(new THREE.SphereGeometry(.05,24,16),phys({color:'#ffffff',roughness:0,clearcoat:1,transparent:true,opacity:.75,envMapIntensity:2}),NC);cb.frustumCulled=false;hd.add(cb);
+const cPos=[];for(let i=0;i<NC;i++)cPos.push(V(-3.5+hash(i,4)*.55,.4+hash(i,5)*.55,(hash(i,6)-.5)*.5));
+// nose-tip drip
+const drip=add(hd,new THREE.SphereGeometry(.1,40,28),phys({color:'#ffffff',roughness:0,clearcoat:1,transparent:true,opacity:.8,envMapIntensity:2.2}),-3.55,.5,.05);drip.castShadow=false;
+// flowing air particles
+const AN=150,air=new THREE.InstancedMesh(new THREE.SphereGeometry(.05,16,12),new THREE.MeshBasicMaterial({color:'#ffffff'}),AN);air.frustumCulled=false;hd.add(air);
+const cC=new THREE.Color(),cCold=new THREE.Color(ICE),cWarm=new THREE.Color(WARM);
+// breath steam + snow
+const steam=pts(90,[1,1,1],7,.55,'#ffffff',.45,false);hd.add(steam);
+const snow=pts(450,[30,18,16],11,.1,'#ffffff',.9);hd.add(snow);
+// eye + tear
+const eyeG=new THREE.Group();eyeG.position.set(-2.4,1.95,.86);hd.add(eyeG);
+add(eyeG,new THREE.SphereGeometry(.27,48,32),phys({color:'#f2eee8',roughness:.15,clearcoat:1}));
+{const lid=add(eyeG,new THREE.SphereGeometry(.292,48,24,0,Math.PI*2,0,1.05),phys({color:'#d9a084',roughness:.5,sheen:.6,sheenColor:new THREE.Color('#ff9a80')}));lid.rotation.x=.5;}
+{const ir=add(eyeG,new THREE.SphereGeometry(.15,40,28),phys({color:'#4a7ab0',roughness:.1,clearcoat:1}),0,0,.2);ir.scale.z=.5;add(eyeG,new THREE.SphereGeometry(.06,24,16),new THREE.MeshBasicMaterial({color:'#05080f'}),0,0,.27).scale.z=.4;}
+const tear=add(hd,new THREE.SphereGeometry(.07,32,24),phys({color:'#ffffff',roughness:0,clearcoat:1,transparent:true,opacity:.8,envMapIntensity:2.2}),-2.5,1.7,1.05);tear.castShadow=false;
+// scarf
+const scarf=add(hd,organic(1,.04,3,8,56),wool('#e2a02a','#ffe0a0'),-1.9,-.5,0);scarf.scale.set(2.3,1.3,1.3);scarf.visible=false;
+
+// ---------- cold glass scene ----------
+const gs=mk('glass');
+{const tb=add(gs,new THREE.CircleGeometry(14,96),phys({color:'#2a3347',roughness:.25,metalness:.5,clearcoat:.9,clearcoatRoughness:.2}),0,0,0);tb.rotation.x=-Math.PI/2;tb.castShadow=false;}
+const GH=4.2,GR=1.5;
+add(gs,new THREE.LatheGeometry([[0,0],[GR-.15,0],[GR-.1,.12],[GR,GH],[GR+.03,GH+.05],[GR-.08,GH+.06],[GR-.13,.25],[0,.25]].map(p=>new THREE.Vector2(...p)),96),phys({color:'#eaf6ff',roughness:.02,clearcoat:1,transparent:true,opacity:.14,depthWrite:false,envMapIntensity:1.2})).castShadow=false;
+add(gs,new THREE.CylinderGeometry(GR-.16,GR-.14,GH*.8,64),phys({color:'#7fc4ee',roughness:.05,clearcoat:1,transparent:true,opacity:.22,depthWrite:false}),0,GH*.4+.2,0).castShadow=false;
+for(const [x,y,z,r] of [[-.3,GH*.75,.2,.5],[.4,GH*.62,-.2,.48],[-.1,GH*.5,.1,.45]]){const c=add(gs,new RoundedBoxGeometry(1,1,1,8,.18),phys({color:'#cfeaff',roughness:.05,clearcoat:1,transparent:true,opacity:.3,depthWrite:false}),x,y,z);c.scale.setScalar(r*2);c.rotation.set(x,y,z);c.castShadow=false;}
+const NB=120,beads=new THREE.InstancedMesh(new THREE.SphereGeometry(.05,20,14),phys({color:'#ffffff',roughness:0,clearcoat:1,transparent:true,opacity:.8,envMapIntensity:2.2}),NB);beads.frustumCulled=false;gs.add(beads);
+const wv=new THREE.InstancedMesh(new THREE.SphereGeometry(.05,12,10),new THREE.MeshBasicMaterial({color:WARM}),90);wv.frustumCulled=false;gs.add(wv);
+const gLamp=new THREE.SpotLight('#fff0dc',40,30,.7,.6,1);gLamp.position.set(-5,9,7);gLamp.target.position.set(0,2.2,0);gs.add(gLamp,gLamp.target);
+
+// ---------- overlays ----------
+const OV=makeOverlay(ctx,SCRIPT,S,{A:ICE,B:WARM,INK,head:'AB',body:'OU',tag:'WHY? #54',KEY:/(nose|cold|warm|glands|water|breath|droplets|scarf)/i,capY:1620,capSize:98,headW:400});
+const show=n=>{for(const k in G)G[k].visible=k===n;};
+function flow(tf,dir,sp,warmFrac,on){ // particles along outPath
+ for(let i=0;i<AN;i++){let u=((hash(i,3)+tf*sp*(.5+.5*hash(i,4)))%1);if(dir<0)u=1-u;const c=outPath.getPoint(u);
+  const r=.28*Math.sqrt(hash(i,5)),a=hash(i,6)*6.283;const inside=u>.4;const rr=inside?r:r*2.2;
+  M.position.set(c.x+Math.sin(tf*5+i)*.02,c.y+Math.cos(a)*rr,c.z+Math.sin(a)*rr);M.scale.setScalar(on?(inside?1:1.1):0);M.updateMatrix();air.setMatrixAt(i,M.matrix);
+  const wf=dir>0?sm(.35,.62,u)*warmFrac:1;cC.copy(cCold).lerp(cWarm,wf);air.setColorAt(i,cC);}
+ air.instanceMatrix.needsUpdate=true;air.instanceColor.needsUpdate=true;}
+window.renderAt=function(t){
+ const frozen=t>=tWait&&t<tWait+.95;const tf=frozen?tWait-.02:t;
+ const sc=(tf>=tCond&&tf<tDrip)?'glass':'head';show(sc);camera.up.set(0,1,0);
+ const hx=Math.sin(tf*1.1)*.02,hy=Math.cos(tf*.8)*.015;let cp=V(0,0,9),cl=V(0,0,0),fov=34;
+ key.intensity=2.2;rim.intensity=1.7;hemi.intensity=.5;
+ const inNose=tf>=tWarm&&tf<tCond;
+ if(sc==='head'){
+  // background: icy dusk outside, deep teal for the cutaway
+  if(inNose){bg.material.uniforms.a.value.set('#0a1426');bg.material.uniforms.b.value.set('#16284a');bg.material.uniforms.c.value.set('#0a1020');}
+  else{bg.material.uniforms.a.value.set('#12203e');bg.material.uniforms.b.value.set('#3a5586');bg.material.uniforms.c.value.set('#7088b4');}
+  // snow
+  {const q=snow.geometry.attributes.position,b=snow.userData.base;for(let i=0;i<q.count;i++)q.setXYZ(i,b[i*3]+Math.sin(tf*.9+i)*.3,((b[i*3+1]-tf*1.1+60)%18)-6,b[i*3+2]-2);q.needsUpdate=true;snow.visible=!inNose;}
+  // drip on the nose tip
+  const dripOn=tf<tWarm||(tf>=tDrip&&tf<tScarf+.6)||tf>=tCry-.0&&tf<tF+9?1:0;
+  const ph=(tf*1.15)%1;const grow=Math.min(1,ph/.62);const fall=Math.max(0,(ph-.62)/.38);
+  const dr=(tf<tScarf+.3||tf>=tF)?1:Math.max(0,1-sm(tScarf+.3,tScarf+1.2,tf));
+  drip.visible=dripOn&&dr>0&&!(tf>=tCry&&tf<tF);drip.scale.setScalar((.5+grow*1.6)*(fall>0?1:1));drip.position.set(-3.52,.5-fall*fall*3.4,.05);
+  // steam breath from the nostril (exhale puffs)
+  {const q=steam.geometry.attributes.position;const breathOn=(tf<tWarm||tf>=tBreath&&tf<tCond||tf>=tDrip)&&!(tf>=tScarf+.8);
+   for(let i=0;i<q.count;i++){const age=((tf*.45+hash(i,9))%1);q.setXYZ(i,-3.9-age*5.5+Math.sin(i)*.2,.55+age*1.4+(hash(i,10)-.5)*.5*age,(hash(i,11)-.5)*.8*age);}
+   q.needsUpdate=true;steam.visible=breathOn&&!inNose;steam.material.opacity=.42;steam.material.size=.9;}
+  // scarf rises
+  const sk=sm(tScarf,tScarf+.9,tf);scarf.visible=sk>0.01&&tf<tF+9;scarf.position.y=lerp(-3.4,.05,sk);scarf.scale.set(2.2,1.2,1.25);
+  scarf.visible=sk>.01&&!(inNose);
+  // glands + condensation beads
+  const gk=sm(tGland,tGland+3.2,tf);
+  for(let i=0;i<NG;i++){const p=glPos[i];const on=tf>=tGland?1:0;const pulse=1+.35*Math.sin(tf*7+i);M.position.copy(p);M.scale.setScalar(on?(.4+gk*.9*(.6+.4*hash(i,8)))*pulse:0);M.updateMatrix();gl.setMatrixAt(i,M.matrix);}gl.instanceMatrix.needsUpdate=true;
+  const ck=tf>=tBreath?sm(tBreath+.8,tBreath+3.6,tf):0;
+  for(let i=0;i<NC;i++){M.position.copy(cPos[i]);M.scale.setScalar(.2+ck*1.0*hash(i,12)+(tf>=tDrip?.4:0));if(tf<tBreath)M.scale.setScalar(0.001);M.updateMatrix();cb.setMatrixAt(i,M.matrix);}cb.instanceMatrix.needsUpdate=true;
+  // flowing air
+  if(inNose){const inhale=tf<tBreath;flow(tf,inhale?1:-1,inhale?.24:.2,inhale?(tf<tGland?sm(tWarm+.4,tWarm+2.6,tf):1):1,true);}else{flow(tf,1,.2,0,false);}
+  // eye + tear
+  eyeG.visible=true;const tq=((tf-tCry)*.7)%1;tear.visible=tf>=tCry&&tf<tF+9;tear.position.set(-2.52,1.62-tq*tq*1.9,1.02);tear.scale.setScalar(.6+Math.min(1,tq*4)*.9);
+  // camera
+  if(tf<tHealthy){const k=ease(clamp(tf/(tHealthy)));cp=V(lerp(-9.4,-8.0,k),lerp(1.2,.9,k),lerp(6.8,5.9,k));cl=V(-3.6,.55,0);fov=30;}
+  else if(tf<tSkier){const k=ease(clamp((tf-tHealthy)/(tSkier-tHealthy)));const a=lerp(.55,-.3,k);cp=V(-1.2+Math.sin(a)*-10,1.8,Math.cos(a)*16);cl=V(-1.2,.6,0);fov=36;}
+  else if(tf<tWarm){const k=ease(clamp((tf-tSkier)/(tWarm-tSkier)));const d=lerp(11,20,k);fov=2*Math.atan(5.4/d)*180/Math.PI;cp=V(-1,.4,d);cl=V(-1,.4,0);}
+  else if(tf<tGland){const k=ease(clamp((tf-tWarm)/(tGland-tWarm)));cp=V(lerp(-9,-2.6,k),lerp(1.8,2.0,k),lerp(7.2,6.0,k));cl=V(lerp(-5,-1.6,k),.9,0);fov=34;}
+  else if(tf<tBreath){const k=ease(clamp((tf-tGland)/(tBreath-tGland)));cp=V(lerp(-3.4,-1.2,k),lerp(2.0,1.7,k),lerp(5.6,6.0,k));cl=V(lerp(-2.6,-1.5,k),.9,0);fov=34;}
+  else if(tf<tCond){const k=ease(clamp((tf-tBreath)/(tCond-tBreath)));cp=V(lerp(-8.4,-7.0,k),lerp(1.2,.6,k),lerp(6.6,5.6,k));cl=V(-3.4,.6,0);fov=32;}
+  else if(tf<tScarf){const k=ease(clamp((tf-tDrip)/(tScarf-tDrip)));cp=V(lerp(-8.2,-6.8,k),lerp(.6,.1,k),lerp(7.0,6.0,k));cl=V(-3.5,lerp(.3,-.3,k),0);fov=32;}
+  else if(tf<tCry){const k=ease(clamp((tf-tScarf)/(tCry-tScarf)));cp=V(lerp(-7,-3,k),lerp(1.0,1.8,k),lerp(11,15,k));cl=V(-1.8,.2,0);fov=36;}
+  else if(tf<tF){const k=ease(clamp((tf-tCry)/(tF-tCry)));cp=V(lerp(-5.5,-3.8,k),2.6,lerp(7.2,9.6,k));cl=V(-2.5,lerp(1.7,1.3,k),0);fov=32;}
+  else{const k=ease(clamp((tf-tF)/2));cp=V(lerp(-3.8,2.5,k),lerp(2.6,3.6,k),lerp(9.6,18,k));cl=V(-1,1,0);fov=36;}
+ }
+ if(sc==='glass'){
+  bg.material.uniforms.a.value.set('#10182c');bg.material.uniforms.b.value.set('#2a3a62');bg.material.uniforms.c.value.set('#0a0e1a');key.color.set('#ffe9d0');
+  const u=tf-tCond;const bk=sm(.5,3.2,u);
+  for(let i=0;i<NB;i++){const a=hash(i,1)*6.283,y=.5+hash(i,2)*GH*.85;const slide=hash(i,3)<.25?Math.max(0,(bk-.55))*hash(i,4)*1.8:0;
+   M.position.set(Math.cos(a)*(GR+.02),Math.max(.3,y-slide),Math.sin(a)*(GR+.02));M.scale.setScalar(bk*(.5+1.0*hash(i,5)));M.updateMatrix();beads.setMatrixAt(i,M.matrix);}beads.instanceMatrix.needsUpdate=true;
+  for(let i=0;i<90;i++){const ph=(hash(i,2)+tf*.25)%1;const a=hash(i,1)*6.283;const r=lerp(4.6,GR+.2,Math.min(1,ph*1.15));M.position.set(Math.cos(a)*r,1+hash(i,3)*3.2+Math.sin(tf*2+i)*.06,Math.sin(a)*r);M.scale.setScalar(ph>.88?.0001:.9*(1-ph*.5));M.updateMatrix();wv.setMatrixAt(i,M.matrix);}wv.instanceMatrix.needsUpdate=true;
+  const k=ease(clamp(u/(tDrip-tCond)));const a=lerp(.7,-.5,k);cp=V(Math.sin(a)*13,lerp(2.4,3.6,k),Math.cos(a)*13);cl=V(0,2.2,0);fov=36;
+ }
+ camera.position.set(cp.x+hx,cp.y+hy,cp.z);camera.fov=fov;camera.updateProjectionMatrix();camera.lookAt(cl);
+ composer.render();
+ ctx.filter=frozen?'grayscale(1) contrast(1.12)':'none';ctx.drawImage(glc,0,0);ctx.filter='none';
+ for(const c of [tHealthy,tSkier,tWarm,tGland,tBreath,tCond,tDrip,tScarf,tCry]){const d=Math.abs(t-c-.1);if(d<.12){ctx.fillStyle=`rgba(235,245,255,${(1-d/.12)*.65})`;ctx.fillRect(0,0,W,H);}}
+ { let g=ctx.createLinearGradient(0,0,0,460);g.addColorStop(0,'rgba(2,8,20,.6)');g.addColorStop(1,'rgba(2,8,20,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,460);
+  g=ctx.createLinearGradient(0,1420,0,H);g.addColorStop(0,'rgba(2,8,20,0)');g.addColorStop(1,'rgba(2,8,20,.62)');ctx.fillStyle=g;ctx.fillRect(0,1420,W,500);}
+ OV.tag();
+ const h=(a,b,title,sub,c=ICE,y=300,sz=92)=>{if(t>=a&&t<b)OV.hud(y,title,sub,a===0?1:(t-a)/.3,c,sz);};
+ h(0,tHealthy,'COLD = RUNNY NOSE','even when you are healthy',ICE,300,84);
+ h(tHealthy,tSkier,'NOT A COLD','no germs needed',MINT);
+ h(tSkier,tWait,'STEAMING BREATH','tissue already in hand',WARM,300,84);
+ if(frozen)OV.hud(330,'WAIT…','why does a healthy nose run?',(t-tWait)/.25,ICE,150);
+ h(tWait+.95,tWarm,'INSIDE THE NOSE','let us look',ICE);
+ h(tWarm,tGland,'1 · WARM THE AIR','your nose is an air conditioner',WARM,300,84);
+ h(tGland,tBreath,'2 · ADD WATER','cold air is dry: glands switch on',MINT,300,84);
+ h(tBreath,tCond,'3 · WARM BREATH OUT','meets the cold nostril',WARM,300,80);
+ h(tCond,tDrip,'LIKE A COLD GLASS','vapor condenses into droplets',ICE,300,84);
+ h(tDrip,tScarf,'THIN + WATERY','so it drips instead of sticking',MINT,300,84);
+ h(tScarf,tCry,'THE FIX','a scarf keeps the air warm',WARM,300,92);
+ h(tCry,tF,'NOT SICK','just crying from the cold',ICE,300,92);
+ if(t>=tWarm&&t<tGland){const u=t-tWarm;const v=lerp(-5,35,sm(.4,3.4,u));const k=pop(clamp(u/.4));ctx.save();ctx.translate(W/2,1100);ctx.scale(k,k);ctx.fillStyle=INK;rrect(ctx,-290,-110,580,220,60);ctx.fill();ctx.strokeStyle=v>20?WARM:ICE;ctx.lineWidth=5;rrect(ctx,-282,-102,564,204,54);ctx.stroke();OV.txt(Math.round(v)+'°C',0,-12,128,'#fff',{font:'AB',w:400});OV.txt('AIR TEMPERATURE',0,66,30,v>20?WARM:ICE,{w:700});ctx.restore();}
+ OV.drawCaption(t);
+ if(t>=tF){const k=pop((t-tF)/.35);ctx.save();ctx.translate(W/2,400);ctx.scale(k,k);ctx.fillStyle=ICE;rrect(ctx,-430,-100,860,200,100);ctx.fill();OV.txt('FOLLOW',0,-30,104,'#0a1a30',{font:'AB',w:400});OV.txt('a new Why every day',0,50,46,'#0a1a30',{w:700});ctx.restore();}
+ return out.toDataURL('image/jpeg',.93);
+};
+const out=document.getElementById('out');
+window.READY=true;
+</script></body></html>
