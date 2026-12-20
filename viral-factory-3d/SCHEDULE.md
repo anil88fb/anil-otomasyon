@@ -71,8 +71,8 @@ Note (24 Nov): the nuxtjs repo could not be attached in the scheduled run (no ad
 | 24 Dec 2026 (Thu) | 19:00 | 25 Dec 03:00 | WHY? #53 — Why Do We Snore? | videos/v53-why-we-snore | scheduled by Claude (https://www.youtube.com/watch?v=faZzogJP19w) |
 | 25 Dec 2026 (Fri) | 19:00 | 26 Dec 03:00 | WHY? #54 — Why Does Your Nose Run When It's Cold? | videos/v54-why-nose-runs-cold | scheduled by Claude (https://www.youtube.com/watch?v=fJJLFeIXvJM) |
 | 26 Dec 2026 (Sat) | 19:00 | 27 Dec 03:00 | WHY? #55 — Why Do We Get Motion Sickness? | videos/v55-why-motion-sickness | scheduled by Claude (https://www.youtube.com/watch?v=pTXgUlIwZ_4) |
-| 27 Dec 2026 (Sun) | 19:00 | 28 Dec 03:00 | WHY? #56 — Why Are Your Muscles Sore Two Days After a Workout? | videos/v56-why-muscles-sore | pending upload |
-| 28 Dec 2026 (Mon) | 19:00 | 29 Dec 03:00 | WHY? #57 — Why Do Healing Cuts Itch? | videos/v57-why-cuts-itch | pending upload |
+| 27 Dec 2026 (Sun) | 19:00 | 28 Dec 03:00 | WHY? #56 — Why Are Your Muscles Sore Two Days After a Workout? | videos/v56-why-muscles-sore | scheduled by Claude (https://www.youtube.com/watch?v=m_7ABcCg1kc) |
+| 28 Dec 2026 (Mon) | 19:00 | 29 Dec 03:00 | WHY? #57 — Why Do Healing Cuts Itch? | videos/v57-why-cuts-itch | NOT published: vidIQ daily 3-upload limit hit; draft kept (vidIQ postId 61ca4875-3375-455a-9d4d-fda22c953794, revision 158c7d0c, publishAt 2026-12-29T00:00:00Z); publish after 2026-12-20 08:00 UTC; mp4 sent to user |
 
 Note (6 Dec): the slots 3 Dec 19:00 – 5 Dec 19:00 New York were left empty (no run produced videos for them); they are in the past, so the 6 Dec run took the first future slots.
 
