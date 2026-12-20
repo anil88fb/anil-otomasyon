@@ -1,0 +1,193 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:FR;font-weight:900;src:url(/node_modules/@fontsource/fraunces/files/fraunces-latin-900-normal.woff2)}
+@font-face{font-family:OU;font-weight:600;src:url(/node_modules/@fontsource/outfit/files/outfit-latin-600-normal.woff2)}
+@font-face{font-family:OU;font-weight:700;src:url(/node_modules/@fontsource/outfit/files/outfit-latin-700-normal.woff2)}
+body{margin:0;background:#000}canvas{display:block}
+</style></head><body><canvas id="out" width="1080" height="1920"></canvas>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// v57 "Why Do Healing Cuts Itch?" — skin macro with a glossy scab (vertigo dolly zoom, scratch, freeze-frame), zoom-through-cut into a skin cutaway
+// (epidermis / dermis / fat, clot, immune cells, histamine, itch nerves with pulses, IL-31 rings, chart-grow of day 0-10, fibroblasts + collagen repair),
+// back on the knee: dry-skin cracks + cream, pull-back reveal with a swinging "do not disturb" sign.
+import * as THREE from 'three';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+import {W,H,clamp,ease,lerp,sm,V,pop,hash,fbm,canvasTex,pixelTex,normalTex,pts,gradSphere,setup,shadowLight,rrect} from '/assets/kit.js';
+import {makeOverlay} from '/assets/ov.js';
+await Promise.all(['900 40px FR','600 40px OU','700 40px OU'].map(f=>document.fonts.load(f)));
+const TIMING=await (await fetch('timing.json')).json(),SCRIPT=await (await fetch('script.json')).json(),S=TIMING.segments;
+const {glc,renderer,scene,camera,composer,ctx}=setup({envI:.55,exposure:.95,bloomS:.2,bloomT:.88});
+const T=i=>S[i].start-0.1;
+const tD5=T(1),tScr=T(2),tWait=T(3),tImm=T(4),tNerve=T(5),tIL=T(6),tPeak=T(7),tDry=T(8),tCrew=T(9),tDnd=T(10),tF=T(11);
+const COR='#ff7a5a',MINT='#5affc8',CRM='#fff2e0',YEL='#ffd35a',MAGE='#ff4fa8',INK='rgba(40,16,16,.9)';
+const phys=o=>new THREE.MeshPhysicalMaterial(o);
+const add=(g,geo,mat,x=0,y=0,z=0)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;g.add(m);return m;};
+const M=new THREE.Object3D();
+const noiseN=normalTex(256,256,5,24,6),fineN=normalTex(512,512,13,110,5),poreN=normalTex(512,512,31,200,7);
+const key=shadowLight('#fff0e0',2.4,[4,9,8],10);scene.add(key);
+const rim=new THREE.DirectionalLight('#ffa07a',1.6);rim.position.set(-6,3,-6);scene.add(rim);
+const hemi=new THREE.HemisphereLight('#ffe0d0','#301418',.55);scene.add(hemi);
+const bg=gradSphere('#3a2030','#7a4a50','#1a0c12',120);scene.add(bg);
+const bgc=(a,b,c)=>{bg.material.uniforms.a.value.set(a);bg.material.uniforms.b.value.set(b);bg.material.uniforms.c.value.set(c);};
+const G={};const mk=n=>{const g=new THREE.Group();scene.add(g);G[n]=g;return g;};
+const toScreen=(v,g)=>{const p=v.clone();if(g)g.localToWorld(p);p.project(camera);return [(p.x*.5+.5)*W,(-p.y*.5+.5)*H];};
+function organic(r,amp,fr,seed,detail=40){const g=new THREE.SphereGeometry(r,detail*2,detail);const p=g.attributes.position;const v=new THREE.Vector3();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const n=v.clone().normalize();const d=1+amp*(fbm(n.x*fr+9,n.y*fr+n.z*fr,seed,3)-.5)*2;p.setXYZ(i,v.x*d,v.y*d,v.z*d);}g.computeVertexNormals();return g;}
+const glow=(c,i=1.2)=>phys({color:c,roughness:.2,clearcoat:1,emissive:c,emissiveIntensity:i});
+function pulses(group,n,col,r=.07){const im=new THREE.InstancedMesh(new THREE.SphereGeometry(r,20,14),new THREE.MeshBasicMaterial({color:col}),n);im.frustumCulled=false;group.add(im);return im;}
+function runPulses(im,curve,t,sp,on,sc=1,ph=0){const n=im.count;for(let i=0;i<n;i++){const u=((i/n)+t*sp+ph)%1;const p=curve.getPoint(u);M.position.copy(p);M.scale.setScalar(on?sc*(.7+.3*Math.sin(i*2+t*9)):0);M.updateMatrix();im.setMatrixAt(i,M.matrix);}im.instanceMatrix.needsUpdate=true;}
+const skinT=canvasTex(512,512,(g,w,h)=>{g.fillStyle='#e6ad90';g.fillRect(0,0,w,h);for(let i=0;i<3000;i++){g.fillStyle=`rgba(${150+hash(i,1)*60|0},${80+hash(i,2)*40|0},${60+hash(i,3)*30|0},.10)`;g.beginPath();g.arc(hash(i,4)*w,hash(i,5)*h,2+hash(i,6)*7,0,7);g.fill();}});
+const skinM=phys({color:'#ffffff',map:skinT,roughness:.5,sheen:.9,sheenColor:new THREE.Color('#ffb8a0'),normalMap:poreN,normalScale:new THREE.Vector2(.9,.9),clearcoat:.12,clearcoatRoughness:.5});
+
+// ---------- A. knee skin macro ----------
+const kn=mk('knee');
+const skinS=add(kn,new THREE.SphereGeometry(14,160,96),skinM,0,-14.0,0);
+const halo=add(kn,new THREE.CircleGeometry(3.0,96),phys({color:'#ff6a70',roughness:.5,transparent:true,opacity:.42,depthWrite:false,emissive:'#ff4050',emissiveIntensity:.12}),0,.04,0);halo.rotation.x=-Math.PI/2;halo.castShadow=false;
+const scabM=phys({color:'#5a1a14',roughness:.32,clearcoat:.8,clearcoatRoughness:.35,normalMap:noiseN,normalScale:new THREE.Vector2(1.6,1.6),sheen:.4,sheenColor:new THREE.Color('#a03a30')});
+const scab=add(kn,organic(1.0,.16,4,5,56),scabM,0,.05,0);scab.scale.set(1.5,.2,1.05);
+const scabEdge=add(kn,organic(1.0,.2,5,8,48),phys({color:'#7a2a22',roughness:.4,clearcoat:.5}),.15,.04,-.1);scabEdge.scale.set(1.75,.1,1.25);
+const blood=add(kn,new THREE.SphereGeometry(.22,40,28),phys({color:'#c01028',roughness:.05,clearcoat:1,transparent:true,opacity:.95}),.5,.18,.2);
+const crackM=phys({color:'#d0907a',roughness:.65});
+const cracks=[];for(let i=0;i<9;i++){const a=hash(i,1)*6.28,r=.9+hash(i,2)*2.0;const c=new THREE.CatmullRomCurve3([V(Math.cos(a)*r,.04,Math.sin(a)*r),V(Math.cos(a+.1)*(r+.4),.04,Math.sin(a+.1)*(r+.4)+.2),V(Math.cos(a+.05)*(r+.9),.04,Math.sin(a+.05)*(r+.9))]);const m=add(kn,new THREE.TubeGeometry(c,24,.025+hash(i,3)*.02,8,false),phys({color:'#5a2a20',roughness:.8}));m.castShadow=false;cracks.push(m);}
+const flakes=new THREE.InstancedMesh(new THREE.SphereGeometry(.05,12,8),new THREE.MeshStandardMaterial({color:'#f6e2d2',roughness:.8}),60);flakes.frustumCulled=false;kn.add(flakes);
+const cream=add(kn,organic(.9,.05,3,3,48),phys({color:'#fffaf0',roughness:.2,clearcoat:1,clearcoatRoughness:.1,sheen:.4}),2.2,.3,1.5);cream.scale.set(1,.45,1);
+const rings=[];for(let i=0;i<3;i++){const m=add(kn,new THREE.TorusGeometry(1,.03,16,128),new THREE.MeshBasicMaterial({color:MINT,transparent:true,opacity:.7,depthWrite:false}),0,.12,0);m.rotation.x=Math.PI/2;m.castShadow=false;rings.push(m);}
+const finger=new THREE.Group();kn.add(finger);
+{const fm=phys({color:'#ffffff',map:skinT,roughness:.45,sheen:.9,sheenColor:new THREE.Color('#ffb8a0'),normalMap:fineN,normalScale:new THREE.Vector2(.5,.5)});
+ const f=add(finger,new THREE.CapsuleGeometry(.5,2.6,48,96),fm,0,0,0);f.rotation.z=Math.PI/2-.3;f.rotation.x=0;f.position.set(3,.7,0);
+ const nail=add(finger,new THREE.SphereGeometry(.36,48,32),phys({color:'#f6cfc4',roughness:.12,clearcoat:1}),.3,.2,0);nail.scale.set(.1,.1,.1);nail.visible=false;
+ finger.userData.f=f;}
+const sign=new THREE.Group();kn.add(sign);
+{const st=canvasTex(512,256,(g,w,h)=>{g.fillStyle='#ff7a5a';g.fillRect(0,0,w,h);g.strokeStyle='#fff2e0';g.lineWidth=8;g.strokeRect(14,14,w-28,h-28);g.fillStyle='#fff2e0';g.font='900 78px FR, serif';g.textAlign='center';g.textBaseline='middle';g.fillText('DO NOT',w/2,92);g.fillText('DISTURB',w/2,174);});
+ add(sign,new RoundedBoxGeometry(4.4,2.2,.18,10,.3),phys({color:'#ffffff',map:st,roughness:.35,clearcoat:.9}),0,-1.2,0);
+ add(sign,new THREE.TorusGeometry(.35,.07,24,64),phys({color:'#d8b04a',metalness:1,roughness:.2}),0,.1,0);
+ sign.position.set(0,3.4,.6);sign.scale.setScalar(.8);sign.visible=false;}
+const kdust=pts(150,[22,14,12],7,.07,'#ffe6d8',.45);kn.add(kdust);
+const kLamp=new THREE.PointLight('#fff0e0',14,22,2);kLamp.position.set(2,5,6);kn.add(kLamp);
+
+// ---------- B. skin cutaway ----------
+const wd=mk('wound');
+const dermT=canvasTex(512,512,(g,w,h)=>{g.fillStyle='#f0b8a0';g.fillRect(0,0,w,h);for(let i=0;i<500;i++){g.strokeStyle=`rgba(255,235,220,${.1+hash(i,3)*.18})`;g.lineWidth=1+hash(i,4)*2;g.beginPath();const x=hash(i,1)*w,y=hash(i,2)*h;g.moveTo(x,y);g.quadraticCurveTo(x+30,y+10*Math.sin(i),x+70+hash(i,5)*40,y+4);g.stroke();}});
+const dermM=phys({color:'#ffffff',map:dermT,roughness:.4,clearcoat:.5,clearcoatRoughness:.3,sheen:.8,sheenColor:new THREE.Color('#ffb0a0'),transparent:true,opacity:.92});
+const epiM=phys({color:'#f6c8b2',roughness:.3,clearcoat:.8,transparent:true,opacity:.8,sheen:.7,sheenColor:new THREE.Color('#ffd8c8')});
+const fatM=phys({color:'#ffd870',roughness:.2,clearcoat:1,clearcoatRoughness:.2,transparent:true,opacity:.9});
+const wBlock=(w,h,d,x,y,mat)=>add(wd,new RoundedBoxGeometry(w,h,d,8,.06),mat,x,y,0);
+wBlock(8,1.2,2.6,0,-2.4,fatM);wBlock(8,1.3,2.6,0,-1.15,dermM);
+const dermL=wBlock(3.2,1.2,2.6,-2.4,.1,dermM),dermR=wBlock(3.2,1.2,2.6,2.4,.1,dermM);
+const epiL=wBlock(3.2,.34,2.6,-2.4,.87,epiM),epiR=wBlock(3.2,.34,2.6,2.4,.87,epiM);
+for(let i=0;i<5;i++)add(wd,new THREE.SphereGeometry(.5,32,24),phys({color:'#ffe38a',roughness:.15,clearcoat:1,transparent:true,opacity:.85}),-3+i*1.5,-2.4,.4+.2*Math.sin(i));
+const clot=add(wd,organic(1,.1,4,12,48),phys({color:'#7a1018',roughness:.25,clearcoat:.9,transparent:true,opacity:.95}),0,.45,0);clot.scale.set(.8,.65,1.2);
+const fibrin=[];for(let i=0;i<14;i++){const a=(hash(i,1)-.5)*1.0,b=(hash(i,2)-.5)*1.0;const c=new THREE.CatmullRomCurve3([V(-.55,-.1+a,.4*(hash(i,3)-.5)*2),V(0,.4+b*.4,.6*(hash(i,4)-.5)),V(.55,-.1-a,.4*(hash(i,5)-.5)*2)]);fibrin.push(add(wd,new THREE.TubeGeometry(c,20,.025,8,false),phys({color:'#ffd0d0',roughness:.3,clearcoat:.8})));}
+const nerves=[];const nerveM=phys({color:'#ffe9a0',roughness:.3,clearcoat:.8,emissive:'#ff9020',emissiveIntensity:.1});
+const trunk=new THREE.CatmullRomCurve3([V(-.4,-1.8,1.2),V(-.2,-2.6,1.5),V(1.2,-3.0,2.5),V(3.0,-3.6,5)]);add(wd,new THREE.TubeGeometry(trunk,50,.1,16,false),nerveM).castShadow=false;
+const tips=[];for(const [x,top] of [[-1.5,.5],[-.8,.2],[-.3,.25],[.3,.2],[.9,.3],[1.6,.55]]){const c=new THREE.CatmullRomCurve3([V(-.4,-1.8,1.2),V(x*.6-.2,-.9,1.2),V(x,top-.2,1.15),V(x*.9,top+.15,1.1)]);const m=add(wd,new THREE.TubeGeometry(c,30,.045,12,false),nerveM);m.castShadow=false;nerves.push(m);tips.push(c);
+ add(wd,new THREE.SphereGeometry(.09,20,14),glow(YEL,.8),x*.9,top+.15,1.1).castShadow=false;}
+const nP=pulses(wd,8,'#ffb040',.1);
+const cellsW=[];for(let i=0;i<8;i++){const g=new THREE.Group();wd.add(g);add(g,organic(.4,.12,3,40+i,32),phys({color:'#7affd8',roughness:.12,clearcoat:1,transparent:true,opacity:.6,depthWrite:false,emissive:'#20c8a0',emissiveIntensity:.25})).castShadow=false;add(g,new THREE.SphereGeometry(.16,24,16),phys({color:'#2a3a8a',roughness:.3,clearcoat:.8}),.06,.04,.08);cellsW.push(g);}
+const NH=60,hist=new THREE.InstancedMesh(new THREE.SphereGeometry(.055,14,10),new THREE.MeshBasicMaterial({color:MAGE}),NH);hist.frustumCulled=false;wd.add(hist);
+const NI=24,il=new THREE.InstancedMesh(new THREE.TorusGeometry(.09,.03,12,28),new THREE.MeshBasicMaterial({color:'#5af0ff'}),NI);il.frustumCulled=false;wd.add(il);
+const fibro=[];for(let i=0;i<4;i++){const m=add(wd,new THREE.SphereGeometry(.3,36,24),phys({color:'#ffc060',roughness:.2,clearcoat:1,transparent:true,opacity:.8,emissive:'#ff9020',emissiveIntensity:.2}));m.scale.set(1.7,.5,.6);fibro.push(m);}
+const NC=26,coll=[];for(let i=0;i<NC;i++){const y=-.35+hash(i,1)*.95,z=(hash(i,2)-.5)*1.8;const c=new THREE.CatmullRomCurve3([V(-.6,y+.1*Math.sin(i),z),V(-.2,y+(hash(i,3)-.5)*.3,z),V(.2,y+(hash(i,4)-.5)*.3,z),V(.6,y,z)]);const m=add(wd,new THREE.TubeGeometry(c,24,.04,8,false),phys({color:'#fff6e6',roughness:.25,clearcoat:.9}));m.castShadow=false;coll.push(m);}
+const swellW=add(wd,organic(1.2,.06,3,9,48),phys({color:'#ff9ab0',roughness:.1,clearcoat:1,transparent:true,opacity:.2,depthWrite:false,emissive:'#ff3050',emissiveIntensity:.25}),0,.3,.6);swellW.castShadow=false;
+const wL=new THREE.PointLight('#fff0e6',20,24,2);wL.position.set(1,3,9);wd.add(wL);
+const wdust=pts(130,[20,16,10],17,.06,'#ffd0d8',.35);wd.add(wdust);
+
+// ---------- overlays ----------
+const OV=makeOverlay(ctx,SCRIPT,S,{A:COR,B:MINT,INK,head:'FR',body:'OU',tag:'WHY? #57',KEY:/(itch|scab|histamine|nerves|healing|growth|interleukin|day|dry|repair|touch|disturb)/i,capY:1620,capSize:96,headW:900});
+const show=n=>{for(const k in G)G[k].visible=k===n;};
+function led(x,y,txt,col,k){if(k<=0)return;ctx.save();ctx.translate(x,y);const p=pop(k);ctx.scale(p,p);ctx.fillStyle='rgba(30,10,10,.92)';rrect(ctx,-230,-86,460,172,34);ctx.fill();ctx.strokeStyle=col;ctx.lineWidth=4;rrect(ctx,-222,-78,444,156,28);ctx.stroke();OV.txt(txt,0,6,104,col,{font:'FR',w:900});ctx.restore();}
+window.renderAt=function(t){
+ const frozen=t>=tWait&&t<tWait+.95;const tf=frozen?tWait-.02:t;
+ const sc=tf<tImm?'knee':tf<tDry?'wound':tf<tCrew?'knee':tf<tDnd?'wound':'knee';
+ show(sc);camera.up.set(0,1,0);
+ const hx=Math.sin(tf*1.1)*.02,hy=Math.cos(tf*.8)*.015;let cp=V(0,0,9),cl=V(0,0,0),fov=34,roll=0;
+ key.intensity=2.4;rim.intensity=1.6;hemi.intensity=.55;bgc('#3a2030','#7a4a50','#1a0c12');
+ if(sc==='knee'){
+  const dry=tf>=tDry&&tf<tCrew;const fin=tf>=tDnd;
+  bgc(fin?'#2a1830':'#3a2030',fin?'#d89a88':'#7a4a50','#1a0c12');
+  {const q=kdust.geometry.attributes.position,b=kdust.userData.base;for(let i=0;i<q.count;i++)q.setXYZ(i,b[i*3]+Math.sin(tf*.4+i)*.2,((b[i*3+1]+tf*.25+20)%12)-2,b[i*3+2]);q.needsUpdate=true;}
+  // ripples (itch) during day-5 segment
+  rings.forEach((m,i)=>{const on=tf>=tD5&&tf<tScr+.2;const p=((tf*.7+i/3)%1);m.visible=on;m.scale.setScalar(1.2+p*3.4);m.material.opacity=.7*(1-p);});
+  // scratch
+  const sc1=sm(tScr+.2,tScr+.9,tf),sc2=tf>=tScr+.9?(.5+.5*Math.sin((tf-tScr)*14)):0;
+  finger.visible=tf>=tScr-.4&&tf<tScr+1.9||false;
+  finger.userData.f.position.set(lerp(7,.5,sm(tScr-.4,tScr+.5,tf))+(tf>tScr+.5?.9*Math.sin((tf-tScr)*16):0),lerp(1.6,.38,sm(tScr-.4,tScr+.5,tf)),lerp(1.5,.2,sm(tScr-.4,tScr+.5,tf)));
+  const tear=sm(tScr+.7,tScr+1.2,tf);blood.visible=tear>0.02&&tf<tImm&&true;blood.scale.setScalar(.2+tear*1.4);
+  scab.scale.set(1.5,.2,1.05+tear*.12);scab.visible=true;
+  cracks.forEach(m=>{m.visible=dry;});
+  for(let i=0;i<60;i++){const a=hash(i,1)*6.28,r=1.2+hash(i,2)*2.6;M.position.set(Math.cos(a)*r,.08+(hash(i,4)*.1),Math.sin(a)*r);M.scale.setScalar(dry?1:0);M.rotation.set(0,0,0);M.updateMatrix();flakes.setMatrixAt(i,M.matrix);}flakes.instanceMatrix.needsUpdate=true;
+  const spread=sm(tDry+1.4,tDry+3.0,tf);cream.visible=dry;cream.position.set(lerp(2.2,.4,spread),.3,lerp(1.5,.3,spread));cream.scale.set(1+spread*1.8,.45-spread*.2,1+spread*1.8);
+  halo.material.opacity=dry?.18:.42;
+  sign.visible=fin;sign.rotation.z=.18*Math.sin(tf*2.1)*Math.exp(-(tf-tDnd)*.12);
+  skinM.roughness=dry?.75:.5;
+  if(tf<tD5){const k=ease(clamp(tf/(tD5-.1)));const d=lerp(16,5.5,k);fov=2*Math.atan(2.4/d)*180/Math.PI;cp=V(-.5,d*.55,d*.8);cl=V(0,0,0);roll=.04*Math.sin(tf*2)*(1-k);}
+  else if(tf<tScr){const u=tf-tD5;if(u<2.0){const k=ease(u/2.0);cp=V(lerp(-2,1.5,k),lerp(2.6,1.6,k),lerp(4.5,3.6,k));cl=V(0,.1,0);fov=34;}else{const k=ease(clamp((u-2)/2.2));cp=V(lerp(-7,0,k),lerp(7,9,k),lerp(10,5,k));cl=V(1,0,0);fov=38;}}
+  else if(tf<tImm){cp=V(1.2,3.8,4.6);cl=V(.8,0,0);fov=34;}
+  else if(dry){const u=tf-tDry;const k=ease(clamp(u/(tCrew-tDry)));cp=V(lerp(-3.4,1,k),lerp(2.2,3.2,k),lerp(4.2,5.2,k));cl=V(lerp(0,.4,k),0,lerp(0,.4,k));fov=36;}
+  else{const u=tf-tDnd;const k=ease(clamp(u/(tF-tDnd+.5)));cp=V(lerp(0,1.5,k),lerp(3.5,7.5,k),lerp(10,19,k));cl=V(0,lerp(1.8,1.6,k),0);fov=36;}
+ }
+ if(sc==='wound'){
+  bgc('#2a1220','#5a2a3c','#0e060c');
+  const u=tf-tImm;const imm=tf<tDry;
+  const heal=sm(tCrew,tCrew+4.5,tf);const sw=sm(tImm+2,tImm+4,tf)*(1-heal);
+  // cells flood in
+  const cin=sm(tImm,tImm+2.4,tf)*(1-sm(tCrew+.5,tCrew+2,tf));
+  cellsW.forEach((g,i)=>{const a=i/8*6.283+.4+tf*.15;const rr=lerp(6.0,1.0+.5*(i%3),cin);g.position.set(Math.cos(a)*rr*.9,Math.abs(Math.sin(a))*rr*.5+.2,1.4+.3*Math.sin(i+tf));g.scale.setScalar(.01+cin*.6*(1+.06*Math.sin(tf*4+i)));g.visible=cin>.02;});
+  // histamine
+  const hon=sm(tImm+1.2,tImm+2.4,tf)*(1-sm(tPeak+1,tPeak+3,tf))*(1-heal);
+  for(let i=0;i<NH;i++){const ph=(hash(i,1)+tf*.3)%1;const src=cellsW[i%8].position;M.position.set(lerp(src.x,hash(i,2)*2-1,ph*.9),lerp(src.y,-.2+hash(i,3)*.5,ph),lerp(src.z,1.15,ph));M.scale.setScalar(hon*(1-ph*.4)*1.3);M.updateMatrix();hist.setMatrixAt(i,M.matrix);}hist.instanceMatrix.needsUpdate=true;
+  // IL-31 rings
+  const ion=sm(tIL,tIL+1.2,tf)*(1-sm(tDry-1.2,tDry,tf));
+  for(let i=0;i<NI;i++){const tp=tips[i%6];const ph=(hash(i,1)+tf*.25)%1;const pt=tp.getPoint(1);M.position.set(pt.x+Math.cos(i+tf)*(1-ph)*1.8,pt.y+(1-ph)*1.3*Math.sin(i*1.7)+.1,pt.z+Math.sin(i*2+tf)*(1-ph)*.6);M.rotation.set(tf*2+i,tf*1.3,i);M.scale.setScalar(ion*(.3+ph)*1.8);M.updateMatrix();il.setMatrixAt(i,M.matrix);}il.instanceMatrix.needsUpdate=true;M.rotation.set(0,0,0);
+  const itch=sm(tNerve,tNerve+1,tf)*(.35+.65*sm(tIL,tIL+4,tf))*(1-heal*.7);
+  nerveM.emissiveIntensity=.1+itch*1.6*(.6+.4*Math.sin(tf*(10+itch*10)));
+  runPulses(nP,trunk,tf,.2+itch*.8,tf>=tNerve&&itch>.05,.8+itch*.9);
+  swellW.visible=sw>.02;swellW.scale.setScalar(.3+sw*1.0);
+  // repair
+  fibro.forEach((m,i)=>{const on=heal>.05;m.visible=on&&heal<.98;m.position.set(-.8+i*.55+.15*Math.sin(tf*2+i),-.1+.5*Math.sin(i*1.4)+.1*Math.sin(tf*3+i),.2*Math.cos(i));m.rotation.z=.4*Math.sin(i)+tf*.2;m.scale.set(1.7,.5,.6).multiplyScalar(on?1:.01);});
+  coll.forEach((m,i)=>{m.visible=heal>(i/NC)*.9;});
+  clot.scale.set(.8*(1-heal*.6),.65*(1-heal*.55),1.2*(1-heal*.5));fibrin.forEach(m=>{m.visible=heal<.4;});
+  const cl2=heal;epiL.position.x=-2.4+cl2*.5;epiR.position.x=2.4-cl2*.5;dermL.position.x=-2.4+cl2*.5;dermR.position.x=2.4-cl2*.5;
+  {const q=wdust.geometry.attributes.position,b=wdust.userData.base;for(let i=0;i<q.count;i++)q.setXYZ(i,b[i*3]+Math.sin(tf*.4+i)*.2,((b[i*3+1]+tf*.2+20)%14)-7,b[i*3+2]-1);q.needsUpdate=true;}
+  if(tf<tNerve){const k=ease(clamp(u/(tNerve-tImm)));cp=V(lerp(-1,-2.5,k),lerp(3,1.2,k),lerp(7,12.5,k));cl=V(0,lerp(.2,-.2,k),.6);fov=lerp(46,36,ease(clamp(u/1.6)));}
+  else if(tf<tIL){const k=ease(clamp((tf-tNerve)/(tIL-tNerve)));cp=V(lerp(-2.5,1.2,k),lerp(1.2,-.2,k),lerp(12.5,11,k));cl=V(0,-.7,1.2);fov=36;}
+  else if(tf<tDry){const k=ease(clamp((tf-tIL)/(tDry-tIL)));const a=lerp(.3,1.1,k);cp=V(Math.sin(a)*11.5,lerp(.4,.2,k),Math.cos(a)*11.5);cl=V(0,tf>=tPeak?-2.0:-.3,.6);fov=36;}
+  else{const k=ease(clamp((tf-tCrew)/(tDnd-tCrew)));cp=V(lerp(1.4,0,k),lerp(.6,.8,k),lerp(9,15,k));cl=V(0,-.3,.3);fov=36;}
+ }
+ camera.up.set(Math.sin(roll),Math.cos(roll),0);
+ camera.position.set(cp.x+hx,cp.y+hy,cp.z);camera.fov=fov;camera.updateProjectionMatrix();camera.lookAt(cl);
+ composer.render();
+ ctx.filter=frozen?'grayscale(1) contrast(1.12)':'none';ctx.drawImage(glc,0,0);ctx.filter='none';
+ for(const c of [tD5,tScr,tImm,tNerve,tIL,tPeak,tDry,tCrew,tDnd]){const d=Math.abs(t-c-.1);if(d<.12){ctx.fillStyle=`rgba(255,240,230,${(1-d/.12)*.6})`;ctx.fillRect(0,0,W,H);}}
+ { let g=ctx.createLinearGradient(0,0,0,460);g.addColorStop(0,'rgba(20,6,10,.6)');g.addColorStop(1,'rgba(20,6,10,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,460);
+  g=ctx.createLinearGradient(0,1420,0,H);g.addColorStop(0,'rgba(20,6,10,0)');g.addColorStop(1,'rgba(20,6,10,.64)');ctx.fillStyle=g;ctx.fillRect(0,1420,W,500);}
+ OV.tag();
+ const h=(a,b,title,sub,c=COR,y=300,sz=92)=>{if(t>=a&&t<b)OV.hud(y,title,sub,a===0?1:(t-a)/.3,c,sz);};
+ h(0,tD5,'ITCHING = HEALING','a perfect cut drives you crazy',COR,300,88);
+ h(tD5,tScr,'DAY 5','pain gone · scab feels full of ants',MINT,300,100);
+ h(tScr,tWait,'DON’T SCRATCH','it reopens the wound',COR,300,96);
+ if(frozen)OV.hud(330,'WAIT…','why would healing feel like an itch?',(t-tWait)/.25,MINT,150);
+ h(tWait+.95,tImm,'LET’S LOOK INSIDE','the cut, under the skin',MINT,300,96);
+ h(tImm,tNerve,'1 · IMMUNE CELLS FLOOD IN','they release histamine',MAGE,300,76);
+ h(tNerve,tIL,'2 · ITCH NERVES SWITCH ON','same nerves as a mosquito bite',YEL,300,76);
+ h(tIL,tPeak,'3 · GROWTH SIGNAL IL-31','makes the nerves more sensitive',MINT,300,76);
+ h(tPeak,tDry,'4 · PEAKS AROUND DAY 5','exactly when the itch is worst',COR,300,80);
+ h(tDry,tCrew,'5 · DRY SKIN MAKES IT WORSE','moisturizing helps',MINT,300,76);
+ h(tCrew,tDnd,'6 · REPAIR CREW AT WORK','collagen rebuilds the skin',YEL,300,84);
+ h(tDnd,tF,'THE ITCH IS A SIGN','do not disturb',COR,300,96);
+ if(t>=tD5&&t<tScr){led(W/2,1250,'DAY 5',COR,(t-tD5)/.25);}
+ if(t>=tIL&&t<tPeak&&sc==='wound'){const k=clamp((t-tIL-.4)/3.0);OV.dial(W/2,1180,Math.round(1+k*9)+'×',k,'SENSITIVITY',MINT,(t-tIL)/.3);}
+ if(t>=tPeak&&t<tDry){const k=clamp((t-tPeak-.2)/2.4);const x0=110,x1=970,y0=1480,y1=1010;ctx.save();ctx.fillStyle='rgba(30,10,10,.84)';rrect(ctx,70,930,940,570,36);ctx.fill();
+  ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x0,y1-20);ctx.lineTo(x0,y0);ctx.lineTo(x1,y0);ctx.stroke();
+  const X=d=>x0+(x1-x0)*d/10,Y=v=>y0-(y0-y1)*v;
+  for(const d of [0,2,4,5,6,8,10]){ctx.strokeStyle='rgba(255,255,255,.13)';ctx.beginPath();ctx.moveTo(X(d),y0);ctx.lineTo(X(d),y1-20);ctx.stroke();OV.txt('day '+d,X(d),y0+30,28,'#fff',{w:600});}
+  const f=d=>Math.exp(-Math.pow((d-5)/1.8,2))*.95+.05*d/10;
+  ctx.lineWidth=14;ctx.lineCap='round';ctx.lineJoin='round';const grad=ctx.createLinearGradient(x0,0,x1,0);grad.addColorStop(0,MINT);grad.addColorStop(.5,COR);grad.addColorStop(1,YEL);ctx.strokeStyle=grad;ctx.beginPath();
+  const lim=10*k;for(let i=0;i<=100;i++){const d=10*i/100;if(d>lim)break;if(i===0)ctx.moveTo(X(d),Y(f(d)));else ctx.lineTo(X(d),Y(f(d)));}ctx.stroke();
+  if(k>.5)OV.txt('PEAK · DAY 5',X(5),Y(1)-52,40,COR,{w:700});OV.txt('IL-31 LEVEL',x0+110,y1-46,30,'#fff',{w:700});ctx.restore();}
+ OV.drawCaption(t);
+ if(t>=tF){const k=pop((t-tF)/.35);ctx.save();ctx.translate(W/2,400);ctx.scale(k,k);ctx.fillStyle=COR;rrect(ctx,-430,-100,860,200,100);ctx.fill();OV.txt('FOLLOW',0,-30,112,'#2a0e08',{font:'FR',w:900});OV.txt('a new Why every day',0,50,46,'#2a0e08',{w:700});ctx.restore();}
+ return out.toDataURL('image/jpeg',.93);
+};
+const out=document.getElementById('out');
+window.READY=true;
+</script></body></html>

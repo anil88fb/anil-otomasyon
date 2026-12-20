@@ -1,0 +1,66 @@
+{
+ "voice": "am_adam",
+ "speed": 1.2,
+ "lines": [
+  {
+   "say": "The worst muscle pain comes two days after the workout, not during it.",
+   "caption": "Two days",
+   "pause_before": 0.05
+  },
+  {
+   "say": "You finish a big leg day feeling great, then can't sit down the next morning.",
+   "caption": "Leg day",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Everyone blames lactic acid, so you stretch and wait.",
+   "caption": "Blame",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Wait... if it's not lactic acid, what is it?",
+   "caption": "Wait",
+   "pause_before": 0.1
+  },
+  {
+   "say": "You see, lactic acid clears out of your muscles within about twenty minutes.",
+   "caption": "Not lactic",
+   "pause_before": 0.1
+  },
+  {
+   "say": "The real cause is tiny tears inside the muscle fibres, mostly from lowering heavy weight or running downhill.",
+   "caption": "Tears",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Torn fibres leak calcium, and the body sends immune cells to clean up and rebuild.",
+   "caption": "Cleanup",
+   "pause_before": 0.1
+  },
+  {
+   "say": "The swelling builds slowly, and it presses on pain nerves.",
+   "caption": "Swelling",
+   "pause_before": 0.1
+  },
+  {
+   "say": "So soreness starts after twenty four to forty eight hours, and peaks around seventy two.",
+   "caption": "Peak",
+   "pause_before": 0.1
+  },
+  {
+   "say": "The repair makes the fibres tougher, so the same workout hurts far less next time.",
+   "caption": "Tougher",
+   "pause_before": 0.1
+  },
+  {
+   "say": "So the pain isn't damage you suffered, it's the construction crew working overtime.",
+   "caption": "Crew",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Follow for a new Why every day.",
+   "caption": "Follow",
+   "pause_before": 0.22
+  }
+ ]
+}

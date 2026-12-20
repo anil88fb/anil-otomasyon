@@ -1,0 +1,66 @@
+{
+ "voice": "af_nova",
+ "speed": 1.2,
+ "lines": [
+  {
+   "say": "A cut that is healing perfectly will drive you crazy with itching.",
+   "caption": "Itch",
+   "pause_before": 0.05
+  },
+  {
+   "say": "Day five after you scrape your knee, the pain is gone, and the scab feels full of ants.",
+   "caption": "Day five",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Scratch it, and the wound reopens.",
+   "caption": "Scratch",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Wait... why would healing feel like an itch?",
+   "caption": "Wait",
+   "pause_before": 0.1
+  },
+  {
+   "say": "You see, when skin is cut, immune cells flood in and release chemicals like histamine.",
+   "caption": "Immune cells",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Those chemicals switch on itch nerves, the same ones that react to a mosquito bite.",
+   "caption": "Itch nerves",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Then a growth signal called interleukin thirty one makes those nerves even more sensitive.",
+   "caption": "Growth signal",
+   "pause_before": 0.1
+  },
+  {
+   "say": "In mice, that signal peaks around day five, exactly when the itch is worst.",
+   "caption": "Peak",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Dry, tight skin makes it worse, so moisturizing helps.",
+   "caption": "Dry skin",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Your body is saying the repair crew is busy, please don't touch.",
+   "caption": "Hands off",
+   "pause_before": 0.1
+  },
+  {
+   "say": "So the itch isn't a bug, it's a do not disturb sign.",
+   "caption": "Do not disturb",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Follow for a new Why every day.",
+   "caption": "Follow",
+   "pause_before": 0.22
+  }
+ ]
+}
