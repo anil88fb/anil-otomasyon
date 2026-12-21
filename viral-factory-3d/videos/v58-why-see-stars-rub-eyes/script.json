@@ -1,0 +1,71 @@
+{
+ "voice": "bf_isabella",
+ "speed": 1.18,
+ "lines": [
+  {
+   "say": "You can see light with your eyes completely shut.",
+   "caption": "Shut",
+   "pause_before": 0.05
+  },
+  {
+   "say": "Rub them in a dark room, and rings, stars and glowing checkerboards appear.",
+   "caption": "Stars",
+   "pause_before": 0.1
+  },
+  {
+   "say": "No lamp, no screen, not one ray of light is getting in.",
+   "caption": "No light",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Wait... so what are you actually seeing?",
+   "caption": "Wait",
+   "pause_before": 0.1
+  },
+  {
+   "say": "You see, at the back of each eye sits the retina, with over a hundred million light sensors.",
+   "caption": "Retina",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Their messages travel to your brain through about a million nerve fibres.",
+   "caption": "Nerve",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Press on your eyeball, and you squeeze those cells, so they fire as if light hit them.",
+   "caption": "Pressure",
+   "pause_before": 0.1
+  },
+  {
+   "say": "It's like leaning on a doorbell. It rings, even though nobody is there.",
+   "caption": "Doorbell",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Your brain only understands one message from the eye, and that message is light.",
+   "caption": "Brain",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Isaac Newton even pushed on his own eye to study these glowing rings.",
+   "caption": "Newton",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Go gentle though, because hard rubbing can hurt your cornea.",
+   "caption": "Gentle",
+   "pause_before": 0.1
+  },
+  {
+   "say": "So your eyes can throw their own fireworks, in total darkness.",
+   "caption": "Fireworks",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Follow for a new Why every day.",
+   "caption": "Follow",
+   "pause_before": 0.22
+  }
+ ]
+}

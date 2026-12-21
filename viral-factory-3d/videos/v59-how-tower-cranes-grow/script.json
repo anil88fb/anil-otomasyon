@@ -1,0 +1,71 @@
+{
+ "voice": "am_echo",
+ "speed": 1.22,
+ "lines": [
+  {
+   "say": "This giant crane makes itself taller, one piece at a time.",
+   "caption": "Grows",
+   "pause_before": 0.05
+  },
+  {
+   "say": "It lifts a six metre steel block and slides it into its own body.",
+   "caption": "Block",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Its concrete base can weigh a hundred and eighty tonnes.",
+   "caption": "Base",
+   "pause_before": 0.1
+  },
+  {
+   "say": "A truck crane stacks a short first version, then leaves.",
+   "caption": "Start",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Wait... so how does it get any higher?",
+   "caption": "Wait",
+   "pause_before": 0.1
+  },
+  {
+   "say": "You see, a steel sleeve called a climbing frame hugs the top of the tower.",
+   "caption": "Frame",
+   "pause_before": 0.1
+  },
+  {
+   "say": "First, a test weight balances its long arm, so nothing tips.",
+   "caption": "Balance",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Then the top is unbolted, and hydraulic jacks push it up six metres.",
+   "caption": "Jacks",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Like a car jack, only it's lifting a whole crane.",
+   "caption": "Car jack",
+   "pause_before": 0.1
+  },
+  {
+   "say": "The hook swings a new section into the gap, and workers bolt it.",
+   "caption": "Insert",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Repeat, and it can stand eighty metres tall on its own.",
+   "caption": "Repeat",
+   "pause_before": 0.1
+  },
+  {
+   "say": "When the job's done, it takes itself apart, block by block.",
+   "caption": "Down",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Follow for a new Why every day.",
+   "caption": "Follow",
+   "pause_before": 0.22
+  }
+ ]
+}
