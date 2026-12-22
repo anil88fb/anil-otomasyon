@@ -1,0 +1,61 @@
+{
+ "voice": "af_sarah",
+ "speed": 1.18,
+ "lines": [
+  {
+   "say": "Some people are born unable to feel pain, and it is no superpower.",
+   "caption": "Born",
+   "pause_before": 0.05
+  },
+  {
+   "say": "A child with this condition can bite through their own tongue and never notice.",
+   "caption": "Tongue",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Or rest a hand on a hot stove until the skin burns.",
+   "caption": "Stove",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Wait... isn't pain the one thing everybody wants to switch off?",
+   "caption": "Wait",
+   "pause_before": 0.1
+  },
+  {
+   "say": "You see, pain is an alarm wired through your whole body.",
+   "caption": "Alarm",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Tiny nerve endings called nociceptors sit in your skin, joints and organs, watching for damage.",
+   "caption": "Nerves",
+   "pause_before": 0.1
+  },
+  {
+   "say": "When something burns, they fire a signal up your spinal cord at up to thirty metres a second.",
+   "caption": "Signal",
+   "pause_before": 0.1
+  },
+  {
+   "say": "The brain turns it into ouch, and you pull away before the injury gets worse.",
+   "caption": "Ouch",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Without it, broken bones and burns go unnoticed, and life can be much shorter.",
+   "caption": "Shorter",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Pain isn't the enemy. It's the bodyguard you never thank.",
+   "caption": "Bodyguard",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Follow for a new Why every day.",
+   "caption": "Follow",
+   "pause_before": 0.22
+  }
+ ]
+}

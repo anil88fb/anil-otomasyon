@@ -1,0 +1,61 @@
+{
+ "voice": "bm_daniel",
+ "speed": 1.18,
+ "lines": [
+  {
+   "say": "A single can of soda hides about a litre of gas, and your body has to get it out.",
+   "caption": "Litre",
+   "pause_before": 0.05
+  },
+  {
+   "say": "Chug it, and the bubbles fizz open inside your stomach, stretching the wall like a balloon.",
+   "caption": "Balloon",
+   "pause_before": 0.1
+  },
+  {
+   "say": "A quiet restaurant, a long silence, and your belly announces it to everyone.",
+   "caption": "Silence",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Wait... how does gas climb back up a pipe that only goes one way?",
+   "caption": "Wait",
+   "pause_before": 0.1
+  },
+  {
+   "say": "You see, your stomach wall is packed with stretch sensors, like a pressure gauge on a tyre.",
+   "caption": "Sensors",
+   "pause_before": 0.1
+  },
+  {
+   "say": "When it swells, they warn the vagus nerve, and the brain says: open the valve.",
+   "caption": "Valve",
+   "pause_before": 0.1
+  },
+  {
+   "say": "A ring of muscle at the top of your stomach relaxes for a moment.",
+   "caption": "Ring",
+   "pause_before": 0.1
+  },
+  {
+   "say": "The gas shoots up your throat, and the exit pops open just long enough.",
+   "caption": "Exit",
+   "pause_before": 0.1
+  },
+  {
+   "say": "It's a safety valve, so your stomach doesn't overinflate.",
+   "caption": "Safety",
+   "pause_before": 0.1
+  },
+  {
+   "say": "So that rude noise? It's just your stomach letting off steam.",
+   "caption": "Steam",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Follow for a new Why every day.",
+   "caption": "Follow",
+   "pause_before": 0.22
+  }
+ ]
+}
