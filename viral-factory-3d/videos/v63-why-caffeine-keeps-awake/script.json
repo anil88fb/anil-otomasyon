@@ -1,0 +1,66 @@
+{
+ "voice": "bf_isabella",
+ "speed": 1.18,
+ "lines": [
+  {
+   "say": "A cup of coffee gives you no energy at all.",
+   "caption": "Coffee",
+   "pause_before": 0.05
+  },
+  {
+   "say": "It only hides how tired you already are.",
+   "caption": "Hidden",
+   "pause_before": 0.1
+  },
+  {
+   "say": "All day, your busy brain leaves behind a molecule called adenosine.",
+   "caption": "Adenosine",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Wait... so the tiredness is still there?",
+   "caption": "Wait",
+   "pause_before": 0.1
+  },
+  {
+   "say": "You see, adenosine fits into receptors on your nerve cells like a key in a lock.",
+   "caption": "Receptors",
+   "pause_before": 0.1
+  },
+  {
+   "say": "The more it piles up, the more those cells slow down, and the heavier your eyelids feel.",
+   "caption": "Slow",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Caffeine is shaped so much like adenosine that it slips into the same locks.",
+   "caption": "Lookalike",
+   "pause_before": 0.1
+  },
+  {
+   "say": "But it doesn't turn them. It just blocks them.",
+   "caption": "Blocked",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Within about an hour, caffeine peaks in your blood, and the sleepy signal can't get through.",
+   "caption": "Peak",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Meanwhile adenosine keeps piling up, and when the caffeine fades, it all hits at once.",
+   "caption": "Crash",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Coffee doesn't wake you up. It puts your tiredness on hold.",
+   "caption": "On hold",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Follow for a new Why every day.",
+   "caption": "Follow",
+   "pause_before": 0.22
+  }
+ ]
+}

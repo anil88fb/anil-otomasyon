@@ -1,0 +1,61 @@
+{
+ "voice": "am_adam",
+ "speed": 1.18,
+ "lines": [
+  {
+   "say": "Your heart can start pounding before you even know what scared you.",
+   "caption": "Pounding",
+   "pause_before": 0.05
+  },
+  {
+   "say": "A shadow moves in a dark hallway, and your pulse can leap from seventy to over a hundred.",
+   "caption": "Hallway",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Your palms sweat and your breath quickens, all in a heartbeat or two.",
+   "caption": "Sweat",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Wait... who told your heart to run?",
+   "caption": "Wait",
+   "pause_before": 0.1
+  },
+  {
+   "say": "You see, a tiny almond-shaped region called the amygdala spots danger first.",
+   "caption": "Amygdala",
+   "pause_before": 0.1
+  },
+  {
+   "say": "It alerts the hypothalamus, which switches on your fight-or-flight wiring.",
+   "caption": "Alarm",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Your adrenal glands, perched on your kidneys, flood the blood with adrenaline.",
+   "caption": "Adrenaline",
+   "pause_before": 0.1
+  },
+  {
+   "say": "It reaches your heart's natural pacemaker, which fires faster and squeezes harder.",
+   "caption": "Pacemaker",
+   "pause_before": 0.1
+  },
+  {
+   "say": "More blood races to your muscles, ready to fight or run.",
+   "caption": "Muscles",
+   "pause_before": 0.1
+  },
+  {
+   "say": "It was only a coat on a hook, but your heart still needs minutes to calm down.",
+   "caption": "Coat",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Follow for a new Why every day.",
+   "caption": "Follow",
+   "pause_before": 0.22
+  }
+ ]
+}

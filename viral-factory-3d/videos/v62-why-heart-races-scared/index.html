@@ -1,0 +1,223 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:BN;font-weight:400;src:url(/node_modules/@fontsource/bebas-neue/files/bebas-neue-latin-400-normal.woff2)}
+@font-face{font-family:OU;font-weight:600;src:url(/node_modules/@fontsource/outfit/files/outfit-latin-600-normal.woff2)}
+@font-face{font-family:OU;font-weight:800;src:url(/node_modules/@fontsource/outfit/files/outfit-latin-800-normal.woff2)}
+body{margin:0;background:#000}canvas{display:block}
+</style></head><body><canvas id="out" width="1080" height="1920"></canvas>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// v62 "Why Does Your Heart Race When You're Scared?" (WHY? #62) — decision-C look, smooth organic forms, physical materials.
+// Dim hallway with a dark figure (it is a coat) -> glossy heart jumps 70->120 BPM -> glass body (lungs/heart) -> freeze-frame WAIT ->
+// translucent brain with glowing amygdala + hypothalamus -> kidneys + adrenal glands releasing adrenaline -> heart SA node fires, heart squeezes harder
+// -> blood cells race to the legs -> lights on: it was a coat, BPM settles.
+import * as THREE from 'three';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+import {W,H,clamp,ease,lerp,V,pop,hash,fbm,canvasTex,normalTex,pts,gradSphere,setup,shadowLight,rrect} from '/assets/kit.js';
+import {makeOverlay} from '/assets/ov.js';
+import {human} from '/assets/human.js';
+await Promise.all(['400 40px BN','600 40px OU','800 40px OU'].map(f=>document.fonts.load(f)));
+const TIMING=await (await fetch('timing.json')).json(),SCRIPT=await (await fetch('script.json')).json(),S=TIMING.segments;
+const {glc,renderer,scene,camera,composer,bloom,ctx}=setup({envI:.45,exposure:1,bloomS:.25,bloomT:.85});
+const out=document.getElementById('out');
+const T=i=>S[i].start-0.1;
+const [T0,T1,T2,T3,T4,T5,T6,T7,T8,T9,T10]=[0,1,2,3,4,5,6,7,8,9,10].map(T);
+const RED='#ff4a5a',ORG='#ffb43a',CYA='#7fe6ff',INK='rgba(12,8,16,.9)';
+const OV=makeOverlay(ctx,SCRIPT,S,{A:ORG,B:RED,INK,head:'BN',body:'OU',tag:'WHY? #62',KEY:/^(heart|pounding|amygdala|hypothalamus|adrenaline|adrenal|pacemaker|blood|muscles|danger|fight|coat|calm|pulse|faster)/i,capY:1610,capSize:112,headW:400});
+const sm1=x=>{x=clamp(x);return x*x*(3-2*x);};
+const phys=o=>new THREE.MeshPhysicalMaterial(o);
+const add=(g,geo,mat,x=0,y=0,z=0)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;g.add(m);return m;};
+const Mx=new THREE.Object3D();
+const G={};const mk=n=>{const g=new THREE.Group();scene.add(g);G[n]=g;return g;};
+const fleshN=normalTex(512,512,11,90,4),clothN=normalTex(256,256,5,120,3);clothN.repeat.set(4,4);const tileN=normalTex(256,256,9,30,2);
+const glowM=(c,i=1.2)=>phys({color:c,roughness:.2,clearcoat:1,emissive:c,emissiveIntensity:i});
+function lab(g,a,b,c){g.add(gradSphere(a,b,c,120));}
+const floorM=phys({color:'#0e1220',roughness:.2,clearcoat:.9,clearcoatRoughness:.12,metalness:.25,normalMap:tileN,normalScale:new THREE.Vector2(.15,.15)});
+
+// ---------- BPM clock (deterministic phase table) ----------
+function bpmAt(t){
+ if(t<T1+.2)return 70; if(t<T1+1.6)return lerp(70,120,sm1((t-T1-.2)/1.4)); if(t<T7+.3)return 120;
+ if(t<T7+1.5)return 70; if(t<T7+3.2)return lerp(70,138,sm1((t-T7-1.5)/1.7)); if(t<T9)return 138;
+ return lerp(138,76,sm1((t-T9)/(T10-T9+1)));}
+const PH=[0];for(let i=1;i<=5000;i++)PH.push(PH[i-1]+bpmAt((i-1)*.01)/60*.01);
+const phase=t=>{const x=clamp(t*100,0,4999),i=Math.floor(x);return lerp(PH[i],PH[i+1],x-i);};
+const beat=ph=>{const f=ph-Math.floor(ph);return Math.exp(-Math.pow((f-.1)/.06,2))+.4*Math.exp(-Math.pow((f-.36)/.09,2));};
+const ampAt=t=>t<T1+.2?.05:t<T7?.09:t<T7+1.5?.05:lerp(.05,.14,sm1((t-T7-1.5)/1.7));
+
+// ============ A. hallway ============
+const HL=mk('hall');lab(HL,'#0a1018','#05080e','#010204');
+const wallTex=canvasTex(512,512,(g,w,h)=>{g.fillStyle='#1b3a42';g.fillRect(0,0,w,h);for(let x=0;x<w;x+=64){g.fillStyle='rgba(255,255,255,.05)';g.fillRect(x,0,28,h);}for(let i=0;i<5000;i++){g.fillStyle=`rgba(0,0,0,${hash(i,1)*.12})`;g.fillRect(hash(i,2)*w,hash(i,3)*h,2,2);}});wallTex.repeat.set(6,1);
+const wallM=phys({map:wallTex,roughness:.7,sheen:.4,sheenColor:new THREE.Color('#5a9aa0'),normalMap:clothN,normalScale:new THREE.Vector2(.2,.2)});
+const tileTex=canvasTex(512,512,(g,w,h)=>{for(let i=0;i<8;i++)for(let j=0;j<8;j++){g.fillStyle=(i+j)%2?'#2a2f38':'#161a22';g.fillRect(i*64,j*64,64,64);}for(let i=0;i<3000;i++){g.fillStyle=`rgba(255,255,255,${hash(i,4)*.04})`;g.fillRect(hash(i,5)*w,hash(i,6)*h,3,3);}});tileTex.repeat.set(2,14);
+add(HL,new RoundedBoxGeometry(4,.3,48,4,.08),phys({map:tileTex,roughness:.18,clearcoat:1,clearcoatRoughness:.1,metalness:.1,normalMap:tileN,normalScale:new THREE.Vector2(.1,.1)}),0,-.15,-14);
+add(HL,new RoundedBoxGeometry(.3,4.4,48,4,.06),wallM,-2.15,2,-14);add(HL,new RoundedBoxGeometry(.3,4.4,48,4,.06),wallM,2.15,2,-14);
+add(HL,new RoundedBoxGeometry(4.6,.3,48,4,.06),phys({color:'#1a1e26',roughness:.8}),0,4.3,-14);
+for(const s of [-1,1]){add(HL,new RoundedBoxGeometry(.12,1.1,48,4,.04),phys({color:'#3a2a20',roughness:.35,clearcoat:.6}),s*1.95,.55,-14);
+ for(let k=0;k<4;k++)add(HL,new RoundedBoxGeometry(.1,2.4,1.3,4,.04),phys({color:'#2d3138',roughness:.4,clearcoat:.5}),s*1.98,1.3,-6-k*7);}
+const lampMs=[],lamps=[];
+for(let k=0;k<5;k++){const z=2-k*7;const lm=phys({color:'#fff2d8',emissive:'#ffe2b0',emissiveIntensity:1.5,roughness:.3});lampMs.push(lm);add(HL,new THREE.CapsuleGeometry(.09,1.0,8,24),lm,0,4.05,z).rotation.x=Math.PI/2;
+ if(k<3){const pl=new THREE.PointLight('#ffd9a0',0,16,1.6);pl.position.set(0,3.6,z);HL.add(pl);lamps.push(pl);}}
+const doorGlow=phys({color:'#ffffff',emissive:'#cfe8ff',emissiveIntensity:1.3,roughness:.5});add(HL,new RoundedBoxGeometry(2.2,3.2,.2,4,.06),doorGlow,0,1.6,-37.6);
+const dl=new THREE.PointLight('#cfe8ff',12,40,1.2);dl.position.set(0,1.8,-35);HL.add(dl);
+// the "figure": a coat on a hook (bell + sleeves + hat), same object revealed at the end
+const coat=new THREE.Group();coat.position.set(.85,0,-8.5);HL.add(coat);
+const wool=phys({color:'#262c38',roughness:.85,sheen:1,sheenColor:new THREE.Color('#6a7a94'),normalMap:clothN,normalScale:new THREE.Vector2(.5,.5)});
+const prof=[[.0,2.0],[.2,1.97],[.44,1.84],[.52,1.6],[.5,1.1],[.56,.6],[.62,.2],[.0,.18]].map(p=>new THREE.Vector2(p[0],p[1]));
+add(coat,new THREE.LatheGeometry(prof,96),wool);
+for(const s of [-1,1]){const sl=add(coat,new THREE.CapsuleGeometry(.12,1.1,12,32),wool,s*.55,1.35,0);sl.rotation.z=s*.12;}
+add(coat,new THREE.SphereGeometry(.22,48,32),phys({color:'#1c2028',roughness:.6,sheen:.6}),0,2.18,0).scale.set(1,.8,1);
+add(coat,new THREE.CylinderGeometry(.34,.34,.04,48),phys({color:'#1c2028',roughness:.6}),0,2.1,0);
+const hook=add(HL,new THREE.CylinderGeometry(.03,.03,.3,16),phys({color:'#d9d2c4',metalness:1,roughness:.2}),1.95,2.2,-8.5);hook.rotation.z=Math.PI/2;
+const hdust=pts(260,[3.4,3.6,34],21,.03,'#ffe9c8',.5);hdust.position.set(0,2,-12);HL.add(hdust);
+const hKey=new THREE.SpotLight('#ffe2b8',0,40,.6,.6,1.2);hKey.position.set(1.6,3.9,-3);hKey.target.position.set(.85,1.2,-8.5);HL.add(hKey,hKey.target);
+const hRim=new THREE.SpotLight('#9fc8ff',0,50,.5,.6,1.2);hRim.position.set(0,2.2,-20);hRim.target.position.set(.85,1.3,-8.5);HL.add(hRim,hRim.target);
+HL.add(new THREE.HemisphereLight('#4a7088','#04060a',.35));
+function updateHall(t){const lit=sm1((t-T9+.2)/.6);const fl=(t<T1)?.5+.5*Math.abs(Math.sin(t*23)+Math.sin(t*37))*.5:1;
+ const li=lerp(1.0*fl,1,0)*(t<T9-.2?.35:1)*1;lamps.forEach((l,i)=>l.intensity=(t<T9-.2?6*fl:32));lampMs.forEach(m=>m.emissiveIntensity=t<T9-.2?.3+.7*fl:1.6);
+ hKey.intensity=lit*80;hRim.intensity=lerp(260,40,lit);dl.intensity=lerp(22,16,lit);
+ coat.rotation.y=Math.sin(t*1.7)*.05;coat.rotation.z=Math.sin(t*1.1)*.01;
+ const q=hdust.geometry.attributes.position,b=hdust.userData.base;for(let i=0;i<q.count;i++)q.setXYZ(i,b[i*3]+Math.sin(t*.4+i)*.2,b[i*3+1]+Math.sin(t*.3+i*1.3)*.2,b[i*3+2]);q.needsUpdate=true;}
+
+// ============ B. heart ============
+const HT=mk('heart');lab(HT,'#2a0d18','#13060c','#040102');
+add(HT,new RoundedBoxGeometry(16,.4,12,6,.1),floorM,0,-2.2,0);
+const heart=new THREE.Group();HT.add(heart);const hb=new THREE.Group();heart.add(hb);
+const muscle=phys({color:'#a3121e',roughness:.32,clearcoat:1,clearcoatRoughness:.18,sheen:.6,sheenColor:new THREE.Color('#ff7a80'),normalMap:fleshN,normalScale:new THREE.Vector2(.5,.5)});
+function blob(r,sx,sy,sz,taper,seg=128){const g=new THREE.SphereGeometry(r,seg,seg/2),p=g.attributes.position,v=new THREE.Vector3();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);let k=1;if(v.y<0)k=1+v.y/r*taper;p.setXYZ(i,v.x*sx*k,v.y*sy,v.z*sz*k);}g.computeVertexNormals();return g;}
+add(hb,blob(1,.95,1.2,.9,.55),muscle,.15,0,0).rotation.z=.18;
+add(hb,blob(.75,.9,1.05,.85,.5),muscle,-.55,.1,.35).rotation.z=.12;
+add(hb,new THREE.SphereGeometry(.42,64,48),muscle,.78,.72,.05).scale.set(1,1.1,.9);
+add(hb,new THREE.SphereGeometry(.34,64,48),muscle,-.7,.95,.25).scale.set(1,.9,.9);
+const tube=(pp,r,mat,g=hb)=>add(g,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pp.map(p=>V(...p))),90,r,32,false),mat);
+const red=phys({color:'#d6303c',roughness:.25,clearcoat:1,normalMap:fleshN,normalScale:new THREE.Vector2(.3,.3)}),blue=phys({color:'#4a6aa8',roughness:.25,clearcoat:1,normalMap:fleshN,normalScale:new THREE.Vector2(.3,.3)}),fat=phys({color:'#e8c274',roughness:.4,clearcoat:.8,sheen:.5,sheenColor:new THREE.Color('#fff0c0')});
+tube([[.05,1.0,.0],[.0,1.7,0],[-.4,2.15,-.05],[-.9,1.95,-.05],[-1.0,1.3,-.1],[-1.0,.5,-.2]],.22,red);
+tube([[-.4,1.0,.5],[-.45,1.55,.5],[-.9,1.95,.4],[-1.4,1.9,.3]],.17,blue);
+tube([[.8,1.1,.05],[.85,1.7,.0],[.85,2.3,0]],.19,blue);
+const sa=add(hb,new THREE.SphereGeometry(.11,32,24),glowM('#aaf4ff',2),.86,1.02,.3);const saL=new THREE.PointLight('#aaf4ff',0,6,1.6);saL.position.set(.86,1.05,.5);hb.add(saL);
+const hKey2=shadowLight('#ffe9e0',2,[-4,7,7],6);HT.add(hKey2);const hRim2=new THREE.PointLight('#6a96ff',60,24,1.5);hRim2.position.set(4,3,-4);HT.add(hRim2);const hFill=new THREE.PointLight('#ff8a7a',30,24,1.5);hFill.position.set(-3,-1,6);HT.add(hFill);HT.add(new THREE.HemisphereLight('#ffc0c8','#10040a',.25));
+const hring=[];for(let i=0;i<3;i++){const m=new THREE.Mesh(new THREE.TorusGeometry(1,.012,12,96),new THREE.MeshBasicMaterial({color:'#aaf4ff',transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));m.position.set(.86,1.02,.3);HT.add(m);hring.push(m);}
+const adr=new THREE.InstancedMesh(new THREE.SphereGeometry(.05,16,12),new THREE.MeshBasicMaterial({color:'#ffd24a'}),70);adr.frustumCulled=false;HT.add(adr);
+const hmotes=pts(160,[10,8,8],41,.04,'#ffc8c8',.4);HT.add(hmotes);
+function updateHeart(t,mode){const ph=phase(t),b=beat(ph),amp=ampAt(t);const s=1+amp*b;hb.scale.set(1+amp*.8*b,1-amp*.7*b,1+amp*.8*b);hb.rotation.y=Math.sin(t*.5)*.3;
+ muscle.emissive.set('#ff1a2a');muscle.emissiveIntensity=.06+.25*b*(t>T7?1:.4);
+ // adrenaline particles toward the SA node in the pacemaker scene
+ const on=mode==='pace'&&t>T7+.6;
+ for(let i=0;i<70;i++){let sc=0;if(on){const u=((i/70)*1.0+(t-T7)*.35)%1;const a=hash(i,3)*6.28,r=3.6*(1-u)+.1;Mx.position.set(.86+Math.cos(a)*r*.8,1.02+Math.sin(a*1.7)*r*.6+(1-u)*.5,.3+Math.sin(a)*r*.5);sc=sm1(u*4)*(u<.97?1:0);}
+  Mx.scale.setScalar(sc);Mx.rotation.set(0,0,0);Mx.updateMatrix();adr.setMatrixAt(i,Mx.matrix);}adr.instanceMatrix.needsUpdate=true;
+ const fire=mode==='pace'?clamp(b*1.2):0;sa.material.emissiveIntensity=lerp(.6,5,fire);saL.intensity=fire*(t>T7+1.5?18:6);
+ hring.forEach((m,i)=>{const p=((phase(t)*1+i/3)%1);m.scale.setScalar(.1+p*2.2*(mode==='pace'?1:0));m.material.opacity=mode==='pace'?(1-p)*.5*(t>T7+.8?1:0):0;m.lookAt(camera.position);});
+ const q=hmotes.geometry.attributes.position,bb=hmotes.userData.base;for(let i=0;i<q.count;i++)q.setXYZ(i,bb[i*3]+Math.sin(t*.3+i)*.25,bb[i*3+1]+Math.sin(t*.22+i*1.3)*.3,bb[i*3+2]);q.needsUpdate=true;}
+
+// ============ C. glass body (lungs, heart, blood to legs) ============
+const BD=mk('body');lab(BD,'#241326','#120a1c','#04020a');
+add(BD,new RoundedBoxGeometry(14,.4,10,6,.1),floorM,0,-2.55,0);
+const bodyRoot=new THREE.Group();bodyRoot.rotation.x=Math.PI/2;bodyRoot.position.set(0,-.3,0);BD.add(bodyRoot);
+const glass=phys({color:'#d8e6ff',roughness:.1,transmission:.9,thickness:1.2,ior:1.4,clearcoat:1,clearcoatRoughness:.05,envMapIntensity:1.6,attenuationColor:new THREE.Color('#9a6aff'),attenuationDistance:2.5,transparent:true});
+const hu=human(glass,.034);bodyRoot.add(hu.root);hu.root.traverse(o=>{if(o.isMesh){o.castShadow=false;o.renderOrder=6;}});
+const lungM=phys({color:'#f2a0b4',roughness:.3,clearcoat:1,sheen:.8,sheenColor:new THREE.Color('#ffe0e8'),emissive:'#ff3050',emissiveIntensity:.08});
+const lungs=[-1,1].map(s=>{const m=add(bodyRoot,new THREE.SphereGeometry(.2,48,36),lungM,s*.2,.3,-.7);m.scale.set(.85,.9,1.35);m.castShadow=false;return m;});
+const bHeart=add(bodyRoot,blob(.15,.95,1.2,.9,.55,48),muscle,.06,.3,-.62);bHeart.rotation.x=-Math.PI/2;bHeart.rotation.z=.2;bHeart.castShadow=false;
+const hLight=new THREE.PointLight('#ff2a3a',0,5,1.6);hLight.position.set(0,.45,-.62);bodyRoot.add(hLight);
+const pathL=s=>new THREE.CatmullRomCurve3([[.06,.3,-.6],[s*.12,.28,.0],[s*.22,.24,.7],[s*.25,.17,1.38],[s*.27,.14,2.18]].map(p=>V(...p)));
+const legC=[pathL(-1),pathL(1)];
+legC.forEach(c=>{const m=new THREE.Mesh(new THREE.TubeGeometry(c,80,.012,10,false),glowM('#ff6a6a',.6));bodyRoot.add(m);});
+const cells=new THREE.InstancedMesh(new THREE.SphereGeometry(.03,16,12),new THREE.MeshBasicMaterial({color:'#ff5a5a'}),60);cells.frustumCulled=false;bodyRoot.add(cells);
+const bK=new THREE.SpotLight('#e8dcff',200,50,.7,.6,1.3);bK.position.set(-6,5,9);bK.target.position.set(0,-.3,0);BD.add(bK,bK.target);
+const bR=new THREE.PointLight('#a07aff',110,40,1.4);bR.position.set(5,2,-6);BD.add(bR);BD.add(new THREE.HemisphereLight('#c8b4ff','#05060c',.4));
+const bmotes=pts(220,[12,12,8],31,.04,'#d8c8ff',.4);BD.add(bmotes);
+function updateBody(t){const ph=phase(t),b=beat(ph);bHeart.scale.setScalar(1+.18*b);hLight.intensity=6*b+2;
+ const br=t<T3?(Math.sin(t*(t<T2?6:9))):0;lungs.forEach(l=>l.scale.set(.85*(1+.1*br),.9*(1+.1*br),1.35*(1+.08*br)));
+ for(let i=0;i<60;i++){const c=legC[i%2];const sp=t>=T8?.55:.18;const u=((Math.floor(i/2)/30)+t*sp)%1;const p=c.getPoint(u);Mx.position.copy(p);Mx.scale.setScalar(t>=T8?1:.4);Mx.rotation.set(0,0,0);Mx.updateMatrix();cells.setMatrixAt(i,Mx.matrix);}cells.instanceMatrix.needsUpdate=true;
+ const q=bmotes.geometry.attributes.position,bb=bmotes.userData.base;for(let i=0;i<q.count;i++)q.setXYZ(i,bb[i*3]+Math.sin(t*.3+i)*.25,bb[i*3+1]+Math.sin(t*.25+i*1.3)*.3,bb[i*3+2]);q.needsUpdate=true;}
+
+// ============ D. brain ============
+const BR=mk('brain');lab(BR,'#1c1030','#0e0820','#03010a');
+add(BR,new RoundedBoxGeometry(16,.4,12,6,.1),floorM,0,-2.3,0);
+const brain=new THREE.Group();BR.add(brain);
+const bgeo=new THREE.SphereGeometry(1,220,150);{const p=bgeo.attributes.position,v=new THREE.Vector3();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).normalize();let d=1+.03*(Math.sin(v.x*11+Math.sin(v.y*7)*1.4)*Math.sin(v.y*10+v.z*6)+.6*Math.sin(v.z*12+v.x*4+Math.sin(v.x*6)));
+ const fis=Math.max(0,1-Math.abs(v.x)/.06)*sm1((v.y+.1)/.5);d-=.12*fis;p.setXYZ(i,v.x*d*1.25,v.y*d*.9,v.z*d*1.45);}bgeo.computeVertexNormals();}
+const brainM=phys({color:'#f0a8b8',roughness:.28,clearcoat:1,clearcoatRoughness:.2,sheen:.8,sheenColor:new THREE.Color('#ffd0da'),transparent:true,opacity:.42,depthWrite:false,side:THREE.DoubleSide,normalMap:fleshN,normalScale:new THREE.Vector2(.3,.3)});
+const bm=add(brain,bgeo,brainM);bm.renderOrder=5;bm.castShadow=false;
+add(brain,new THREE.CylinderGeometry(.25,.18,1.5,48),phys({color:'#e8b8c0',roughness:.35,clearcoat:.8,transparent:true,opacity:.6}),0,-1.2,-.5).rotation.x=.25;
+const amyM=[-1,1].map(s=>{const m=phys({color:'#ff7a50',roughness:.2,clearcoat:1,emissive:'#ff4a20',emissiveIntensity:.4});const a=add(brain,new THREE.SphereGeometry(.2,48,36),m,s*.5,-.3,.3);a.scale.set(1,.7,1.5);a.rotation.y=s*.5;a.castShadow=false;return m;});
+const hyM=phys({color:'#ffd24a',roughness:.2,clearcoat:1,emissive:'#ffb020',emissiveIntensity:.2});add(brain,new THREE.SphereGeometry(.13,40,28),hyM,0,-.42,.1).castShadow=false;
+const aC=[-1,1].map(s=>new THREE.CatmullRomCurve3([V(s*.5,-.3,.3),V(s*.3,-.45,.25),V(0,-.45,.1)]));
+const hC=new THREE.CatmullRomCurve3([V(0,-.45,.1),V(0,-.9,-.2),V(0,-1.6,-.6),V(0,-2.3,-.8)]);
+const nm=glowM('#ffd24a',1);aC.forEach(c=>add(brain,new THREE.TubeGeometry(c,40,.02,10,false),nm).castShadow=false);add(brain,new THREE.TubeGeometry(hC,60,.03,10,false),nm).castShadow=false;
+const bpul=new THREE.InstancedMesh(new THREE.SphereGeometry(.05,16,12),new THREE.MeshBasicMaterial({color:'#fff4b0'}),24);bpul.frustumCulled=false;brain.add(bpul);
+const brK=shadowLight('#ffe6ee',1.6,[-4,8,6],6);BR.add(brK);const brR=new THREE.PointLight('#8a6aff',70,24,1.5);brR.position.set(4,3,-4);BR.add(brR);const brAm=new THREE.PointLight('#ff6a40',0,6,1.6);brAm.position.set(0,-.2,.5);brain.add(brAm);const brHy=new THREE.PointLight('#ffb020',0,6,1.6);brHy.position.set(0,-.4,.4);brain.add(brHy);BR.add(new THREE.HemisphereLight('#ffd0e0','#10061a',.25));
+const brmotes=pts(160,[9,7,7],51,.04,'#e8d0ff',.4);BR.add(brmotes);
+function updateBrain(t){brain.rotation.y=Math.sin(t*.4)*.35+(t-T4)*.05;const f1=t>=T4?.6+.4*Math.sin(t*9):0;amyM.forEach(m=>m.emissiveIntensity=t<T4?.3:(t<T5?1+1.6*Math.abs(Math.sin(t*7)):2.2));brAm.intensity=t<T4?0:t<T5?18*Math.abs(Math.sin(t*7)):10;
+ const hy=t>=T5?sm1((t-T5-.4)/.6):0;hyM.emissiveIntensity=.2+hy*3.4;brHy.intensity=hy*20;
+ for(let i=0;i<24;i++){let u=-1;if(t>=T5-.3){const k=(t-T5+.3)*.7;u=(i/24+k)%1;}Mx.scale.setScalar(0);if(u>=0){const seg=u<.4?aC[i%2].getPoint(u/.4):hC.getPoint((u-.4)/.6);Mx.position.copy(seg);Mx.scale.setScalar(u<.4?.9:(t>T5+.6?1.1:0));}Mx.rotation.set(0,0,0);Mx.updateMatrix();bpul.setMatrixAt(i,Mx.matrix);}bpul.instanceMatrix.needsUpdate=true;
+ const q=brmotes.geometry.attributes.position,bb=brmotes.userData.base;for(let i=0;i<q.count;i++)q.setXYZ(i,bb[i*3]+Math.sin(t*.3+i)*.25,bb[i*3+1]+Math.sin(t*.22+i*1.3)*.3,bb[i*3+2]);q.needsUpdate=true;}
+
+// ============ E. kidneys + adrenal glands ============
+const AD=mk('adrenal');lab(AD,'#241020','#12081a','#030108');
+add(AD,new RoundedBoxGeometry(16,.4,12,6,.1),floorM,0,-2.6,0);
+const kidM=phys({color:'#8a2a30',roughness:.3,clearcoat:1,clearcoatRoughness:.2,sheen:.6,sheenColor:new THREE.Color('#ff8a8a'),normalMap:fleshN,normalScale:new THREE.Vector2(.35,.35)});
+function bean(s){const g=new THREE.SphereGeometry(1,96,64),p=g.attributes.position,v=new THREE.Vector3();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const cut=Math.exp(-Math.pow(v.y*1.25/.55,2))*clamp(-v.x*s*1.4);p.setXYZ(i,v.x*.65+s*.3*cut,v.y*1.25,v.z*.55);}g.computeVertexNormals();return g;}
+const kids=[-1,1].map(s=>{const k=add(AD,bean(s),kidM,s*1.0,-.5,0);k.scale.setScalar(1.2);k.rotation.z=s*.12;return k;});
+const gM=phys({color:'#ffc24a',roughness:.25,clearcoat:1,sheen:.8,sheenColor:new THREE.Color('#fff0b0'),emissive:'#ff9a10',emissiveIntensity:.1});
+const glands=[-1,1].map(s=>{const g=add(AD,new THREE.SphereGeometry(.3,64,48),gM,s*.85,1.1,0);g.scale.set(.9,.5,.8);g.rotation.z=-s*.5;return g;});
+const vessel=phys({color:'#c23038',roughness:.25,clearcoat:1,normalMap:fleshN,normalScale:new THREE.Vector2(.3,.3)});
+add(AD,new THREE.CylinderGeometry(.2,.2,7,48),vessel,0,.6,-.3);
+const adrA=new THREE.InstancedMesh(new THREE.SphereGeometry(.07,16,12),new THREE.MeshBasicMaterial({color:'#ffd24a'}),90);adrA.frustumCulled=false;AD.add(adrA);
+const adK=shadowLight('#fff0e6',1.8,[-4,8,6],7);AD.add(adK);const adR=new THREE.PointLight('#8a6aff',70,24,1.5);adR.position.set(4,3,-4);AD.add(adR);const adGl=new THREE.PointLight('#ffb020',0,8,1.5);adGl.position.set(0,1.3,1.5);AD.add(adGl);AD.add(new THREE.HemisphereLight('#ffd0c0','#10061a',.25));
+const admotes=pts(160,[10,8,8],61,.04,'#ffe0b0',.4);AD.add(admotes);
+function updateAd(t){const on=clamp((t-T6-.5)/.8);glands.forEach(g=>{g.material.emissiveIntensity=.1+on*(1.4+.6*Math.sin(t*6));});adGl.intensity=on*16;
+ for(let i=0;i<90;i++){const s=(i%2)*2-1;const u=((Math.floor(i/2)/45)+(t-T6)*.3)%1;let x,y,z;if(u<.4){const k=u/.4;x=lerp(s*.8,0,k*k);y=lerp(1.1,.8,k);z=lerp(0,-.1,k);}else{const k=(u-.4)/.6;x=Math.sin(i*2.1)*.13;y=lerp(.9,3.8,k);z=-.3+Math.cos(i*2.1)*.13;}
+  Mx.position.set(x,y,z);Mx.scale.setScalar(on*(.7+.3*Math.sin(i+t*8))*(u<.97?1:0));Mx.rotation.set(0,0,0);Mx.updateMatrix();adrA.setMatrixAt(i,Mx.matrix);}adrA.instanceMatrix.needsUpdate=true;
+ const q=admotes.geometry.attributes.position,bb=admotes.userData.base;for(let i=0;i<q.count;i++)q.setXYZ(i,bb[i*3]+Math.sin(t*.3+i)*.25,bb[i*3+1]+Math.sin(t*.22+i*1.3)*.3,bb[i*3+2]);q.needsUpdate=true;}
+
+// ---------- cameras ----------
+const shake=t=>V(Math.sin(t*1.1)*.012,Math.cos(t*.8)*.01,0);
+function camHall(t){if(t<T1+.2){const k=ease(clamp(t/(T1-.2)));const d=lerp(11,3.2,k);const fov=2*Math.atan(Math.tan(THREE.MathUtils.degToRad(17))*11/d)*180/Math.PI;return {cp:V(0,1.55,-8.5+d),cl:V(.4,1.4,-9),fov};}
+ const k=ease(clamp((t-T9)/(T10-T9+.5)));return {cp:V(lerp(-.4,-.2,k),lerp(1.5,1.7,k),lerp(-3.6,3.5,k)),cl:V(.6,1.2,-8.5),fov:34};}
+function camHeart(t,mode){if(mode==='pace'){const k=ease(clamp((t-T7)/(T8-T7)));return {cp:V(lerp(3.5,1.6,k),lerp(2.2,1.9,k),lerp(11,8.6,k)),cl:V(.1,.8,.2),fov:36};}
+ if(t<T1+1.8){const k=ease(clamp((t-T1)/1.8));return {cp:V(lerp(-4,3,k),lerp(2,1,k),lerp(11,9,k)),cl:V(-.1,.6,0),fov:36};}
+ const k=ease(clamp((t-T1-1.8)/(T2-T1-1.8)));return {cp:V(lerp(3,-1,k),lerp(1,2.8,k),lerp(9,6.2,k)),cl:V(0,.7,0),fov:34};}
+function camBody(t){if(t<T3){const k=ease(clamp((t-T2)/(T3-T2)));return {cp:V(lerp(5.6,1.2,k),lerp(-2.2,.8,k),lerp(7.2,5.8,k)),cl:V(0,lerp(-1.6,.6,k),0),fov:36};}
+ if(t<T4+1)return {cp:V(1.4,.7,5.8),cl:V(0,.7,0),fov:36};
+ const k=ease(clamp((t-T8)/(T9-T8)));return {cp:V(lerp(-3,3,k),lerp(-1.2,-.5,k),lerp(7.5,8.6,k)),cl:V(0,lerp(-.6,-1.6,k),0),fov:36};}
+function camBrain(t){if(t<T5){const k=ease(clamp((t-T4)/(T5-T4)));return {cp:V(lerp(-6,-2.4,k),lerp(2.4,.8,k),lerp(8.4,6.6,k)),cl:V(0,-.3,0),fov:34};}
+ const k=ease(clamp((t-T5)/(T6-T5)));return {cp:V(lerp(2.4,4.2,k),lerp(-.2,-1.4,k),lerp(7,8.4,k)),cl:V(0,lerp(-.5,-1.3,k),0),fov:36};}
+function camAd(t){const k=ease(clamp((t-T6)/(T7-T6)));return {cp:V(lerp(-3.5,2.2,k),lerp(2.4,1.8,k),lerp(8.6,7.2,k)),cl:V(0,.5,0),fov:36};}
+
+window.renderAt=function(t){
+ const frozen=t>=T3&&t<T3+1.0;const tf=frozen?T3+.3:t;
+ let scn;if(tf<T1)scn='hall';else if(tf<T2)scn='heart';else if(tf<T4)scn='body';else if(tf<T6)scn='brain';else if(tf<T7)scn='adrenal';else if(tf<T8)scn='pace';else if(tf<T9)scn='body';else scn='hall';
+ const key=scn==='pace'?'heart':scn;Object.keys(G).forEach(k=>G[k].visible=(k===key));
+ let c;if(scn==='hall'){updateHall(tf);c=camHall(tf);}else if(scn==='heart'||scn==='pace'){updateHeart(tf,scn);c=camHeart(tf,scn);}else if(scn==='body'){updateBody(tf);c=camBody(tf);}else if(scn==='brain'){updateBrain(tf);c=camBrain(tf);}else{updateAd(tf);c=camAd(tf);}
+ camera.position.copy(c.cp).add(shake(tf));camera.fov=c.fov;camera.updateProjectionMatrix();camera.lookAt(c.cl);camera.updateMatrixWorld();
+ bloom.strength=scn==='hall'?.18:.28;
+ composer.render();
+ ctx.filter=frozen?'grayscale(1) contrast(1.15) brightness(.92)':'none';ctx.drawImage(glc,0,0);ctx.filter='none';
+ const mb=(a,b,amt)=>{if(t>=a&&t<b){const k=1-Math.abs((t-a)/(b-a)*2-1);ctx.save();ctx.globalAlpha=amt*k;for(let s=1;s<4;s++){const z=1+s*.035;ctx.drawImage(glc,W/2-W*z/2,H/2-H*z/2,W*z,H*z);}ctx.restore();}};
+ mb(T1-.15,T1+.45,.35);mb(T1+1.6,T1+2.3,.25);mb(T2-.1,T2+.5,.3);mb(T4-.1,T4+.5,.25);mb(T6-.1,T6+.5,.3);mb(T7-.1,T7+.5,.3);mb(T9-.2,T9+.6,.25);
+ {const vg=ctx.createRadialGradient(W/2,H*.48,H*.25,W/2,H*.5,H*.78);vg.addColorStop(0,'rgba(2,2,8,0)');vg.addColorStop(1,'rgba(2,2,8,.55)');ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);}
+ [T1,T2,T3,T4,T5,T6,T7,T8,T9].forEach(tt=>{const d=Math.abs(t-tt);if(d<.1){ctx.fillStyle=`rgba(255,240,236,${(1-d/.1)*.6})`;ctx.fillRect(0,0,W,H);}});
+ // red alarm pulse while the heart races
+ if(t>=T1+.6&&t<T3){ctx.fillStyle=`rgba(255,30,50,${.1*beat(phase(t))})`;ctx.fillRect(0,0,W,H);}
+ { let g=ctx.createLinearGradient(0,0,0,470);g.addColorStop(0,'rgba(2,2,10,.62)');g.addColorStop(1,'rgba(2,2,10,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,470);
+   g=ctx.createLinearGradient(0,1430,0,H);g.addColorStop(0,'rgba(2,2,10,0)');g.addColorStop(1,'rgba(2,2,10,.68)');ctx.fillStyle=g;ctx.fillRect(0,1430,W,500);}
+ OV.tag();
+ const h=(a,b,title,sub,col=ORG,sz=80,y=300)=>{if(t>=a&&t<b)OV.hud(y,title,sub,(t-a)/.3,col,sz);};
+ h(0,T1,'BEFORE YOU KNOW WHY','something moves in the dark',RED,78);
+ h(T1+.6,T2,'THEN THE HEART RACES','pulse jumps in a heartbeat or two',RED,74);
+ h(T2,T3,'PALMS SWEAT · BREATH FAST','the whole body switches on',ORG,70);
+ if(frozen)OV.hud(330,'WAIT…','who told your heart to run?',(t-T3)/.25,ORG,150);
+ h(T3+1.0,T4,'WHO GAVE THE ORDER?','a chain of 4 steps',ORG,86);
+ h(T4,T5,'1 · AMYGDALA','spots danger first',RED,92);
+ h(T5,T6,'2 · HYPOTHALAMUS','flips the fight-or-flight switch',ORG,80);
+ h(T6,T7,'3 · ADRENAL GLANDS','on top of the kidneys · adrenaline',ORG,78);
+ h(T7,T8,'4 · PACEMAKER FIRES','faster beats · harder squeeze',CYA,78);
+ h(T8,T9,'BLOOD RACES TO MUSCLES','ready to fight or run',RED,72);
+ h(T9,T10,'JUST A COAT','the alarm fades in minutes',ORG,96);
+ if((t>=T1+.4&&t<T2)||(t>=T7+.4&&t<T8)||(t>=T9&&t<T10+1)){const bp=Math.round(bpmAt(t));OV.dial(W/2,1180,String(bp),clamp((bp-60)/90),'BPM',bp>100?RED:CYA,.99);}
+ OV.drawCaption(t);
+ if(t>=T10){const k=pop((t-T10)/.35);ctx.save();ctx.translate(W/2,420);ctx.scale(k,k);ctx.fillStyle=ORG;rrect(ctx,-430,-100,860,200,100);ctx.fill();OV.txt('FOLLOW',0,-30,112,'#1a0f00',{font:'BN',w:400});OV.txt('a new Why every day',0,52,46,'#1a0f00',{w:800});ctx.restore();}
+ return out.toDataURL('image/jpeg',.93);
+};
+window.READY=true;
+</script></body></html>
