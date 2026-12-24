@@ -79,8 +79,8 @@ Note (24 Nov): the nuxtjs repo could not be attached in the scheduled run (no ad
 | 1 Jan 2027 (Fri) | 19:00 | 2 Jan 03:00 | WHY? #61 — What If You Couldn't Feel Pain? | videos/v61-what-if-no-pain | scheduled by Claude (https://www.youtube.com/watch?v=4WDv_1S3N6k) |
 | 2 Jan 2027 (Sat) | 19:00 | 3 Jan 03:00 | WHY? #62 — Why Does Your Heart Race When You're Scared? | videos/v62-why-heart-races-scared | scheduled by Claude (https://www.youtube.com/watch?v=MDyoL7-AYIk) |
 | 3 Jan 2027 (Sun) | 19:00 | 4 Jan 03:00 | WHY? #63 — Why Does Caffeine Keep You Awake? | videos/v63-why-caffeine-keeps-awake | scheduled by Claude (https://www.youtube.com/watch?v=xGH0THl_spk) |
-| 4 Jan 2027 (Mon) | 19:00 | 5 Jan 03:00 | WHY? #64 — Why Do We Sweat? | videos/v64-why-we-sweat | PENDING |
-| 5 Jan 2027 (Tue) | 19:00 | 6 Jan 03:00 | WHY? #65 — Why Does a Sunburn Show Up Hours Later? | videos/v65-why-sunburn-appears-late | PENDING |
+| 4 Jan 2027 (Mon) | 19:00 | 5 Jan 03:00 | WHY? #64 — Why Do We Sweat? | videos/v64-why-we-sweat | scheduled by Claude (https://www.youtube.com/watch?v=fiaeiW04AaQ) |
+| 5 Jan 2027 (Tue) | 19:00 | 6 Jan 03:00 | WHY? #65 — Why Does a Sunburn Show Up Hours Later? | videos/v65-why-sunburn-appears-late | scheduled by Claude (https://www.youtube.com/watch?v=OQRljGchu0Y) |
 
 Note (6 Dec): the slots 3 Dec 19:00 – 5 Dec 19:00 New York were left empty (no run produced videos for them); they are in the past, so the 6 Dec run took the first future slots.
 
