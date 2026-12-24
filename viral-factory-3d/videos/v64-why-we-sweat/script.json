@@ -1,0 +1,56 @@
+{
+ "voice": "am_michael",
+ "speed": 1.18,
+ "lines": [
+  {
+   "say": "Sweat doesn't cool you down at all.",
+   "caption": "Sweat",
+   "pause_before": 0.05
+  },
+  {
+   "say": "A drop sitting on your skin does nothing. Cooling only starts when it vanishes.",
+   "caption": "Vanish",
+   "pause_before": 0.1
+  },
+  {
+   "say": "On a hot run, two to four million sweat glands wake up across your body.",
+   "caption": "Glands",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Wait... so why do you drip in humid air and still feel hot?",
+   "caption": "Wait",
+   "pause_before": 0.1
+  },
+  {
+   "say": "You see, your brain's thermostat, the hypothalamus, senses your blood warming and sends the order.",
+   "caption": "Brain",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Each gland is a tiny coiled tube that squeezes salty water up to your skin.",
+   "caption": "Coil",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Now the trick. When a drop evaporates, its fastest molecules escape, and they carry your heat away with them.",
+   "caption": "Evaporate",
+   "pause_before": 0.1
+  },
+  {
+   "say": "In dry air that's quick. In humid air, drops can't escape, so they roll off and you keep cooking.",
+   "caption": "Humid",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Your body doesn't cool by sweating. It cools by drying.",
+   "caption": "Drying",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Follow for a new Why every day.",
+   "caption": "Follow",
+   "pause_before": 0.22
+  }
+ ]
+}

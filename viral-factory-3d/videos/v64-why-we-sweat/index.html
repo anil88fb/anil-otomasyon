@@ -1,0 +1,189 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:BB;font-weight:400;src:url(/node_modules/@fontsource/bebas-neue/files/bebas-neue-latin-400-normal.woff2)}
+@font-face{font-family:SG;font-weight:700;src:url(/node_modules/@fontsource/space-grotesk/files/space-grotesk-latin-700-normal.woff2)}
+body{margin:0;background:#000}canvas{display:block}
+</style></head><body><canvas id="out" width="1080" height="1920"></canvas>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// v64 "Why Do We Sweat?" (WHY? #64) — decision-C look: glossy transmissive sweat drops on pored skin (normal map + sheen), wet pink brain with a glowing
+// hypothalamus, translucent skin layers with a glowing coiled gland, ball-molecule evaporation. Effects: zoom-through cut, freeze-frame, orbit, pull-back reveal.
+import * as THREE from 'three';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+import {W,H,clamp,ease,lerp,V,pop,hash,fbm,canvasTex,normalTex,pts,gradSphere,setup,shadowLight,rrect} from '/assets/kit.js';
+import {makeOverlay} from '/assets/ov.js';
+await Promise.all(['400 40px BB','700 40px SG'].map(f=>document.fonts.load(f)));
+const TIMING=await (await fetch('timing.json')).json(),SCRIPT=await (await fetch('script.json')).json(),S=TIMING.segments;
+const {glc,renderer,scene,camera,composer,bloom,ctx}=setup({envI:.3,exposure:.78,bloomS:.22,bloomT:.88});
+renderer.localClippingEnabled=true;
+const out=document.getElementById('out');
+const T=i=>S[i].start-0.1;
+const [T0,T1,T2,T3,T4,T5,T6,T7,T8,T9]=[0,1,2,3,4,5,6,7,8,9].map(T);
+const AMB='#ffb23e',ICE='#5ad8ff',ROSE='#ff6a7a',INK='rgba(10,14,22,.9)';
+const OV=makeOverlay(ctx,SCRIPT,S,{A:AMB,B:ICE,INK,head:'BB',body:'SG',tag:'WHY? #64',KEY:/^(sweat|cool|cools|drying|dry|vanishes|evaporates|brain|hypothalamus|glands|humid|heat|drops)/i,capY:1620,capSize:112,headW:400});
+const sm1=x=>{x=clamp(x);return x*x*(3-2*x);};
+const phys=o=>new THREE.MeshPhysicalMaterial(o);
+const add=(g,geo,mat,x=0,y=0,z=0)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;g.add(m);return m;};
+const Mx=new THREE.Object3D();
+const G={};const mk=n=>{const g=new THREE.Group();scene.add(g);G[n]=g;return g;};
+const fleshN=normalTex(512,512,11,70,4),grainN=normalTex(256,256,3,40,2),poreN=normalTex(1024,1024,5,150,3.2);
+const dropMat=()=>phys({color:'#eef8ff',roughness:0,transmission:.98,thickness:.9,ior:1.33,clearcoat:1,clearcoatRoughness:0,envMapIntensity:1.8,attenuationColor:new THREE.Color('#bfe6ff'),attenuationDistance:3});
+
+// ---------- skin texture ----------
+const skinTex=canvasTex(1024,1024,(g,w,h)=>{g.fillStyle='#d6a086';g.fillRect(0,0,w,h);
+ for(let i=0;i<1800;i++){const x=hash(i,1)*w,y=hash(i,2)*h,r=10+hash(i,3)*48,c=hash(i,4);const gr=g.createRadialGradient(x,y,0,x,y,r);const col=c<.5?'200,128,104':'232,186,160';gr.addColorStop(0,`rgba(${col},${.12+hash(i,5)*.12})`);gr.addColorStop(1,`rgba(${col},0)`);g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2);}
+ g.strokeStyle='rgba(120,70,56,.10)';g.lineWidth=1.6;for(let i=0;i<520;i++){const x=hash(i,6)*w,y=hash(i,7)*h,a=hash(i,8)*6.28,l=30+hash(i,9)*60;g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);g.stroke();}
+ for(let i=0;i<5200;i++){const x=hash(i,10)*w,y=hash(i,11)*h;g.fillStyle=`rgba(96,52,40,${.1+hash(i,12)*.22})`;g.beginPath();g.arc(x,y,1.1+hash(i,13)*1.8,0,7);g.fill();}});
+skinTex.repeat.set(3,3);poreN.repeat.set(3,3);
+const skinMat=phys({map:skinTex,roughness:.38,clearcoat:.55,clearcoatRoughness:.28,sheen:.8,sheenRoughness:.4,sheenColor:new THREE.Color('#ffb59a'),normalMap:poreN,normalScale:new THREE.Vector2(1.1,1.1),envMapIntensity:.8});
+
+// ============ SKIN (macro patch with drops) ============
+const SK=mk('skin');SK.add(gradSphere('#2a1e1a','#4a3228','#120c0a',120));
+const patchGeo=new THREE.PlaneGeometry(44,44,220,220);patchGeo.rotateX(-Math.PI/2);{const p=patchGeo.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i);p.setY(i,(fbm(x*.18+3,z*.18,4,3)-.5)*.5-0.0008*(x*x+z*z)*.12);}patchGeo.computeVertexNormals();}
+const patch=add(SK,patchGeo,skinMat,0,0,0);patch.castShadow=false;
+const skinKey=shadowLight('#ffd8b8',1.5,[5,5,5],12);SK.add(skinKey);
+const skinRim=new THREE.PointLight('#8ad0ff',160,40,1.4);skinRim.position.set(-6,3.5,-6);SK.add(skinRim);
+const skinWarm=new THREE.PointLight('#ff9a50',60,30,1.5);skinWarm.position.set(4,2,6);SK.add(skinWarm);
+SK.add(new THREE.HemisphereLight('#a8c8ff','#3a2018',.35));
+const heroDrop=add(SK,new THREE.SphereGeometry(1,96,64),dropMat(),0,.5,0);
+const NDR=380;const crowdMat=phys({color:'#b8dcff',roughness:0,clearcoat:1,transparent:true,opacity:.4,envMapIntensity:3.0,metalness:0,ior:1.33,specularIntensity:1});
+const crowd=new THREE.InstancedMesh(new THREE.SphereGeometry(1,28,18),crowdMat,NDR);crowd.castShadow=true;crowd.frustumCulled=false;SK.add(crowd);
+const cd=[];for(let i=0;i<NDR;i++){const a=hash(i,31)*6.283,r=Math.sqrt(hash(i,32))*11;cd.push({x:Math.cos(a)*r,z:Math.sin(a)*r-1.5,r:.1+hash(i,33)*.2,h:hash(i,34),d:r});}
+const heat=pts(160,[14,4,10],81,.05,'#ffc080',.35);heat.position.y=2.2;SK.add(heat);
+function skinMode(t){if(t<T2)return 'hero';if(t<T3)return 'wave';if(t<T4)return 'humid';if(t>=T7&&t<T7+2.8)return 'dry';if(t>=T7+2.8&&t<T8)return 'humid';if(t>=T8)return 'end';return 'off';}
+function updateSkin(t){const mode=skinMode(t);
+ // hero drop
+ let R=0;if(t<T2){if(t<T1+.2)R=lerp(.55,1,sm1((t-T0)/1.6));else if(t<4.0)R=1+.012*Math.sin(t*3);else R=Math.max(0,1-sm1((t-4.0)/2.2));}
+ else if(t>=T8)R=Math.max(0,.95*(1-sm1((t-T8-.2)/2.6)));
+ heroDrop.visible=R>.01;heroDrop.scale.set(R,R*.62,R);heroDrop.position.y=R*.62*.82;
+ // crowd
+ for(let i=0;i<NDR;i++){const c=cd[i];let r=0,z=c.z,sy=1,x=c.x;
+  if(mode==='wave'){const b=c.d/13;r=c.r*sm1((t-T2-b*2.2)/1.0);}
+  else if(mode==='humid'){const u=(t*.32+c.h)%1;r=c.r*1.5*sm1(u/.12)*(1-sm1((u-.88)/.12));z=c.z+u*u*9;sy=1+u*u*5;}
+  else if(mode==='dry'||mode==='end'){const u=(t*.7+c.h)%1;r=c.r*Math.sqrt(Math.max(0,Math.sin(Math.PI*u)))*(mode==='end'?.7:1);}
+  if(mode==='end'&&t>T8+2.6)r*=Math.max(0,1-(t-T8-2.6)/.6)*0+r;
+  Mx.position.set(x,r*.5*.82,z);Mx.scale.set(r,r*.6,r*sy);Mx.rotation.set(0,0,0);Mx.updateMatrix();crowd.setMatrixAt(i,Mx.matrix);}
+ crowd.instanceMatrix.needsUpdate=true;crowd.visible=mode!=='hero'&&mode!=='off';
+ const q=heat.geometry.attributes.position,b=heat.userData.base;for(let i=0;i<q.count;i++){const ph=(hash(i,9)+t*.1*(.5+hash(i,8)))%1;q.setXYZ(i,b[i*3]+Math.sin(t*.7+i)*.3,ph*4,b[i*3+2]);}q.needsUpdate=true;
+ heat.material.opacity=temp(t)>37.3?.45:.12;
+ const hot=sm1((temp(t)-35.8)/2.2);skinMat.color.setRGB(lerp(.7,.86,hot),lerp(.76,.62,hot),lerp(.84,.6,hot));}
+function temp(t){if(t<4.0)return 37.2;if(t<6.3)return lerp(37.2,35.9,sm1((t-4.0)/2.3));if(t<T2)return 35.9;if(t<T3)return lerp(36.0,37.8,sm1((t-T2)/(T3-T2)));if(t<T4)return 37.8;
+ if(t>=T6&&t<T7)return lerp(37.6,36.4,sm1((t-T6-.5)/5.2));if(t>=T7&&t<T7+2.8)return lerp(37.6,36.2,sm1((t-T7)/2.4));if(t>=T7+2.8&&t<T8)return lerp(36.4,37.9,sm1((t-T7-2.8)/2.5));if(t>=T8)return lerp(37.6,36.1,sm1((t-T8-.2)/2.6));return 37.4;}
+
+// ============ BRAIN ============
+const BR=mk('brain');BR.add(gradSphere('#10222e','#091620','#03070a',120));
+const brGeo=new THREE.SphereGeometry(2.3,260,160);{const p=brGeo.attributes.position,v=new THREE.Vector3();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);const n=v.clone().normalize();const gy=1-Math.abs(fbm(n.x*3.4+5,n.y*3.4+n.z*2.2,7,4)-.5)*2;let d=gy*.2;const mid=Math.exp(-Math.pow(n.x*6,2))*.35;d-=mid*Math.max(0,n.y);v.multiplyScalar(1+d*.12-mid*.04);v.x*=1.0;v.y*=.82;v.z*=1.18;p.setXYZ(i,v.x,v.y,v.z);}brGeo.computeVertexNormals();}
+const clipP=new THREE.Plane(new THREE.Vector3(-1,0,0),0);
+const brainMat=phys({color:'#e3909f',roughness:.34,clearcoat:1,clearcoatRoughness:.22,sheen:1,sheenColor:new THREE.Color('#ffc0c8'),normalMap:fleshN,normalScale:new THREE.Vector2(.9,.9),clippingPlanes:[clipP],envMapIntensity:1.1});
+const brain=add(BR,brGeo,brainMat,0,0,0);
+const inner=add(BR,brGeo,phys({color:'#8a2a3a',roughness:.5,side:THREE.BackSide,clippingPlanes:[clipP],emissive:'#3a0a14',emissiveIntensity:.6}),0,0,0);inner.scale.setScalar(.985);inner.castShadow=false;
+const thal=add(BR,new THREE.SphereGeometry(.7,64,48),phys({color:'#d9788c',roughness:.4,clearcoat:.8,sheen:.8,sheenColor:new THREE.Color('#ffc0c8')}),-.3,.15,0);thal.scale.set(.9,.7,1.3);
+const hyp=add(BR,new THREE.SphereGeometry(.34,64,48),phys({color:AMB,roughness:.18,clearcoat:1,emissive:AMB,emissiveIntensity:1.1}),-.05,-.38,.1);hyp.scale.set(1.2,.8,1);
+const stem=add(BR,new THREE.CylinderGeometry(.34,.24,2.4,48,1,false),phys({color:'#d98a9a',roughness:.4,clearcoat:.9}),-.1,-1.6,-.1);
+const nerveC=new THREE.CatmullRomCurve3([V(-.05,-.38,.1),V(-.1,-1.3,.2),V(.2,-2.6,.5),V(.8,-4.0,1.6),V(1.8,-5.2,2.4)]);
+const nerve=add(BR,new THREE.TubeGeometry(nerveC,120,.05,16),phys({color:'#ffd27a',roughness:.2,emissive:AMB,emissiveIntensity:.9,clearcoat:1}),0,0,0);nerve.castShadow=false;
+const NP=14;const pulses=[];for(let i=0;i<NP;i++){const m=add(BR,new THREE.SphereGeometry(.12,24,16),phys({color:'#fff0c8',emissive:'#ffb030',emissiveIntensity:2.2,roughness:.1}));m.castShadow=false;pulses.push(m);}
+const hGlow=new THREE.PointLight('#ffb23e',25,10,1.8);hGlow.position.set(.4,-.38,.5);BR.add(hGlow);
+const brKey=shadowLight('#ffe8d4',1.3,[7,5,6],6);BR.add(brKey);const brRim=new THREE.PointLight('#5ac8ff',140,30,1.4);brRim.position.set(-6,3,-5);BR.add(brRim);BR.add(new THREE.HemisphereLight('#9ac8ff','#2a1018',.4));
+const bdust=pts(150,[14,9,12],82,.04,'#bfe6ff',.4);BR.add(bdust);
+function updateBrain(t){const u=clamp((t-T4)/(T5-T4));hyp.material.emissiveIntensity=1.2+.9*(.5+.5*Math.sin(t*5))*sm1(u*3);hGlow.intensity=15+25*sm1(u*3);
+ for(let i=0;i<NP;i++){const k=((t*.45+i/NP)%1);const p=nerveC.getPoint(k);pulses[i].position.copy(p);const on=sm1((t-T4-1.6)/.6);pulses[i].scale.setScalar(on*(.7+.5*Math.sin(i+t*8)*0+.6));}
+ const q=bdust.geometry.attributes.position,b=bdust.userData.base;for(let i=0;i<q.count;i++)q.setXYZ(i,b[i*3]+Math.sin(t*.3+i)*.3,b[i*3+1]+Math.sin(t*.2+i*1.3)*.4,b[i*3+2]);q.needsUpdate=true;}
+
+// ============ GLAND cutaway ============
+const GL=mk('gland');GL.add(gradSphere('#1a1020','#120a16','#05030a',120));
+const layer=(w,h,d,y,col,op,rough=.25)=>add(GL,new RoundedBoxGeometry(w,h,d,10,.28),phys({color:col,roughness:rough,clearcoat:.8,transparent:true,opacity:op,depthWrite:false,sheen:.7,sheenColor:new THREE.Color('#ffd0c0'),normalMap:fleshN,normalScale:new THREE.Vector2(.4,.4),envMapIntensity:1.0}),0,y,0);
+const epi=layer(9,.34,6,.95,'#f0b8a0',.42);epi.castShadow=false;const derm=layer(9,3.2,6,-.8,'#d6806c',.2);derm.castShadow=false;const fat=layer(9,1.3,6,-3.05,'#f0cf7a',.22);fat.castShadow=false;
+const coilPts=[];for(let i=0;i<=240;i++){const a=i/240*Math.PI*2*5.5,r=.5+.12*Math.sin(a*.7),y=-1.9+i/240*.9+Math.sin(a*.5)*.05;coilPts.push(V(Math.cos(a)*r,y,Math.sin(a)*r));}
+const coilC=new THREE.CatmullRomCurve3(coilPts);
+const ductPts=[V(0,-1.0,0)];for(let i=1;i<=60;i++){const k=i/60,a=k*Math.PI*2*4,r=.14*(1-k*.2);ductPts.push(V(Math.cos(a)*r,-1.0+k*2.05,Math.sin(a)*r));}
+const ductC=new THREE.CatmullRomCurve3(ductPts);
+const glM=phys({color:'#e8963a',roughness:.2,clearcoat:1,emissive:'#ff7a10',emissiveIntensity:.5,transmission:.0});
+add(GL,new THREE.TubeGeometry(coilC,420,.075,20),glM);add(GL,new THREE.TubeGeometry(ductC,200,.065,16),glM);
+const pore=add(GL,new THREE.TorusGeometry(.2,.05,16,48),phys({color:'#a85a48',roughness:.3,clearcoat:.8}),0,1.12,0);pore.rotation.x=Math.PI/2;
+const capM=phys({color:'#ff4a5a',roughness:.2,clearcoat:1,emissive:'#c01020',emissiveIntensity:.5});
+for(let c=0;c<3;c++){const pp=[];for(let i=0;i<=60;i++){const a=i/60*Math.PI*2+c*2.1,r=.9+.15*Math.sin(i*.4+c);pp.push(V(Math.cos(a)*r,-1.7+Math.sin(a*2+c)*.35+c*.12,Math.sin(a)*r));}add(GL,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pp,true),160,.045,12,true),capM);}
+const NSW=46;const sweatP=new THREE.InstancedMesh(new THREE.SphereGeometry(.06,16,12),phys({color:'#c8f0ff',emissive:'#4ac8ff',emissiveIntensity:1.6,roughness:.05}),NSW);sweatP.frustumCulled=false;GL.add(sweatP);
+const topDrop=add(GL,new THREE.SphereGeometry(1,64,48),dropMat(),0,1.15,0);
+const glKey=shadowLight('#ffe0c8',1.2,[5,8,6],7);GL.add(glKey);const glRim=new THREE.PointLight('#ff7a50',120,30,1.4);glRim.position.set(-5,1,-4);GL.add(glRim);const glCool=new THREE.PointLight('#5ac8ff',70,30,1.5);glCool.position.set(4,-2,5);GL.add(glCool);GL.add(new THREE.HemisphereLight('#ffd0c0','#201020',.3));
+const gdust=pts(160,[12,8,10],83,.035,'#ffd8b0',.4);GL.add(gdust);
+function updateGland(t){const u=t-T5;for(let i=0;i<NSW;i++){const k=((u*.14+i/NSW)%1);const p=k<.5?ductC.getPoint(Math.min(1,k*2)):ductC.getPoint(1);Mx.position.copy(p);const on=k<.5&&u>.6?1:0;Mx.scale.setScalar(on);Mx.rotation.set(0,0,0);Mx.updateMatrix();sweatP.setMatrixAt(i,Mx.matrix);}sweatP.instanceMatrix.needsUpdate=true;
+ const d=sm1((u-2.6)/1.6)*.34;topDrop.visible=d>.01;topDrop.scale.set(d,d*.7,d);topDrop.position.y=1.12+d*.5;
+ const q=gdust.geometry.attributes.position,b=gdust.userData.base;for(let i=0;i<q.count;i++)q.setXYZ(i,b[i*3]+Math.sin(t*.3+i)*.3,b[i*3+1]+Math.sin(t*.2+i*1.3)*.4,b[i*3+2]);q.needsUpdate=true;}
+
+// ============ MOLECULES (evaporation) ============
+const MO=mk('mol');MO.add(gradSphere('#0a2030','#081824','#03080c',120));
+const flr=add(MO,new THREE.CircleGeometry(14,128),phys({map:skinTex,roughness:.4,clearcoat:.5,sheen:.8,sheenColor:new THREE.Color('#ffb59a'),normalMap:poreN,normalScale:new THREE.Vector2(.9,.9)}),0,-2.6,0);flr.rotation.x=-Math.PI/2;flr.castShadow=false;
+const bigDrop=add(MO,new THREE.SphereGeometry(1,128,96),dropMat(),0,-.4,0);
+const NM=84,NF=16;const molM=phys({color:'#7ad4ff',roughness:.12,clearcoat:1,emissive:'#2a90e0',emissiveIntensity:.5});
+const molH=phys({color:'#ff8a30',roughness:.12,clearcoat:1,emissive:'#ff6a10',emissiveIntensity:1.6});
+const mols=[];for(let i=0;i<NM;i++){const fast=i<NF;const m=add(MO,new THREE.SphereGeometry(fast?.15:.1,32,24),fast?molH:molM);m.castShadow=false;const a=hash(i,41)*6.283,b=Math.acos(hash(i,42)*2-1),r=Math.cbrt(hash(i,43))*.82;mols.push({m,p:V(Math.sin(b)*Math.cos(a),Math.cos(b),Math.sin(b)*Math.sin(a)).multiplyScalar(r),te:fast?T6+.7+i*.36:1e9,dir:V((hash(i,44)-.5)*.5,1,(hash(i,45)-.5)*.5).normalize()});}
+const moKey=shadowLight('#ffe8d0',1.4,[5,8,6],8);MO.add(moKey);const moRim=new THREE.PointLight('#5ac8ff',160,30,1.4);moRim.position.set(-5,2,-5);MO.add(moRim);const moWarm=new THREE.PointLight('#ff8a40',90,30,1.5);moWarm.position.set(0,-1.5,5);MO.add(moWarm);MO.add(new THREE.HemisphereLight('#a8d0ff','#201018',.3));
+const mdust=pts(140,[14,9,12],84,.04,'#bfe6ff',.4);MO.add(mdust);
+const dropR6=t=>lerp(2.2,1.5,sm1((t-T6-.3)/5.6));
+function updateMol(t){const R=dropR6(t);bigDrop.scale.set(R,R*.78,R);bigDrop.position.y=-2.6+R*.78*.9;const cy=bigDrop.position.y+R*.2;
+ const jit=(i,k)=>Math.sin(t*(2.2+hash(i,k)*2)+i*3.1)*.045;
+ for(const o of mols){const lv=t>=o.te;let p;if(!lv){p=o.p.clone().multiplyScalar(R*.82);p.x+=jit(o.m.id,1);p.y=p.y*.8+jit(o.m.id,2);p.z+=jit(o.m.id,3);o.m.position.set(p.x,cy+p.y,p.z);}
+  else{const e=t-o.te;const s=o.p.clone().multiplyScalar(R*.82);o.m.position.set(s.x+o.dir.x*e*1.3,cy+s.y*.8+e*e*.35+e*1.3,s.z+o.dir.z*e*1.3);}
+  const fast=o.te<1e8;o.m.scale.setScalar(1);if(fast&&t>=o.te)o.m.material.emissiveIntensity=1.6+Math.sin(t*10+o.m.id)*.3;}
+ flr.material.color.setRGB(lerp(1.15,.78,sm1((t-T6-.5)/5)),lerp(.9,.98,sm1((t-T6-.5)/5)),lerp(.82,1.2,sm1((t-T6-.5)/5)));
+ const q=mdust.geometry.attributes.position,b=mdust.userData.base;for(let i=0;i<q.count;i++)q.setXYZ(i,b[i*3]+Math.sin(t*.3+i)*.3,b[i*3+1]+Math.sin(t*.2+i*1.3)*.4,b[i*3+2]);q.needsUpdate=true;}
+
+// ---------- cameras ----------
+const shake=t=>V(Math.sin(t*1.1)*.012,Math.cos(t*.8)*.01,0);
+function camSkin(t){
+ if(t<T1){const k=ease(clamp(t/(T1-.1)));const a=lerp(-1.0,.25,k),d=lerp(4.6,3.6,k);return {cp:V(Math.sin(a)*d,lerp(.7,.5,k),Math.cos(a)*d),cl:V(0,.5,0),fov:30};}
+ if(t<T2){const k=ease(clamp((t-T1)/(T2-T1)));const d=t<4.0?lerp(3.4,2.5,ease(clamp((t-T1)/2.2))):lerp(2.5,2.0,ease(clamp((t-4.0)/2.3)));return {cp:V(lerp(1.0,.4,k)*d*.3,lerp(.55,.45,k),d*1.1),cl:V(0,.5,0),fov:30};}
+ if(t<T2+2.1){const k=ease(clamp((t-T2)/2.1));return {cp:V(0,lerp(2.2,9,k),lerp(5,13,k)),cl:V(0,0,0),fov:36};}
+ if(t<T3){const k=ease(clamp((t-T2-2.1)/(T3-T2-2.1)));return {cp:V(lerp(-6,3,k),lerp(.9,1.3,k),lerp(7,5,k)),cl:V(0,.2,-1.5),fov:34};}
+ if(t<T4){const k=ease(clamp((t-T3)/(T4-T3)));return {cp:V(lerp(-5,4,k),lerp(1.2,1.6,k),lerp(7,6,k)),cl:V(0,.2,1),fov:34};}
+ if(t<T7+2.8){const k=ease(clamp((t-T7)/2.8));return {cp:V(lerp(-4,2.5,k),lerp(1.8,1.2,k),lerp(6.5,5.2,k)),cl:V(0,.2,0),fov:34};}
+ if(t<T8){const k=ease(clamp((t-T7-2.8)/(T8-T7-2.8)));return {cp:V(lerp(5,-3,k),lerp(1.1,2.2,k),lerp(5.5,7,k)),cl:V(0,.3,1.5),fov:34};}
+ const k=ease(clamp((t-T8)/(T9-T8)));return {cp:V(lerp(.6,0,k),lerp(.9,8.5,k),lerp(2.8,12,k)),cl:V(0,lerp(.35,0,k),0),fov:lerp(30,38,k)};}
+function camBrain(t){const k=ease(clamp((t-T4)/(T5-T4)));const a=lerp(.35,1.0,k),d=lerp(13,9.5,k);return {cp:V(Math.cos(a)*d,lerp(2.6,1.0,k),Math.sin(a)*d),cl:V(0,lerp(0,-.5,k),0),fov:34};}
+function camGland(t){const k=ease(clamp((t-T5)/(T6-T5-.4)));return {cp:V(lerp(3.2,.9,k),lerp(-.6,1.9,k),lerp(5.2,2.7,k)),cl:V(0,lerp(-1.2,.9,k),0),fov:lerp(36,30,k)};}
+function camMol(t){const k=ease(clamp((t-T6)/(T7-T6)));const a=lerp(-.5,.7,k),d=lerp(8.5,6.6,k);return {cp:V(Math.sin(a)*d,lerp(.4,1.6,k),Math.cos(a)*d),cl:V(0,lerp(-1.0,.2,k),0),fov:34};}
+
+window.renderAt=function(t){
+ const frozen=t>=T3&&t<T3+1.0;const tf=frozen?T3+.35:t;
+ let scn;if(tf<T4)scn='skin';else if(tf<T5)scn='brain';else if(tf<T6)scn='gland';else if(tf<T7)scn='mol';else scn='skin';
+ Object.keys(G).forEach(k=>G[k].visible=(k===scn));
+ let c;if(scn==='skin'){updateSkin(tf);c=camSkin(tf);}else if(scn==='brain'){updateBrain(tf);c=camBrain(tf);}else if(scn==='gland'){updateGland(tf);c=camGland(tf);}else{updateMol(tf);c=camMol(tf);}
+ camera.position.copy(c.cp).add(shake(tf));camera.fov=c.fov;camera.updateProjectionMatrix();camera.lookAt(c.cl);camera.updateMatrixWorld();
+ bloom.strength=scn==='brain'?.3:.22;
+ composer.render();
+ ctx.filter=frozen?'grayscale(1) contrast(1.15) brightness(.92)':'none';ctx.drawImage(glc,0,0);ctx.filter='none';
+ const mb=(a,b,amt)=>{if(t>=a&&t<b){const k=1-Math.abs((t-a)/(b-a)*2-1);ctx.save();ctx.globalAlpha=amt*k;for(let s=1;s<5;s++){const z=1+s*.05;ctx.drawImage(glc,W/2-W*z/2,H/2-H*z/2,W*z,H*z);}ctx.restore();}};
+ mb(T2-.25,T2+.35,.4);mb(T2+1.85,T2+2.35,.25);mb(T4-.2,T4+.4,.4);mb(T5-.2,T5+.4,.4);mb(T6-.2,T6+.4,.3);mb(T7-.2,T7+.4,.3);mb(T7+2.55,T7+3.05,.35);mb(T8-.15,T8+.35,.3);
+ {const vg=ctx.createRadialGradient(W/2,H*.48,H*.25,W/2,H*.5,H*.78);vg.addColorStop(0,'rgba(2,6,10,0)');vg.addColorStop(1,'rgba(2,6,10,.55)');ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);}
+ [T2,T4,T5,T6,T7,T8].forEach(tt=>{const d=Math.abs(t-tt);if(d<.1){ctx.fillStyle=`rgba(255,246,230,${(1-d/.1)*.55})`;ctx.fillRect(0,0,W,H);}});
+ { let g=ctx.createLinearGradient(0,0,0,470);g.addColorStop(0,'rgba(2,8,14,.62)');g.addColorStop(1,'rgba(2,8,14,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,470);
+   g=ctx.createLinearGradient(0,1430,0,H);g.addColorStop(0,'rgba(2,8,14,0)');g.addColorStop(1,'rgba(2,8,14,.7)');ctx.fillStyle=g;ctx.fillRect(0,1430,W,500);}
+ OV.tag();
+ const h=(a,b,title,sub,col=AMB,sz=80,y=300)=>{if(t>=a&&t<b)OV.hud(y,title,sub,(t-a)/.3,col,sz);};
+ h(0,T1,'SWEAT DOESN’T COOL YOU','the drop itself does nothing',AMB,76);
+ h(T1,4.0,'SITTING = NOTHING','skin stays hot',ROSE,90);
+ h(4.0,T2,'VANISHING = COOLING','the drop evaporates',ICE,84);
+ h(T2,T2+2.1,'2–4 MILLION GLANDS','all switching on',AMB,80);
+ h(T2+2.1,T3,'THE WHOLE BODY SWEATS','every pore, at once',AMB,76);
+ if(frozen)OV.hud(330,'WAIT…','dripping, yet still hot?',(t-T3)/.25,AMB,150);
+ h(T3+1.0,T4,'HUMID AIR = STILL HOT','sweat pours, no cooling',ROSE,76);
+ h(T4,T4+3.0,'THE BRAIN’S THERMOSTAT','hypothalamus',AMB,76);
+ h(T4+3.0,T5,'BLOOD GETS WARM','the order goes out',ROSE,84);
+ h(T5,T6,'A COILED TUBE PER GLAND','salty water, pushed up',AMB,72);
+ h(T6,T7,'FASTEST MOLECULES LEAVE','they carry the heat away',ICE,70);
+ h(T7,T7+2.8,'DRY AIR: COOLS FAST','drops vanish',ICE,84);
+ h(T7+2.8,T8,'HUMID AIR: DRIPS','can’t evaporate · no cooling',ROSE,80);
+ h(T8,T9,'COOLS BY DRYING','not by sweating',ICE,94);
+ const dialT=(v,col)=>OV.dial(W/2,1195,v.toFixed(1)+'°','SKIN',col);
+ if(scn==='skin'&&(t<T2||t>=T3)&&t<T4&&!(t>=T3&&t<T3+1)){const v=temp(tf);OV.dial(W/2,1195,v.toFixed(1)+'°',clamp((v-35)/4),'SKIN TEMP',v>37?ROSE:ICE,.99);}
+ if(scn==='skin'&&t>=T7){const v=temp(tf);OV.dial(W/2,1195,v.toFixed(1)+'°',clamp((v-35)/4),'SKIN TEMP',v>37?ROSE:ICE,.99);}
+ if(scn==='brain'){const v=lerp(37.0,37.7,sm1((t-T4-1)/4));OV.dial(W/2,1195,v.toFixed(1)+'°',clamp((v-35)/4),'BLOOD TEMP',v>37.3?ROSE:ICE,.99);}
+ if(scn==='mol'){const v=temp(tf);OV.dial(W/2,1195,v.toFixed(1)+'°',clamp((v-35)/4),'SKIN TEMP',v>37?ROSE:ICE,.99);}
+ if(t>=T2&&t<T3&&scn==='skin'){const n=lerp(0,4,sm1((t-T2)/3.4));OV.dial(W/2,1195,n.toFixed(1),n/4,'MILLION GLANDS',AMB,.99);}
+ OV.drawCaption(t);
+ if(t>=T9){const k=pop((t-T9)/.35);ctx.save();ctx.translate(W/2,420);ctx.scale(k,k);ctx.fillStyle=AMB;rrect(ctx,-430,-100,860,200,100);ctx.fill();OV.txt('FOLLOW',0,-30,120,'#1a1000',{font:'BB',w:400});OV.txt('a new Why every day',0,52,46,'#1a1000',{w:700});ctx.restore();}
+ return out.toDataURL('image/jpeg',.93);
+};
+window.READY=true;
+</script></body></html>

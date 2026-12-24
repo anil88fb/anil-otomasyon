@@ -1,0 +1,61 @@
+{
+ "voice": "bf_emma",
+ "speed": 1.18,
+ "lines": [
+  {
+   "say": "You never actually feel a sunburn happening.",
+   "caption": "Unseen",
+   "pause_before": 0.05
+  },
+  {
+   "say": "The damage is finished hours before your skin turns red.",
+   "caption": "Late",
+   "pause_before": 0.1
+  },
+  {
+   "say": "On a lazy beach afternoon, the warmth you feel is just heat, not what's hurting you.",
+   "caption": "Beach",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Wait... so what exactly is burning you?",
+   "caption": "Wait",
+   "pause_before": 0.1
+  },
+  {
+   "say": "You see, invisible UVB light slams straight into the DNA inside your skin cells.",
+   "caption": "UVB",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Two neighboring letters of the code fuse together, like two pages glued shut.",
+   "caption": "Fused",
+   "pause_before": 0.1
+  },
+  {
+   "say": "A cell with broken code is dangerous, so it chooses to self-destruct, and it sends out chemical alarms as it goes.",
+   "caption": "Self-destruct",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Those alarms widen the blood vessels nearby, so the skin turns red and sore, peaking about 12 to 24 hours later.",
+   "caption": "Red",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Over the next week, the dead cells peel off like old wallpaper.",
+   "caption": "Peel",
+   "pause_before": 0.1
+  },
+  {
+   "say": "A sunburn isn't the damage. It's the cleanup.",
+   "caption": "Cleanup",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Follow for a new Why every day.",
+   "caption": "Follow",
+   "pause_before": 0.22
+  }
+ ]
+}
