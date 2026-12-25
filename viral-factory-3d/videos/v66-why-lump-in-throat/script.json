@@ -1,0 +1,61 @@
+{
+ "voice": "af_sky",
+ "speed": 1.17,
+ "lines": [
+  {
+   "say": "The lump in your throat when you're sad isn't really there.",
+   "caption": "Not there",
+   "pause_before": 0.05
+  },
+  {
+   "say": "Nothing is blocking it, and no scan would ever find a thing.",
+   "caption": "Empty",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Hear terrible news in a quiet kitchen, and it feels like you swallowed a golf ball.",
+   "caption": "Golf ball",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Wait... if nothing is there, what are you feeling?",
+   "caption": "Wait",
+   "pause_before": 0.1
+  },
+  {
+   "say": "You see, sadness sets off your fight-or-flight alarm, and your vocal cords open wide to gulp in extra air.",
+   "caption": "Opens",
+   "pause_before": 0.1
+  },
+  {
+   "say": "But you're fighting back tears, so you swallow hard, and those muscles try to slam the gap shut.",
+   "caption": "Slams shut",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Open and close orders arrive at the same moment, like pushing and pulling one door.",
+   "caption": "Tug of war",
+   "pause_before": 0.1
+  },
+  {
+   "say": "The throat clenches, and your brain reads that tension as something stuck inside.",
+   "caption": "Clench",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Doctors call it globus sensation, and slow breathing or a good cry lets it fade.",
+   "caption": "Fades",
+   "pause_before": 0.1
+  },
+  {
+   "say": "The lump is just two orders arguing.",
+   "caption": "Arguing",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Follow for a new Why every day.",
+   "caption": "Follow",
+   "pause_before": 0.22
+  }
+ ]
+}

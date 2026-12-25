@@ -1,0 +1,61 @@
+{
+ "voice": "am_eric",
+ "speed": 1.17,
+ "lines": [
+  {
+   "say": "A cramp is your own muscle attacking you for no reason.",
+   "caption": "Attack",
+   "pause_before": 0.05
+  },
+  {
+   "say": "It locks into a rock-hard knot, and nothing outside is hurting it.",
+   "caption": "Knot",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Lie asleep in bed, and suddenly your calf clamps shut like a fist.",
+   "caption": "Midnight",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Wait... who gave that order?",
+   "caption": "Wait",
+   "pause_before": 0.1
+  },
+  {
+   "say": "You see, every muscle carries two sensors: spindles shout squeeze, and tendon organs whisper relax.",
+   "caption": "Two sensors",
+   "pause_before": 0.1
+  },
+  {
+   "say": "The leading theory says that when a muscle is tired or held short, the squeeze signal grows louder, and the relax signal fades.",
+   "caption": "Louder",
+   "pause_before": 0.1
+  },
+  {
+   "say": "The spinal cord then fires again and again, so the fibers can't let go.",
+   "caption": "Stuck",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Most cramps last from seconds to a few minutes.",
+   "caption": "Minutes",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Stretching pulls the muscle long, which calms the spindles and wakes the brake.",
+   "caption": "Stretch",
+   "pause_before": 0.1
+  },
+  {
+   "say": "A cramp is a brake that stopped working.",
+   "caption": "Brake",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Follow for a new Why every day.",
+   "caption": "Follow",
+   "pause_before": 0.22
+  }
+ ]
+}
