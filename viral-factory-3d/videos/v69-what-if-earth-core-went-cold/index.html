@@ -1,0 +1,181 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:BB;font-weight:400;src:url(/node_modules/@fontsource/bebas-neue/files/bebas-neue-latin-400-normal.woff2)}
+@font-face{font-family:SO;font-weight:700;src:url(/node_modules/@fontsource/sora/files/sora-latin-700-normal.woff2)}
+body{margin:0;background:#000}canvas{display:block}
+</style></head><body><canvas id="out" width="1080" height="1920"></canvas>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// v69 "What If Earth's Core Went Cold?" (WHY? #69) — decision-C look: clipped cutaway Earth (glossy crust, glowing core layers), convecting outer core + dipole field lines,
+// potential-flow solar wind deflected by the field, stripped atmosphere + Mars, spinning brass compass, cast-iron pot. Effects: vertigo dolly zoom, zoom-through, freeze-frame, orbit, speed-ramp, pull-back reveal.
+import * as THREE from 'three';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+import {W,H,clamp,ease,lerp,V,pop,hash,fbm,canvasTex,pixelTex,normalTex,pts,gradSphere,setup,shadowLight,rrect} from '/assets/kit.js';
+import {makeOverlay} from '/assets/ov.js';
+await Promise.all(['400 40px BB','700 40px SO'].map(f=>document.fonts.load(f)));
+const TIMING=await (await fetch('timing.json')).json(),SCRIPT=await (await fetch('script.json')).json(),S=TIMING.segments;
+const {glc,renderer,scene,camera,composer,bloom,ctx}=setup({envI:.35,exposure:.92,bloomS:.26,bloomT:.84});
+renderer.localClippingEnabled=true;
+const out=document.getElementById('out');
+const T=i=>S[i].start-0.1;
+const [T0,T1,T2,T3,T4,T5,T6,T7,T8,T9,T10,T11]=[0,1,2,3,4,5,6,7,8,9,10,11].map(T);
+const ORG='#ff8a2a',CY='#4de3ff',INK='rgba(8,12,28,.9)';
+const OV=makeOverlay(ctx,SCRIPT,S,{A:ORG,B:CY,INK,head:'BB',body:'SO',tag:'WHY? #69',KEY:/^(core|fire|iron|cold|dynamo|field|shield|solar|wind|mars|compass|radiation|boiling|pot|billions)/i,capY:1620,capSize:124,headW:400});
+const sm1=x=>{x=clamp(x);return x*x*(3-2*x);};
+const phys=o=>new THREE.MeshPhysicalMaterial(o);
+const add=(g,geo,mat,x=0,y=0,z=0)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;g.add(m);return m;};
+const G={};const mk=n=>{const g=new THREE.Group();scene.add(g);G[n]=g;return g;};
+const rad=d=>d*Math.PI/180;
+const rockN=normalTex(1024,512,7,60,4),metN=normalTex(512,512,19,120,3),lavaN=normalTex(512,512,41,30,5);
+const earthTex=pixelTex(1024,512,(u,v)=>{const lat=Math.abs(v-.5)*2;const n=fbm(u*7,v*3.5,5,5)+.0;const ice=lat>.9;const land=n>.52;if(ice)return[236,244,250];if(land){const m=fbm(u*20,v*10,9,3);return lat>.6?[110+m*60,120+m*50,100]:[60+m*90,110+m*60,50];}return[18,70+n*60,140+n*60];});
+const marsTex=pixelTex(1024,512,(u,v)=>{const n=fbm(u*8,v*4,15,6);const m=fbm(u*30,v*15,17,3);return[150+n*80+m*30,70+n*50+m*20,40+n*30];});
+const seaR=pixelTex(512,256,(u,v)=>{const n=fbm(u*7,v*3.5,5,5);const c=n>.52?200:30;return[c,c,c];},false);
+const lavaTex=canvasTex(512,512,(g,w,h)=>{g.fillStyle='#ff7a10';g.fillRect(0,0,w,h);for(let i=0;i<500;i++){const x=hash(i,1)*w,y=hash(i,2)*h,r=8+hash(i,3)*40;const gr=g.createRadialGradient(x,y,0,x,y,r);const c=hash(i,4)<.5?'255,230,120':'190,40,0';gr.addColorStop(0,`rgba(${c},.5)`);gr.addColorStop(1,`rgba(${c},0)`);g.fillStyle=gr;g.fillRect(x-r,y-r,2*r,2*r);}});
+
+// ============ EARTH CUTAWAY ============
+const EA=mk('earth');EA.add(gradSphere('#04060f','#0a1230','#020308',140));
+const R=3;const cp=[new THREE.Plane(V(-1,0,0),0),new THREE.Plane(V(0,-1,0),0),new THREE.Plane(V(0,0,-1),0)];
+const cl=m=>{m.clippingPlanes=cp;m.clipIntersection=true;return m;};
+const crustM=cl(phys({map:earthTex,roughnessMap:seaR,roughness:1,clearcoat:.6,clearcoatRoughness:.2,metalness:0,side:THREE.DoubleSide}));
+const crust=add(EA,new THREE.SphereGeometry(R,192,128),crustM);
+const mantleM=cl(phys({color:'#7a2410',roughness:.45,clearcoat:.8,normalMap:rockN,normalScale:new THREE.Vector2(1,1),emissive:'#ff3a10',emissiveIntensity:.35,side:THREE.DoubleSide}));
+add(EA,new THREE.SphereGeometry(R*.97,128,96),mantleM);
+const ocM=cl(phys({map:lavaTex,roughness:.3,clearcoat:1,emissive:'#ff7a20',emissiveIntensity:1.3,emissiveMap:lavaTex,normalMap:lavaN,normalScale:new THREE.Vector2(.8,.8),side:THREE.DoubleSide}));
+const oc=add(EA,new THREE.SphereGeometry(R*.546,128,96),ocM);
+const icM=phys({color:'#ffe9b0',roughness:.3,clearcoat:1,emissive:'#fff0c0',emissiveIntensity:2.6});
+const ic=add(EA,new THREE.SphereGeometry(R*.19,96,72),icM);
+const frost=add(EA,new THREE.SphereGeometry(R*.196,96,72),phys({color:'#5a7088',roughness:.35,clearcoat:1,transparent:true,opacity:0,normalMap:rockN}));frost.castShadow=false;
+const cvP=Array.from({length:70},(_,i)=>{const m=add(EA,new THREE.SphereGeometry(.09,16,12),phys({color:'#ffd070',emissive:'#ffb040',emissiveIntensity:2.5}),0,0,0);m.castShadow=false;return m;});
+const fieldLines=[];const fM=phys({color:'#4de3ff',emissive:'#2ab8ff',emissiveIntensity:1.6,transparent:true,opacity:.0,roughness:.3});
+const dipole=(L,phi)=>{const pts2=[];for(let i=0;i<=40;i++){const la=-1.25+i/40*2.5;const r=L*Math.pow(Math.cos(la),2);pts2.push(V(r*Math.cos(la)*Math.cos(phi),r*Math.sin(la),r*Math.cos(la)*Math.sin(phi)));}return new THREE.CatmullRomCurve3(pts2);};
+for(const L of [4.4,5.8,7.4])for(let k=0;k<6;k++){const c=dipole(L,k/6*6.283+L);const m=add(EA,new THREE.TubeGeometry(c,80,.045,8,false),fM.clone(),0,0,0);m.castShadow=false;fieldLines.push(m);}
+const eKey=shadowLight('#fff0d8',2.4,[8,8,10],8);EA.add(eKey);EA.add(eKey.target);const eRim=new THREE.PointLight('#5a8aff',200,60,1.4);eRim.position.set(-10,4,-8);EA.add(eRim);const coreL=new THREE.PointLight('#ff9a40',0,30,1.6);EA.add(coreL);EA.add(new THREE.HemisphereLight('#a8c0ff','#101830',.4));
+const edust=pts(180,[40,30,30],242,.07,'#cfe0ff',.45);EA.add(edust);
+const stars=pts(400,[160,120,120],243,.35,'#ffffff',.8);
+function heatAt(t){if(t<T2)return 1;if(t<T3)return 1-.92*sm1((t-T2)/1.6);if(t<T4)return .08;if(t<T5)return lerp(.08,1,sm1((t-T4)/.6));if(t>=T9&&t<T10)return lerp(1,.82,sm1((t-T9)/3));return 1;}
+let heat=1,shield=1;
+function updateEarth(t){heat=heatAt(t);
+ icM.emissiveIntensity=.15+2.4*heat;icM.color.setRGB(lerp(.35,1,heat),lerp(.45,.9,heat),lerp(.7,.7,heat));ocM.emissiveIntensity=.05+1.3*heat;mantleM.emissiveIntensity=.03+.35*heat;coreL.intensity=140*heat;
+ frost.material.opacity=(1-heat)*.55;frost.visible=t<T4;
+ crust.rotation.y=t*.05;
+ const dyn=t>=T4&&t<T6;const k=t-T4;
+ cvP.forEach((m,i)=>{const a=hash(i,1)*6.283,b=Math.acos(2*hash(i,2)-1);const ph=(t*.35*(1+hash(i,3))+hash(i,4))%1;const r0=R*.2+(R*.546-R*.2)*ph;const swirl=a+t*.8*(i%2?1:-1)*(.5+ph);
+  m.position.set(r0*Math.sin(b)*Math.cos(swirl),r0*Math.cos(b)+Math.sin(t*2+i)*.05,r0*Math.sin(b)*Math.sin(swirl));m.visible=dyn||(t<T2&&false)||(t>=T9&&t<T10);m.scale.setScalar(.9+.5*Math.sin(t*5+i));});
+ const fo=(dyn?sm1((t-T4-1.2)/1.2):0)+((t>=T9&&t<T10)?1:0);fieldLines.forEach((m,i)=>{m.material.opacity=Math.min(1,fo)*.8;m.visible=fo>.01;});
+ const q=edust.geometry.attributes.position,b=edust.userData.base;for(let i=0;i<q.count;i++)q.setXYZ(i,b[i*3]+Math.sin(t*.3+i)*.4,b[i*3+1]+Math.sin(t*.2+i*1.3)*.4,b[i*3+2]);q.needsUpdate=true;}
+
+// ============ SOLAR WIND ============
+const WI=mk('wind');WI.add(gradSphere('#02030a','#0a1028','#010208',140));
+const pl2=add(WI,new THREE.SphereGeometry(1.7,128,96),phys({map:earthTex,roughnessMap:seaR,roughness:1,clearcoat:.6}));
+const atmM=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.BackSide,uniforms:{c:{value:new THREE.Color('#5aa8ff')},k:{value:1}},vertexShader:'varying vec3 n;varying vec3 v;void main(){n=normalize(normalMatrix*normal);vec4 mv=modelViewMatrix*vec4(position,1.);v=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}',fragmentShader:'uniform vec3 c;uniform float k;varying vec3 n;varying vec3 v;void main(){float i=pow(clamp(1.0-abs(dot(n,v)),0.,1.),3.0);gl_FragColor=vec4(c*i*1.6*k,i*k);\n#include <colorspace_fragment>\n}'});
+const atm=add(WI,new THREE.SphereGeometry(1.95,96,64),atmM);atm.castShadow=false;
+const wFields=[];for(const L of [2.6,3.4,4.4])for(let k=0;k<6;k++){const c=dipole(L,k/6*6.283+L);const m=add(WI,new THREE.TubeGeometry(c,80,.035,8,false),fM.clone(),0,0,0);m.castShadow=false;wFields.push(m);}
+const wind=Array.from({length:150},(_,i)=>{const m=add(WI,new THREE.SphereGeometry(.07,12,8),phys({color:'#ffd860',emissive:'#ffb820',emissiveIntensity:3}),0,0,0);m.castShadow=false;return m;});
+const sunGlow=add(WI,new THREE.SphereGeometry(2.4,64,48),phys({color:'#fff0b0',emissive:'#ffc840',emissiveIntensity:3}),-18,0,0);sunGlow.castShadow=false;
+const wKey=shadowLight('#fff0d8',2.6,[-8,4,6],6);WI.add(wKey);WI.add(wKey.target);WI.add(new THREE.HemisphereLight('#a8c0ff','#101830',.35));
+function updateWind(t){shield=t<T6?1:1-sm1((t-T6-.3)/2.2);const a=1.9+2.6*shield;const k=t-T5;
+ wFields.forEach(m=>{m.material.opacity=shield*.7;m.visible=shield>.02;});
+ wind.forEach((m,i)=>{const r0=1.7+hash(i,1)*3.4,ang=hash(i,2)*6.283;const x0=-14+((k*3.2+hash(i,3)*20)%20);let r=r0;const psi=r0*r0;for(let j=0;j<14;j++){const rho=Math.sqrt(x0*x0+r*r);const f=Math.max(.15,1-Math.pow(a,3)/Math.pow(rho,3));r=Math.sqrt(psi/f);}
+  const px=x0,py=r*Math.cos(ang),pz=r*Math.sin(ang);m.position.set(px,py,pz);const hit=Math.hypot(px,py,pz)<1.8&&shield<.5;m.visible=!hit&&px<14;m.scale.setScalar(1);});
+ atmM.uniforms.k.value=1;pl2.rotation.y=t*.08;}
+
+// ============ STRIPPED ATMOSPHERE / MARS ============
+const MA=mk('mars');MA.add(gradSphere('#04050c','#0c1030','#010208',140));
+const earthB=add(MA,new THREE.SphereGeometry(2.6,128,96),phys({map:earthTex,roughnessMap:seaR,roughness:1,clearcoat:.6,transparent:true}));
+const marsB=add(MA,new THREE.SphereGeometry(2.58,128,96),phys({map:marsTex,roughness:.8,normalMap:rockN,normalScale:new THREE.Vector2(1.2,1.2)}));
+const atm2=add(MA,new THREE.SphereGeometry(2.95,96,64),atmM.clone());atm2.castShadow=false;
+const tail=pts(260,[1,1,1],251,.16,'#8ac4ff',.8);MA.add(tail);
+const mKey=shadowLight('#fff0d8',2.6,[-8,4,6],6);MA.add(mKey);MA.add(mKey.target);MA.add(new THREE.HemisphereLight('#a8c0ff','#301018',.35));
+const mw=Array.from({length:60},(_,i)=>{const m=add(MA,new THREE.SphereGeometry(.06,12,8),phys({color:'#ffd860',emissive:'#ffb820',emissiveIntensity:3}),0,0,0);m.castShadow=false;return m;});
+function updateMars(t){const k=t-T7;const f=sm1((k-1.6)/1.6);earthB.material.opacity=1-f;earthB.visible=f<.99;atm2.material.uniforms.k.value=1-f*.85;earthB.rotation.y=t*.1;marsB.rotation.y=t*.1;
+ const q=tail.geometry.attributes.position,b=tail.userData.base;for(let i=0;i<q.count;i++){const e=(k*.45+hash(i,9))%1;const ang=hash(i,3)*6.283,rr=2.8+hash(i,4)*.6;q.setXYZ(i,Math.cos(ang*0+1.0)*0+2.2+e*14,Math.sin(ang)*rr*(1-.0)*(.3+e*.7),Math.cos(ang)*rr*(.3+e*.7));}q.needsUpdate=true;tail.material.opacity=.9*(1-f*.6);
+ mw.forEach((m,i)=>{const x=-14+((k*4+hash(i,1)*20)%20);const y=(hash(i,2)-.5)*9,z=(hash(i,3)-.5)*9;m.position.set(x,y,z);m.visible=Math.hypot(x,y,z)>3;});}
+
+// ============ COMPASS ============
+const CO=mk('compass');CO.add(gradSphere('#0c0a08','#2a1e16','#050403',140));
+const bench=add(CO,new THREE.BoxGeometry(40,1,30),phys({color:'#3a2a1e',roughness:.6,normalMap:metN,normalScale:new THREE.Vector2(.6,.6),clearcoat:.3}),0,-.5,0);
+const brass=phys({color:'#d9a84a',metalness:1,roughness:.22,clearcoat:.4,normalMap:metN,normalScale:new THREE.Vector2(.3,.3)});
+const caseP=[];for(let i=0;i<=24;i++){const u=i/24;caseP.push(new THREE.Vector2(u<.8?3.3:3.3-(u-.8)*5,u*1.0));}
+add(CO,new THREE.LatheGeometry([new THREE.Vector2(0,0),new THREE.Vector2(3.4,0),new THREE.Vector2(3.4,.8),new THREE.Vector2(3.15,.8),new THREE.Vector2(3.15,.2),new THREE.Vector2(0,.2)],96),brass,0,0,0);
+const cfTex=canvasTex(1024,1024,(g,w,h)=>{g.fillStyle='#f4ecd8';g.beginPath();g.arc(512,512,512,0,7);g.fill();g.strokeStyle='#3a2a1a';for(let i=0;i<72;i++){const a=i/72*6.283,l=i%9?24:60;g.lineWidth=i%9?3:8;g.beginPath();g.moveTo(512+Math.sin(a)*(470-l),512-Math.cos(a)*(470-l));g.lineTo(512+Math.sin(a)*470,512-Math.cos(a)*470);g.stroke();}
+ g.fillStyle='#8a1a10';g.font='700 120px "Sora"';g.textAlign='center';g.textBaseline='middle';g.fillText('N',512,150);g.fillStyle='#3a2a1a';g.fillText('E',874,512);g.fillText('S',512,874);g.fillText('W',150,512);});
+const cface=add(CO,new THREE.CylinderGeometry(3.1,3.1,.05,96),phys({map:cfTex,roughness:.5,clearcoat:.5}),0,.25,0);
+const needle=new THREE.Group();needle.position.set(0,.55,0);CO.add(needle);
+add(needle,new THREE.ConeGeometry(.28,2.6,32),phys({color:'#d02a1c',roughness:.25,clearcoat:1}),0,0,-1.3).rotation.x=-Math.PI/2;
+add(needle,new THREE.ConeGeometry(.28,2.6,32),phys({color:'#e8e8ee',roughness:.25,clearcoat:1}),0,0,1.3).rotation.x=Math.PI/2;
+add(needle,new THREE.SphereGeometry(.22,32,24),brass,0,0,0);
+const lid=add(CO,new THREE.SphereGeometry(3.15,96,32,0,Math.PI*2,0,Math.PI*.2),phys({color:'#ffffff',transmission:1,roughness:.03,ior:1.5,thickness:.2,transparent:true,clearcoat:1}),0,-.35,0);lid.scale.set(1,.35,1);lid.castShadow=false;
+const rad2=pts(220,[14,16,14],261,.12,'#9aff70',.8);CO.add(rad2);
+const cKey=shadowLight('#ffe8c0',2.6,[-4,10,8],8);CO.add(cKey);CO.add(cKey.target);CO.add(new THREE.HemisphereLight('#ffe0c0','#201408',.5));
+function updateCompass(t){const k=t-T8;const lost=sm1((k-.6)/.5);const ang=lost?(Math.sin(k*9)*1.8+Math.sin(k*3.7)*2.4+k*2.2)*lost:0;needle.rotation.y=ang+Math.sin(k*40)*.015*(1-lost);
+ const q=rad2.geometry.attributes.position,b=rad2.userData.base;rad2.material.opacity=.8*lost;for(let i=0;i<q.count;i++){const e=(k*.9+hash(i,7))%1;q.setXYZ(i,b[i*3],8-e*9,b[i*3+2]);}q.needsUpdate=true;}
+
+// ============ POT ============
+const PT=mk('pot');PT.add(gradSphere('#1a0e08','#3a2010','#080403',140));
+add(PT,new THREE.BoxGeometry(40,1,30),phys({color:'#2a2a30',roughness:.35,metalness:.8,normalMap:metN,normalScale:new THREE.Vector2(.5,.5),clearcoat:.4}),0,-.5,0);
+const potProf=[V(0,0,0),V(3.2,0,0),V(3.6,.3,0),V(3.7,2,0),V(3.55,4.2,0),V(3.7,4.5,0),V(3.4,4.55,0),V(3.35,4.3,0),V(3.4,2.2,0),V(3.1,.5,0),V(0,.35,0)].map(p=>new THREE.Vector2(p.x,p.y));
+add(PT,new THREE.LatheGeometry(potProf,128),phys({color:'#1c1c20',metalness:.9,roughness:.42,normalMap:metN,normalScale:new THREE.Vector2(.7,.7),clearcoat:.2}),0,.1,0);
+const lava=add(PT,new THREE.CircleGeometry(3.3,96),phys({map:lavaTex,emissiveMap:lavaTex,emissive:'#ff8a20',emissiveIntensity:1.8,roughness:.3,clearcoat:1,normalMap:lavaN,normalScale:new THREE.Vector2(.6,.6)}),0,3.4,0);lava.rotation.x=-Math.PI/2;lava.castShadow=false;
+for(const s of [-1,1])add(PT,new THREE.TorusGeometry(.6,.14,24,48),phys({color:'#1c1c20',metalness:.9,roughness:.4}),s*3.9,3.6,0);
+const bub=Array.from({length:18},()=>{const m=add(PT,new THREE.SphereGeometry(.22,32,24),phys({color:'#ffb050',emissive:'#ff8a20',emissiveIntensity:1.6,roughness:.15,clearcoat:1}),0,0,0);m.castShadow=false;return m;});
+const flame=pts(160,[5,1.2,5],271,.5,'#ff8a2a',.7);flame.position.set(0,.3,0);PT.add(flame);
+const steam2=pts(100,[3,6,3],272,.7,'#ffe0c0',.25);PT.add(steam2);
+const bubl=new THREE.PointLight('#ff8a20',260,40,1.3);bubl.position.set(0,5,2);PT.add(bubl);
+const pKey=shadowLight('#ffe0c0',1.8,[6,10,8],9);PT.add(pKey);PT.add(pKey.target);PT.add(new THREE.HemisphereLight('#a8c0ff','#201008',.4));
+function updatePot(t){const k=t-T10;bub.forEach((m,i)=>{const e=(k*.7+hash(i,1))%1;const a=hash(i,2)*6.283,r=hash(i,3)*2.6;m.position.set(Math.cos(a)*r,3.4+Math.sin(e*3.1416)*.55,Math.sin(a)*r);m.scale.setScalar(.4+Math.sin(e*3.1416)*.9);});
+ let q=flame.geometry.attributes.position,b=flame.userData.base;for(let i=0;i<q.count;i++){const e=(k*1.4+hash(i,5))%1;q.setXYZ(i,b[i*3]*(1-e*.3),b[i*3+1]+e*1.4,b[i*3+2]*(1-e*.3));}q.needsUpdate=true;
+ q=steam2.geometry.attributes.position;b=steam2.userData.base;for(let i=0;i<q.count;i++){const e=(k*.3+hash(i,8))%1;q.setXYZ(i,b[i*3]+Math.sin(k+i)*.3,5+e*5,b[i*3+2]);}q.needsUpdate=true;}
+
+// ---------- cameras ----------
+const shake=t=>V(Math.sin(t*1.1)*.012,Math.cos(t*.8)*.01,0);
+const dir=V(1,.75,1).normalize();
+function camEarth(t){
+ if(t<T1){const k=ease(clamp(t/(T1-.1)));const d=lerp(9,22,k);const fov=2*Math.atan(Math.tan(rad(30))*9/d)*180/Math.PI;return {cp:dir.clone().multiplyScalar(d),cl:V(0,0,0),fov};}
+ if(t<T3){const k=ease(clamp((t-T1)/(T2-T1+.6)));const d=lerp(22,4.1,k);const a=Math.sin(k*1.5)*.0;return {cp:dir.clone().multiplyScalar(d),cl:V(0,0,0),fov:lerp(32,40,k)};}
+ if(t<T4){const k=ease(clamp((t-T3)/(T4-T3)));return {cp:dir.clone().multiplyScalar(lerp(4.1,20,k)),cl:V(0,0,0),fov:34};}
+ if(t<T5){const k=ease(clamp((t-T4)/(T5-T4)));const az=lerp(.6,2.2,k);return {cp:V(Math.sin(az)*lerp(13,15,k),lerp(4,6,k),Math.cos(az)*lerp(13,15,k)),cl:V(0,0,0),fov:38};}
+ const k=ease(clamp((t-T9)/(T10-T9)));return {cp:V(Math.sin(lerp(.9,1.6,k))*lerp(15,12,k),5,Math.cos(lerp(.9,1.6,k))*lerp(15,12,k)),cl:V(0,0,0),fov:38};}
+const camWind=t=>{const k=ease(clamp((t-T5)/(T7-T5)));return {cp:V(lerp(2,6,k),lerp(2,5,k),lerp(15,13,k)),cl:V(1.5,0,0),fov:42};};
+const camMars=t=>{const k=ease(clamp((t-T7)/(T8-T7)));return {cp:V(lerp(-2,3,k),lerp(1,3,k),lerp(17,20,k)),cl:V(1.2,0,0),fov:42};};
+const camComp=t=>{const k=ease(clamp((t-T8)/(T9-T8)));return {cp:V(lerp(5,0,k),lerp(7,12,k),lerp(11,5,k)),cl:V(0,.4,0),fov:36};};
+const camPot=t=>{const k=ease(clamp((t-T10)/(TIMING.duration-T10)));return {cp:V(lerp(5,9,k),lerp(7,10,k),lerp(18,28,k)),cl:V(0,2.6,0),fov:36};};
+function dial(t,txt,f,col,k){OV.dial(W-250,1130,txt,f,'',col,k);}
+window.renderAt=function(t){
+ const scn=t<T5?'earth':t<T7?'wind':t<T8?'mars':t<T9?'compass':t<T10?'earth':'pot';
+ Object.keys(G).forEach(k=>G[k].visible=(k===scn));
+ const frz=t>=T3&&t<T3+1.2;const ts=frz?T3:t;let c;
+ if(scn==='earth'){updateEarth(ts);c=camEarth(ts);}else if(scn==='wind'){updateWind(t);c=camWind(t);}else if(scn==='mars'){updateMars(t);c=camMars(t);}else if(scn==='compass'){updateCompass(t);c=camComp(t);}else{updatePot(t);c=camPot(t);}
+ camera.position.copy(c.cp).add(shake(ts));camera.fov=c.fov;camera.updateProjectionMatrix();camera.lookAt(c.cl);camera.updateMatrixWorld();
+ bloom.strength=scn==='earth'?.34:.28;bloom.enabled=!window.NOBLOOM;
+ composer.render();ctx.drawImage(glc,0,0);
+ if(frz){const id=ctx.getImageData(0,0,W,H),d=id.data;for(let i=0;i<d.length;i+=4){const g=.3*d[i]+.59*d[i+1]+.11*d[i+2];d[i]=d[i+1]=d[i+2]=g;}ctx.putImageData(id,0,0);OV.txt('?',W/2,H*.44,520,'#ffffff',{font:'BB',w:400});}
+ const mb=(a,b,amt)=>{if(t>=a&&t<b){const k=1-Math.abs((t-a)/(b-a)*2-1);ctx.save();ctx.globalAlpha=amt*k;for(let s=1;s<5;s++){const z=1+s*.05;ctx.drawImage(glc,W/2-W*z/2,H/2-H*z/2,W*z,H*z);}ctx.restore();}};
+ mb(T1-.15,T1+.35,.3);mb(T2-.15,T2+.35,.3);mb(T4-.2,T4+.4,.45);mb(T5-.2,T5+.4,.4);mb(T7-.15,T7+.35,.3);mb(T8-.15,T8+.35,.3);mb(T9-.2,T9+.4,.4);mb(T10-.25,T10+.4,.45);
+ {const vg=ctx.createRadialGradient(W/2,H*.48,H*.25,W/2,H*.5,H*.78);vg.addColorStop(0,'rgba(4,4,12,0)');vg.addColorStop(1,'rgba(4,4,12,.55)');ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);}
+ [T1,T2,T4,T5,T7,T8,T9,T10].forEach(tt=>{const d=Math.abs(t-tt);if(d<.1){ctx.fillStyle=`rgba(255,244,230,${(1-d/.1)*.5})`;ctx.fillRect(0,0,W,H);}});
+ {let g=ctx.createLinearGradient(0,0,0,470);g.addColorStop(0,'rgba(4,6,16,.62)');g.addColorStop(1,'rgba(4,6,16,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,470);
+  g=ctx.createLinearGradient(0,1430,0,H);g.addColorStop(0,'rgba(4,6,16,0)');g.addColorStop(1,'rgba(4,6,16,.7)');ctx.fillStyle=g;ctx.fillRect(0,1430,W,500);}
+ OV.tag();
+ const h=(a,b,title,sub,col=ORG,sz=96,y=300)=>{if(t>=a&&t<b)OV.hud(y,title,sub,(t-a)/.3,col,sz);};
+ h(0,T1,'EARTH RUNS ON FIRE','its center is burning hot',ORG,96);
+ h(T1,T2,'SOLID IRON ≈ 5,200 °C','almost the Sun’s surface',ORG,86);
+ h(T2,T3,'NOW IT GOES COLD','',CY,100);
+ h(T3,T4,'WHO CARES? 2,900 KM DOWN','',CY,70);
+ h(T4,T5,'LIQUID CORE CHURNS','→ magnetic field',ORG,92);
+ h(T5,T6,'AN INVISIBLE SHIELD','blocks the solar wind',CY,92);
+ h(T6,T7,'DYNAMO STOPS','the shield fades',ORG,100);
+ h(T7,T8,'AIR + WATER STRIPPED','just like Mars',ORG,92);
+ h(T8,T9,'COMPASSES SPIN LOST','more radiation arrives',CY,86);
+ h(T9,T10,'COOLING FOR BILLIONS OF YEARS','still churning',CY,66);
+ h(T10,T11,'A BOILING POT OF IRON','',ORG,92);
+ if(t>=T1&&t<T3){const f=t<T2?sm1((t-T1)/2.2):1-.92*sm1((t-T2)/1.6);const tc=Math.round(5200*(t<T2?sm1((t-T1)/2.2):f));OV.dial(W-250,1130,tc.toLocaleString('en-US')+'°',Math.min(1,tc/5200),'CORE TEMP',ORG,Math.min(1,(t-T1)/.3));}
+ if(t>=T1+1.8&&t<T2){const k=sm1((t-T1-1.8)/.8);ctx.save();ctx.globalAlpha=k;ctx.fillStyle=INK;rrect(ctx,70,1000,360,260,28);ctx.fill();[['CORE',5200,ORG],['SUN',5500,'#ffe070']].forEach((b,i)=>{const x=110+i*150,hh=190*(b[1]/5500)*k;ctx.fillStyle=b[2];rrect(ctx,x,1200-hh,100,hh,14);ctx.fill();OV.txt(b[0],x+50,1236,26,'#fff',{w:700});});ctx.restore();}
+ if(t>=T3&&t<T4){const k=sm1((t-T3-1.2)/.8);if(k>0){ctx.save();ctx.globalAlpha=k;ctx.strokeStyle=ORG;ctx.lineWidth=6;ctx.setLineDash([18,14]);ctx.beginPath();ctx.moveTo(180,980);ctx.lineTo(180,1380);ctx.stroke();ctx.setLineDash([]);OV.txt('2,900 km',300,1180,46,'#fff',{w:700,font:'BB'});ctx.restore();}}
+ if(scn==='wind'){const f=t<T6?1:shield;const x=70,gy=1300,bh=210;ctx.save();ctx.fillStyle=INK;rrect(ctx,x-14,gy-bh-48,86,bh+96,18);ctx.fill();ctx.fillStyle='rgba(255,255,255,.16)';rrect(ctx,x,gy-bh,58,bh,12);ctx.fill();ctx.fillStyle=CY;const hh=Math.max(8,bh*f);rrect(ctx,x,gy-hh,58,hh,12);ctx.fill();OV.txt('FIELD',x+29,gy+30,22,'#fff',{w:700});ctx.restore();}
+ if(t>=T9&&t<T10){const k=sm1((t-T9)/3);const yrs=(k*4.5).toFixed(1);OV.dial(W-250,1130,yrs+' B',k,'YEARS OF COOLING',CY,Math.min(1,(t-T9)/.3));}
+ OV.drawCaption(t);
+ if(t>=T11){const k=pop((t-T11)/.35);ctx.save();ctx.translate(W/2,420);ctx.scale(k,k);ctx.fillStyle=ORG;rrect(ctx,-430,-100,860,200,100);ctx.fill();OV.txt('FOLLOW',0,-30,120,'#1a0a00',{font:'BB',w:400});OV.txt('a new Why every day',0,52,46,'#1a0a00',{w:700});ctx.restore();}
+ return out.toDataURL('image/jpeg',.93);
+};
+window.READY=true;
+</script></body></html>

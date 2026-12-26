@@ -1,0 +1,66 @@
+{
+ "voice": "bm_daniel",
+ "speed": 1.17,
+ "lines": [
+  {
+   "say": "Earth stays alive only because its center is on fire.",
+   "caption": "On fire",
+   "pause_before": 0.05
+  },
+  {
+   "say": "Down there, solid iron sits at about five thousand degrees, nearly as hot as the Sun's surface.",
+   "caption": "5,000 degrees",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Now imagine it simply went cold.",
+   "caption": "Cold",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Wait... who cares about something almost three thousand kilometers down?",
+   "caption": "Wait",
+   "pause_before": 0.1
+  },
+  {
+   "say": "You see, the liquid outer core churns like a boiling pot, and that motion creates Earth's magnetic field.",
+   "caption": "Dynamo",
+   "pause_before": 0.1
+  },
+  {
+   "say": "That field is an invisible shield against the solar wind.",
+   "caption": "Shield",
+   "pause_before": 0.1
+  },
+  {
+   "say": "If the core froze, the dynamo would stop, and the shield would fade.",
+   "caption": "Fade",
+   "pause_before": 0.1
+  },
+  {
+   "say": "The solar wind would slowly strip away air and water, as scientists think happened on Mars.",
+   "caption": "Stripped",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Compasses would spin lost, and more radiation would reach us.",
+   "caption": "Lost",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Don't worry, the core has cooled slowly for billions of years, and it still churns.",
+   "caption": "Billions",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Our shield is a boiling pot of iron.",
+   "caption": "Pot",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Follow for a new Why every day.",
+   "caption": "Follow",
+   "pause_before": 0.22
+  }
+ ]
+}

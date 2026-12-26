@@ -1,0 +1,66 @@
+{
+ "voice": "af_sarah",
+ "speed": 1.17,
+ "lines": [
+  {
+   "say": "Lunch can knock out a fully awake adult.",
+   "caption": "Knocked out",
+   "pause_before": 0.05
+  },
+  {
+   "say": "One meal quiets the neurons that keep you alert.",
+   "caption": "Quiet",
+   "pause_before": 0.1
+  },
+  {
+   "say": "You're two bites from finished, and your eyelids sink.",
+   "caption": "Eyelids",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Wait... it's just food?",
+   "caption": "Wait",
+   "pause_before": 0.1
+  },
+  {
+   "say": "You see, scientists think glucose quiets orexin neurons, your brain's wake-up switch.",
+   "caption": "Orexin",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Meanwhile your gut calls the rest-and-digest nerve, which slows your body down.",
+   "caption": "Rest and digest",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Sugary meals add insulin, which lets more tryptophan reach the brain, a building block of sleepy melatonin.",
+   "caption": "Tryptophan",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Your body clock also dips after midday, even if you skip lunch.",
+   "caption": "Clock dip",
+   "pause_before": 0.1
+  },
+  {
+   "say": "A big lunch stacks all three together.",
+   "caption": "Stacked",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Eat lighter and step into bright light, and the switch flips back on.",
+   "caption": "Light",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Your lunch is a nap with a fork.",
+   "caption": "Nap",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Follow for a new Why every day.",
+   "caption": "Follow",
+   "pause_before": 0.22
+  }
+ ]
+}
