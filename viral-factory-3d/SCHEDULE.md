@@ -85,8 +85,8 @@ Note (24 Nov): the nuxtjs repo could not be attached in the scheduled run (no ad
 | 7 Jan 2027 (Thu) | 19:00 | 8 Jan 03:00 | WHY? #67 — Why Do We Get Muscle Cramps? | videos/v67-why-muscle-cramps | scheduled by Claude (https://www.youtube.com/watch?v=2xpre3pdwNs) |
 | 8 Jan 2027 (Fri) | 19:00 | 9 Jan 03:00 | WHY? #68 — Why Do We Get Sleepy After Eating? | videos/v68-why-sleepy-after-eating | scheduled by Claude (https://www.youtube.com/watch?v=94chjY48eM8) |
 | 9 Jan 2027 (Sat) | 19:00 | 10 Jan 03:00 | WHY? #69 — What If Earth's Core Went Cold? | videos/v69-what-if-earth-core-went-cold | scheduled by Claude (URL69) |
-| 10 Jan 2027 (Sun) | 19:00 | 11 Jan 03:00 | WHY? #70 — Why Do We Get Pimples? | videos/v70-why-pimples | scheduled by Claude (URL70) |
-| 11 Jan 2027 (Mon) | 19:00 | 12 Jan 03:00 | WHY? #71 — What If You Never Cut Your Hair? | videos/v71-what-if-never-cut-hair | scheduled by Claude (URL71) |
+| 10 Jan 2027 (Sun) | 19:00 | 11 Jan 03:00 | WHY? #70 — Why Do We Get Pimples? | videos/v70-why-pimples | scheduled by Claude (https://www.youtube.com/watch?v=dHFLwpwQXD4) |
+| 11 Jan 2027 (Mon) | 19:00 | 12 Jan 03:00 | WHY? #71 — What If You Never Cut Your Hair? | videos/v71-what-if-never-cut-hair | draft kept in vidIQ (post d82b0f77-f254-4ac9-be8a-a08c5d4538bc) - daily 3-upload vidIQ limit hit; mp4 sent to the user; publish after the limit resets |
 
 Note (6 Dec): the slots 3 Dec 19:00 – 5 Dec 19:00 New York were left empty (no run produced videos for them); they are in the past, so the 6 Dec run took the first future slots.
 
