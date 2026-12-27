@@ -1,0 +1,170 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:AB;font-weight:400;src:url(/node_modules/@fontsource/archivo-black/files/archivo-black-latin-400-normal.woff2)}
+@font-face{font-family:SG;font-weight:700;src:url(/node_modules/@fontsource/space-grotesk/files/space-grotesk-latin-700-normal.woff2)}
+@font-face{font-family:SG;font-weight:600;src:url(/node_modules/@fontsource/space-grotesk/files/space-grotesk-latin-600-normal.woff2)}
+body{margin:0;background:#000}canvas{display:block}
+</style></head><body><canvas id="out" width="1080" height="1920"></canvas>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// v70 "Why Do We Get Pimples?" (WHY? #70) — decision-C look: glossy oil beads on pored skin, zoom-through into a layered skin cutaway with a smooth lathe follicle,
+// lobed oil gland, glossy oil particles, hormone sparks, organic cork blob, glowing bacteria, white blood cells, inflamed wall + pus.
+// Effects: vertigo dolly zoom, zoom-through cut, freeze-frame, orbit, push-in, pull-back reveal.
+import * as THREE from 'three';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+import {W,H,clamp,ease,lerp,V,pop,hash,fbm,canvasTex,normalTex,pts,gradSphere,setup,shadowLight,rrect} from '/assets/kit.js';
+import {makeOverlay} from '/assets/ov.js';
+await Promise.all(['400 40px AB','700 40px SG','600 40px SG'].map(f=>document.fonts.load(f)));
+const TIMING=await (await fetch('timing.json')).json(),SCRIPT=await (await fetch('script.json')).json(),S=TIMING.segments;
+const {glc,renderer,scene,camera,composer,bloom,ctx}=setup({envI:.45,exposure:.95,bloomS:.2,bloomT:.88});
+const out=document.getElementById('out');
+const T=i=>S[i].start-0.1;
+const [T0,T1,T2,T3,T4,T5,T6,T7,T8,T9,T10]=[0,1,2,3,4,5,6,7,8,9,10].map(T);
+const GOLD='#ffd23f',PINK='#ff5a8f',INK='rgba(26,12,24,.9)';
+const OV=makeOverlay(ctx,SCRIPT,S,{A:GOLD,B:PINK,INK,head:'AB',body:'SG',tag:'WHY? #70',KEY:/^(oil|pore|hormones|cork|bacteria|pimple|blackhead|trapped|skin|gland|cells|squeezing)/i,capY:1620,capSize:96,headW:400});
+const sm1=x=>{x=clamp(x);return x*x*(3-2*x);};
+const phys=o=>new THREE.MeshPhysicalMaterial(o);
+const add=(g,geo,mat,x=0,y=0,z=0)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;g.add(m);return m;};
+const G={};const mk=n=>{const g=new THREE.Group();scene.add(g);G[n]=g;return g;};
+const rad=d=>d*Math.PI/180;
+const poreN=normalTex(1024,1024,5,170,3.4),fleshN=normalTex(512,512,11,70,4),granN=normalTex(256,256,31,40,6);
+const skinTex=canvasTex(1024,1024,(g,w,h)=>{g.fillStyle='#d8a48a';g.fillRect(0,0,w,h);
+ for(let i=0;i<1400;i++){const x=hash(i,1)*w,y=hash(i,2)*h,r=10+hash(i,3)*48;const gr=g.createRadialGradient(x,y,0,x,y,r);const col=hash(i,4)<.5?'196,130,108':'236,194,168';gr.addColorStop(0,`rgba(${col},.22)`);gr.addColorStop(1,`rgba(${col},0)`);g.fillStyle=gr;g.fillRect(x-r,y-r,2*r,2*r);}
+ for(let i=0;i<2600;i++){g.fillStyle=`rgba(90,50,38,${.06+hash(i,12)*.14})`;g.beginPath();g.arc(hash(i,10)*w,hash(i,11)*h,1+hash(i,13)*1.6,0,7);g.fill();}});
+skinTex.repeat.set(3,3);poreN.repeat.set(3,3);
+const skinM=phys({map:skinTex,normalMap:poreN,normalScale:new THREE.Vector2(1.1,1.1),roughness:.5,clearcoat:.3,clearcoatRoughness:.3,sheen:.9,sheenRoughness:.4,sheenColor:new THREE.Color('#ffb59a')});
+// layered tissue section texture (epidermis / dermis / fat)
+const layerTex=canvasTex(512,1024,(g,w,h)=>{const L=[[0,.07,'#e0b08c'],[.07,.5,'#e58f8a'],[.5,1,'#f3d27a']];L.forEach(([a,b,c])=>{g.fillStyle=c;g.fillRect(0,a*h,w,(b-a)*h);});
+ for(let i=0;i<500;i++){const y=(.08+hash(i,1)*.42)*h;g.strokeStyle=`rgba(255,${210+hash(i,2)*40|0},${200+hash(i,2)*40|0},${.1+hash(i,3)*.18})`;g.lineWidth=1+hash(i,4)*3;g.beginPath();const x=hash(i,5)*w;g.moveTo(x,y);g.bezierCurveTo(x+40,y+(hash(i,6)-.5)*50,x+90,y+(hash(i,7)-.5)*50,x+150,y+(hash(i,8)-.5)*30);g.stroke();}
+ for(let i=0;i<260;i++){const x=hash(i,11)*w,y=(.52+hash(i,12)*.46)*h,r=14+hash(i,13)*26;const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(255,238,170,.55)');gr.addColorStop(1,'rgba(220,170,60,.0)');g.fillStyle=gr;g.fillRect(x-r,y-r,2*r,2*r);}
+ g.fillStyle='rgba(120,60,40,.35)';g.fillRect(0,.065*h,w,5);});
+const tissM=phys({map:layerTex,normalMap:fleshN,normalScale:new THREE.Vector2(.6,.6),roughness:.4,clearcoat:.6,clearcoatRoughness:.3,sheen:.6,sheenColor:new THREE.Color('#ffc0b0')});
+
+// ============ SURFACE ============
+const SF=mk('surface');SF.add(gradSphere('#3a1230','#6a2a50','#14060f',140));
+const patch=add(SF,new THREE.SphereGeometry(40,256,128),skinM,0,-40,0);patch.castShadow=false;
+const pores=[[0,0],[1.5,.5],[-1.3,-.9],[2.4,-.6],[-2.3,.8],[.5,-1.8],[-.2,1.9]];
+pores.forEach(([x,z])=>{const d=add(SF,new THREE.CircleGeometry(.09,32),new THREE.MeshBasicMaterial({color:'#4a2018',transparent:true,opacity:.7}),x,.012,z);d.rotation.x=-Math.PI/2;d.castShadow=d.receiveShadow=false;});
+const oilM=phys({color:'#ffe9a0',roughness:.04,clearcoat:1,transmission:.85,thickness:.4,ior:1.47,transparent:true,attenuationColor:new THREE.Color('#ffc830'),attenuationDistance:.4});
+const beads=pores.map(([x,z],i)=>{const b=add(SF,new THREE.SphereGeometry(1,48,32),oilM,x,0,z);b.scale.set(1,.6,1);return b;});
+const bumpM=phys({color:'#e86a70',roughness:.3,clearcoat:.9,clearcoatRoughness:.2,sheen:.8,sheenColor:new THREE.Color('#ff9aa0'),normalMap:poreN,normalScale:new THREE.Vector2(.5,.5)});
+const headM=phys({color:'#fff1c0',roughness:.15,clearcoat:1,emissive:'#ffe080',emissiveIntensity:.15});
+const bumps=[[0,0,1],[1.7,.3,.7],[-1.6,-.8,.55],[.7,-1.9,.45]].map(([x,z,s])=>{const g=new THREE.Group();g.position.set(x,0,z);SF.add(g);const b=add(g,new THREE.SphereGeometry(1,64,48),bumpM,0,0,0);b.scale.set(.55*s,.38*s,.55*s);const h=add(g,new THREE.SphereGeometry(1,32,24),headM,0,.3*s,0);h.scale.set(.15*s,.1*s,.15*s);g.userData.s=s;return g;});
+const sKey=shadowLight('#ffe2c8',3.0,[-4,8,5],8);SF.add(sKey);SF.add(sKey.target);const sRim=new THREE.PointLight('#ff6aa0',90,40,1.5);sRim.position.set(4,2,-4);SF.add(sRim);SF.add(new THREE.HemisphereLight('#ffd8c8','#401830',.5));
+const sdust=pts(90,[10,5,10],77,.03,'#ffe8d0',.4);sdust.position.y=1.5;SF.add(sdust);
+function updateSurface(t){
+ const late=t>=T9;
+ beads.forEach((b,i)=>{const g=late?0:clamp((t-.1-i*.18)/1.6);const s=.07+.3*sm1(g)*(i===0?1.2:.7+.2*hash(i,4));b.scale.set(s,s*.6,s);b.visible=!late&&g>0;});
+ bumps.forEach((g,i)=>{const k=late?clamp((t-T9-i*.15)/.5):0;const q=pop(k);g.scale.setScalar(Math.max(.001,q));g.visible=late;});
+ const q=sdust.geometry.attributes.position,b=sdust.userData.base;for(let i=0;i<q.count;i++)q.setXYZ(i,b[i*3]+Math.sin(t*.4+i)*.3,b[i*3+1]+Math.sin(t*.3+i*1.3)*.3,b[i*3+2]+Math.cos(t*.3+i)*.3);q.needsUpdate=true;}
+
+// ============ FOLLICLE CUTAWAY ============
+const FO=mk('follicle');FO.add(gradSphere('#20081c','#3c1230','#0a030a',140));
+const tissL=add(FO,new RoundedBoxGeometry(6,6.4,1.4,6,.12),tissM,-3.75,0,-.5),tissR=add(FO,new RoundedBoxGeometry(6,6.4,1.4,6,.12),tissM,3.75,0,-.5);
+const back=add(FO,new THREE.BoxGeometry(14,6.4,.3),phys({color:'#a85a58',roughness:.6,map:layerTex}),0,0,-1.45);back.receiveShadow=true;
+// follicle: smooth lathe half-tube open towards +z
+const prof=[];for(let i=0;i<=40;i++){const u=i/40,y=lerp(-2.6,3.2,u);let r=.46+.3*Math.pow(Math.max(0,(y-1.9)/1.3),2)+.18*Math.exp(-Math.pow((y+2.0)/.5,2));prof.push(new THREE.Vector2(r,y));}
+const wallM=phys({color:'#f0a0a0',roughness:.25,clearcoat:.9,clearcoatRoughness:.15,transparent:true,opacity:.62,sheen:.8,sheenColor:new THREE.Color('#ffc8c0'),side:THREE.DoubleSide,depthWrite:false,normalMap:fleshN,normalScale:new THREE.Vector2(.5,.5)});
+const wall=add(FO,new THREE.LatheGeometry(prof,96,Math.PI/2,Math.PI),wallM,0,0,0);wall.castShadow=false;
+// gland: lobed glossy cluster + duct
+const glM=phys({color:'#ffd860',roughness:.15,clearcoat:1,clearcoatRoughness:.08,transmission:.25,thickness:.6,emissive:'#ffb020',emissiveIntensity:.25});
+const gland=new THREE.Group();gland.position.set(2.1,-1.2,-.5);FO.add(gland);
+[[0,0,0,.8],[.7,.45,.1,.55],[-.7,.4,.1,.55],[.5,-.6,.1,.5],[-.55,-.55,0,.5],[0,.95,0,.4]].forEach(([x,y,z,r])=>add(gland,new THREE.SphereGeometry(r,48,32),glM,x,y,z));
+const duct=new THREE.CatmullRomCurve3([V(2.1,-1.2,-.5),V(1.3,-1.0,-.4),V(.6,-.6,-.3),V(0,.1,-.25)]);
+add(FO,new THREE.TubeGeometry(duct,40,.12,16,false),glM,0,0,0).castShadow=false;
+
+// oil path + particles
+const OP=new THREE.CurvePath();OP.add(new THREE.CatmullRomCurve3([V(2.1,-1.2,-.4),V(1.0,-.8,-.3),V(.1,0,-.2)]));OP.add(new THREE.LineCurve3(V(.1,0,-.2),V(.18,2.6,-.1)));
+const NO=70,oilI=new THREE.InstancedMesh(new THREE.SphereGeometry(.1,20,14),phys({color:'#ffd23f',roughness:.05,clearcoat:1,emissive:'#ffaa10',emissiveIntensity:.5}),NO);FO.add(oilI);
+const dm=new THREE.Object3D();
+const horm=pts(30,[2,2,1],91,.28,'#ff7acb',.0);FO.add(horm);
+// cork
+const plugG=new THREE.IcosahedronGeometry(1,6);{const p=plugG.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i);const n=fbm(x*2.2+3,y*2.2+z*2,8,4);const r=.9+.35*n;p.setXYZ(i,x*r,y*r,z*r);}plugG.computeVertexNormals();}
+const plugM=phys({color:'#bfa578',roughness:.55,clearcoat:.3,normalMap:granN,normalScale:new THREE.Vector2(1,1),sheen:.5,sheenColor:new THREE.Color('#fff0d0')});
+const plug=add(FO,plugG,plugM,.1,1.5,-.1);plug.scale.setScalar(.001);
+const flakes=[];for(let i=0;i<18;i++){const f=add(FO,new THREE.SphereGeometry(.14,24,16),phys({color:'#e2c9a4',roughness:.5,clearcoat:.4}),0,0,0);f.scale.set(1,.35,1);flakes.push(f);}
+// bacteria
+const NB=60,bacI=new THREE.InstancedMesh(new THREE.CapsuleGeometry(.045,.16,8,12),phys({color:'#7affc8',roughness:.2,clearcoat:1,emissive:'#20e0a0',emissiveIntensity:1.6}),NB);FO.add(bacI);
+// white blood cells
+const wbcM=phys({color:'#e8e0ff',roughness:.35,clearcoat:.6,normalMap:granN,normalScale:new THREE.Vector2(1.2,1.2),sheen:1,sheenColor:new THREE.Color('#b8a0ff'),emissive:'#8a70ff',emissiveIntensity:.25});
+const wbcs=Array.from({length:10},()=>add(FO,new THREE.SphereGeometry(.2,48,32),wbcM,0,0,0));
+const pus=add(FO,new THREE.SphereGeometry(1,64,48),phys({color:'#fff0b0',roughness:.3,clearcoat:1,emissive:'#ffe070',emissiveIntensity:.25}),.05,.9,-.05);pus.scale.setScalar(.001);
+const leak=pts(40,[1.5,1.5,1],93,.2,'#ff3a50',0);FO.add(leak);
+const fKey=shadowLight('#ffe8d8',1.5,[3,7,9],8);FO.add(fKey);FO.add(fKey.target);const fRim=new THREE.PointLight('#ff4a90',110,40,1.4);fRim.position.set(-6,3,-3);FO.add(fRim);const fRed=new THREE.PointLight('#ff2030',0,12,1.6);fRed.position.set(0,.8,1.5);FO.add(fRed);FO.add(new THREE.HemisphereLight('#ffd0c8','#301028',.3));
+const fdust=pts(110,[16,12,8],94,.04,'#ffe0d0',.35);FO.add(fdust);
+const st={};
+function updateFollicle(t){
+ const flow=t<T1?0:t<T2?.35:t<T4?1:.7;
+ const oilN=Math.floor(NO*(t<T2?.4:1));
+ const plugK=sm1((t-T4-.2)/2.4)*(t<T8?1:1),push=sm1((t-T8)/1.0),infl=sm1((t-T6-.5)/2.2)*(1-0*push);
+ const uMax=lerp(1,.72,plugK);
+ for(let i=0;i<NO;i++){const u=((t*.16*flow+i/NO)%1)*uMax;const p=OP.getPoint(u);dm.position.set(p.x+Math.sin(i*5.3)*.12,p.y,p.z+Math.cos(i*3.1)*.14);dm.scale.setScalar(i<oilN?1+.2*Math.sin(i):.001);dm.rotation.set(0,0,0);dm.updateMatrix();oilI.setMatrixAt(i,dm.matrix);}
+ oilI.instanceMatrix.needsUpdate=true;
+ // hormones: pink sparks pour into the gland during seg 2, gland swells
+ const hk=t>=T2&&t<T4?sm1((t-T2)/.8):0;horm.material.opacity=.9*hk*(t<T3?1:.6);
+ {const q=horm.geometry.attributes.position,b=horm.userData.base;for(let i=0;i<q.count;i++){const e=(t*.7+hash(i,2))%1;q.setXYZ(i,2.1+(hash(i,5)-.5)*1.4+(1-e)*1.2,-1.2+(1-e)*3.6+(hash(i,6)-.5)*.6,-.3);}q.needsUpdate=true;}
+ const gs=1+.35*sm1((t-T2)/2.0)-.1*sm1((t-T4)/2);gland.scale.setScalar(gs);glM.emissiveIntensity=.25+.6*sm1((t-T2)/2)*(t<T4?1:.5);
+ // plug
+ plug.scale.set(.001+.4*plugK,.001+.52*plugK,.001+.4*plugK);plug.position.y=lerp(1.5,.3,push);
+ const open=t>=T7+2.9&&t<T8;plugM.color.set(open?'#2a1b16':'#bfa578');plug.position.y=lerp(plug.position.y,2.15,open?1:0);
+ plug.scale.y*=open?.8:1;
+ flakes.forEach((f,i)=>{const k=clamp((t-T4-.1-i*.08)/1.3);const a=hash(i,1)*6.28;const sx=Math.cos(a)*3.2,sy=3.2+hash(i,2)*1.5;f.position.set(lerp(sx,(hash(i,3)-.5)*.5,sm1(k)),lerp(sy,1.5+(hash(i,4)-.5)*.5,sm1(k)),lerp(1.4,-.1+(hash(i,5)-.5)*.2,sm1(k)));f.rotation.z=k*3+i;f.visible=k>0&&k<1;});
+ // bacteria
+ const bk=clamp((t-T5)/3.6),bn=Math.floor(4+(NB-4)*sm1(bk));
+ for(let i=0;i<NB;i++){const a=hash(i,1)*6.28,r=.08+hash(i,2)*.28;dm.position.set(Math.cos(a)*r*.9+Math.sin(t*2+i)*.04,.1+hash(i,3)*1.1+Math.sin(t*1.7+i*2)*.05,-.1+Math.sin(a)*r*.7);dm.rotation.set(0,0,t*1.4+i);dm.scale.setScalar(t>=T5&&i<bn?1:.001);dm.updateMatrix();bacI.setMatrixAt(i,dm.matrix);}
+ bacI.instanceMatrix.needsUpdate=true;
+ // WBC
+ wbcs.forEach((w,i)=>{const k=clamp((t-T6-.2-i*.22)/2.0);const sx=-5.4,sy=-1.5+i*.6;const ex=-.15+(hash(i,2)-.5)*.3,ey=.5+hash(i,3)*1.1;const e=sm1(k);w.position.set(lerp(sx,ex,e),lerp(sy,ey,e)+Math.sin(t*5+i)*.05,lerp(.3,-.1,e));w.scale.setScalar(.9+.1*Math.sin(t*8+i));w.visible=t>=T6&&t<T9&&k>0;});
+ // inflammation
+ wallM.color.lerpColors(new THREE.Color('#f0a0a0'),new THREE.Color('#e03040'),infl);const sx=1+.55*infl;wall.scale.set(sx,1,sx);tissL.position.x=-3.75-.28*infl;tissR.position.x=3.75+.28*infl;
+ pus.scale.setScalar(Math.max(.001,.4*sm1((t-T7)/1.6)));pus.position.y=lerp(.9,.25,push);
+ fRed.intensity=infl*60;fRim.color.set(infl>.2?'#ff3a50':'#ff4a90');
+ const lk=push;leak.material.opacity=.9*lk*(1-sm1((t-T9)/.4));{const q=leak.geometry.attributes.position;for(let i=0;i<q.count;i++){const e=(t*.8+hash(i,2))%1;q.setXYZ(i,(hash(i,5)-.5)*2.4*e*(i%2?1:-1)*1.0,.1-e*2.4,.3);}q.needsUpdate=true;}
+ const q=fdust.geometry.attributes.position,b=fdust.userData.base;for(let i=0;i<q.count;i++)q.setXYZ(i,b[i*3]+Math.sin(t*.3+i)*.3,b[i*3+1]+Math.sin(t*.2+i*1.3)*.4,b[i*3+2]);q.needsUpdate=true;
+ return {plugK,infl,push};}
+
+// ---------- cameras ----------
+const shake=t=>V(Math.sin(t*1.1)*.012,Math.cos(t*.8)*.01,0);
+function kf(t,K){if(t<=K[0][0])return K[0];for(let i=0;i<K.length-1;i++){const a=K[i],b=K[i+1];if(t<b[0]){const k=ease((t-a[0])/(b[0]-a[0]));return a.map((v,j)=>j?lerp(v,b[j],k):t);}}return K[K.length-1];}
+const fromKF=r=>({cp:V(r[1],r[2],r[3]),cl:V(r[4],r[5],r[6]),fov:r[7]});
+function camSurface(t){
+ if(t<T1-.55){const k=ease(clamp(t/(T1-.55)));const d=lerp(2.4,8.5,k);const fov=2*Math.atan(Math.tan(rad(26))*2.4/d)*180/Math.PI;return {cp:V(0,d*.52,d*.86),cl:V(0,.1,0),fov};}
+ if(t<T1){const k=ease((t-(T1-.55))/.55);return {cp:V(0,lerp(4.4,.5,k),lerp(7.3,1.6,k)),cl:V(0,0,0),fov:lerp(26,50,k)};}
+ const k=ease(clamp((t-T9)/(TIMING.duration-T9)));return {cp:V(lerp(.6,2.2,k),lerp(1.4,10,k),lerp(3.2,16,k)),cl:V(0,.1,0),fov:34};}
+const FK=[[T1,-.3,2.9,4.2,0,2.7,0,44],[T2,0,2.5,9,0,.9,0,36],[T2+1.4,3.4,-.2,8.5,1.8,-.9,0,34],[T4,3.2,-.1,8,1.5,-.7,0,34],[T4+.05,.8,2.2,5.2,0,1.5,0,34],[T5,.6,1.4,5.4,0,1.4,0,34],[T5+.1,-1.6,.6,6.4,0,.6,0,34],[T6,-.6,.9,6,0,.8,0,34],[T6+.05,2.8,.8,7.6,-1,.8,0,36],[T7,-.5,1.2,7.2,-.5,1,0,36],[T7+.05,0,1.1,6,0,1,0,34],[T8,.4,1.3,6.2,0,1,0,34],[T8+.05,-.6,1.8,6.6,0,.9,0,34],[T9,.2,1,8.5,0,.6,0,38]];
+window.renderAt=function(t){
+ const scn=t<T1?'surface':t<T9?'follicle':'surface';
+ Object.keys(G).forEach(k=>G[k].visible=(k===scn));
+ const frz=t>=T3&&t<T4;const tt=frz?T3:t;let c,fs={plugK:0,infl:0,push:0};
+ if(scn==='surface'){updateSurface(tt);c=camSurface(tt);}else{fs=updateFollicle(tt);c=fromKF(kf(tt,FK));}
+ camera.position.copy(c.cp).add(shake(tt));camera.fov=c.fov;camera.updateProjectionMatrix();camera.lookAt(c.cl);camera.updateMatrixWorld();
+ bloom.strength=scn==='follicle'?.3:.2;bloom.enabled=!window.NOBLOOM;
+ composer.render();ctx.drawImage(glc,0,0);
+ if(frz){const id=ctx.getImageData(0,0,W,H),d=id.data;for(let i=0;i<d.length;i+=4){const g=.3*d[i]+.59*d[i+1]+.11*d[i+2];d[i]=d[i+1]=d[i+2]=g;}ctx.putImageData(id,0,0);ctx.fillStyle='rgba(20,8,20,.25)';ctx.fillRect(0,0,W,H);OV.txt('?',W/2,H*.45,520,'#ffffff',{font:'AB',w:400});}
+ const mb=(a,b,amt)=>{if(t>=a&&t<b){const k=1-Math.abs((t-a)/(b-a)*2-1);ctx.save();ctx.globalAlpha=amt*k;for(let s=1;s<5;s++){const z=1+s*.05;ctx.drawImage(glc,W/2-W*z/2,H/2-H*z/2,W*z,H*z);}ctx.restore();}};
+ mb(T1-.3,T1+.3,.5);mb(T2-.15,T2+.35,.3);mb(T4-.25,T4+.4,.5);mb(T5-.15,T5+.35,.3);mb(T6-.15,T6+.35,.3);mb(T7-.15,T7+.35,.3);mb(T8-.15,T8+.35,.3);mb(T9-.25,T9+.4,.45);
+ {const vg=ctx.createRadialGradient(W/2,H*.48,H*.25,W/2,H*.5,H*.78);vg.addColorStop(0,'rgba(12,4,12,0)');vg.addColorStop(1,'rgba(12,4,12,.5)');ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);}
+ [T1,T2,T4,T5,T6,T7,T8,T9].forEach(tt2=>{const d=Math.abs(t-tt2);if(d<.1){ctx.fillStyle=`rgba(255,240,230,${(1-d/.1)*.5})`;ctx.fillRect(0,0,W,H);}});
+ {let g=ctx.createLinearGradient(0,0,0,470);g.addColorStop(0,'rgba(16,6,16,.62)');g.addColorStop(1,'rgba(16,6,16,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,470);
+  g=ctx.createLinearGradient(0,1430,0,H);g.addColorStop(0,'rgba(16,6,16,0)');g.addColorStop(1,'rgba(16,6,16,.7)');ctx.fillStyle=g;ctx.fillRect(0,1430,W,500);}
+ OV.tag();
+ const h=(a,b,title,sub,col=GOLD,sz=84,y=300)=>{if(t>=a&&t<b)OV.hud(y,title,sub,(t-a)/.3,col,sz);};
+ h(0,T1,'YOUR OIL STARTS IT','pimples begin with skin oil',GOLD,70);
+ h(T1,T2,'INSIDE A PORE','a tube with an oil gland',PINK,76);
+ h(T2,T3,'HORMONES','crank the gland up',GOLD,86);
+ h(T3,T4,'WAIT… OIL ALONE?','',PINK,68);
+ h(T4,T5,'THE CORK','dead skin + dried oil',GOLD,92);
+ h(T5,T6,'BACTERIA FEAST','trapped oil = buffet',PINK,76);
+ h(T6,T7,'IMMUNE ALARM','white blood cells rush in',GOLD,72);
+ if(t>=T7&&t<T8){if(t<T7+2.9)OV.hud(300,'PIMPLE','swelling + pus',Math.min(1,(t-T7)/.3),PINK,92);else OV.hud(300,'BLACKHEAD','the cork stays open',Math.min(1,(t-T7-2.9)/.3),GOLD,80);}
+ h(T8,T9,'DON\'T SQUEEZE','it can push deeper',PINK,76);
+ h(T9,T10,'YOUR OWN OIL','trapped by your own skin',GOLD,76);
+ // process chips
+ if(t>=T1&&t<T9){const chips=[['OIL',T2],['CORK',T4],['BACTERIA',T5],['ALARM',T6],['PIMPLE',T7]];const cw=190,gx=W/2-(chips.length*cw+(chips.length-1)*14)/2;ctx.save();chips.forEach((cp,i)=>{const on=t>=cp[1]-(i===0?T2-T1:0)&&true;const act=t>=cp[1]&&(i===chips.length-1||t<chips[i+1][1]);const x=gx+i*(cw+14),y=1450;ctx.globalAlpha=t>=cp[1]||i===0?1:.35;ctx.fillStyle=act?GOLD:INK;rrect(ctx,x,y,cw,64,32);ctx.fill();OV.txt(cp[0],x+cw/2,y+33,26,act?'#2a1400':'#ffffff',{w:700,max:cw-20});});ctx.restore();}
+ if(t>=T8&&t<T9){const k=sm1((t-T8)/.6);ctx.save();ctx.globalAlpha=k;ctx.strokeStyle=PINK;ctx.fillStyle=PINK;ctx.lineWidth=14;ctx.lineCap='round';const ay=1000+30*Math.sin(t*8);ctx.beginPath();ctx.moveTo(W/2,640);ctx.lineTo(W/2,ay);ctx.stroke();ctx.beginPath();ctx.moveTo(W/2-60,ay-40);ctx.lineTo(W/2,ay+30);ctx.lineTo(W/2+60,ay-40);ctx.closePath();ctx.fill();ctx.restore();}
+ OV.drawCaption(t);
+ if(t>=T10){const k=pop((t-T10)/.35);ctx.save();ctx.translate(W/2,420);ctx.scale(k,k);ctx.fillStyle=GOLD;rrect(ctx,-430,-100,860,200,100);ctx.fill();OV.txt('FOLLOW',0,-30,110,'#2a1400',{font:'AB',w:400});OV.txt('a new Why every day',0,52,46,'#2a1400',{w:700});ctx.restore();}
+ return out.toDataURL('image/jpeg',.93);
+};
+window.READY=true;
+</script></body></html>

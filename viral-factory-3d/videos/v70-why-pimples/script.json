@@ -1,0 +1,61 @@
+{
+ "voice": "am_michael",
+ "speed": 1.17,
+ "lines": [
+  {
+   "say": "Your skin makes oil all day, and that oil is what starts a pimple.",
+   "caption": "Oil",
+   "pause_before": 0.05
+  },
+  {
+   "say": "Every pore is a tiny tube with an oil gland at the bottom.",
+   "caption": "Pore",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Hormones can crank that gland up, and the oil piles up fast.",
+   "caption": "Hormones",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Wait... the oil alone isn't the problem?",
+   "caption": "Wait",
+   "pause_before": 0.1
+  },
+  {
+   "say": "You see, dead skin cells and dried oil pack together like a cork.",
+   "caption": "Cork",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Sealed under it, the oil is a buffet for bacteria already living in your pore.",
+   "caption": "Bacteria",
+   "pause_before": 0.1
+  },
+  {
+   "say": "They multiply and break the oil into irritating chemicals, so your body sends white blood cells.",
+   "caption": "Alarm",
+   "pause_before": 0.1
+  },
+  {
+   "say": "That swelling and pus is the pimple. If the cork stays open, it looks like a dark dot, a blackhead.",
+   "caption": "Pimple",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Squeezing can push it deeper, so it heals slower.",
+   "caption": "Don't squeeze",
+   "pause_before": 0.1
+  },
+  {
+   "say": "So a pimple is just your own oil, trapped by your own skin.",
+   "caption": "Trapped",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Follow for a new Why every day.",
+   "caption": "Follow",
+   "pause_before": 0.1
+  }
+ ]
+}

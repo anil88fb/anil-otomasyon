@@ -1,0 +1,188 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:PF;font-weight:900;src:url(/node_modules/@fontsource/playfair-display/files/playfair-display-latin-900-normal.woff2)}
+@font-face{font-family:BC;font-weight:700;src:url(/node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-700-normal.woff2)}
+@font-face{font-family:BC;font-weight:600;src:url(/node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-600-normal.woff2)}
+body{margin:0;background:#000}canvas{display:block}
+</style></head><body><canvas id="out" width="1080" height="1920"></canvas>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// v71 "What If You Never Cut Your Hair?" (WHY? #71) — decision-C look: glossy hair tresses (sheen + clearcoat strands), brass ruler on pored scalp, glass hourglass with falling sand,
+// layered-skin follicle cutaway with glowing papilla and the growth/shutdown/rest cycle, marble floor with shedding strands, tress line-up under a gold spotlight.
+// Effects: vertigo dolly zoom, freeze-frame, zoom-through cut, orbit, time-lapse growth, pull-back reveal.
+import * as THREE from 'three';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
+import {W,H,clamp,ease,lerp,V,pop,hash,fbm,canvasTex,normalTex,pts,gradSphere,setup,shadowLight,rrect} from '/assets/kit.js';
+import {makeOverlay} from '/assets/ov.js';
+await Promise.all(['900 40px PF','700 40px BC','600 40px BC'].map(f=>document.fonts.load(f)));
+const TIMING=await (await fetch('timing.json')).json(),SCRIPT=await (await fetch('script.json')).json(),S=TIMING.segments;
+const {glc,renderer,scene,camera,composer,bloom,ctx}=setup({envI:.5,exposure:.95,bloomS:.2,bloomT:.88});
+const out=document.getElementById('out');
+const T=i=>S[i].start-0.1;
+const [T0,T1,T2,T3,T4,T5,T6,T7,T8,T9]=[0,1,2,3,4,5,6,7,8,9].map(T);
+const COP='#ff9d4d',TEAL='#4de0d0',INK='rgba(14,22,30,.9)';
+const OV=makeOverlay(ctx,SCRIPT,S,{A:COP,B:TEAL,INK,head:'PF',body:'BC',tag:'WHY? #71',KEY:/^(hair|stops|growing|timer|follicle|growth|shrinks|rests|shed|hairs|centimeter|month|best|forever|longest)/i,capY:1620,capSize:92,headW:900});
+const sm1=x=>{x=clamp(x);return x*x*(3-2*x);};
+const phys=o=>new THREE.MeshPhysicalMaterial(o);
+const add=(g,geo,mat,x=0,y=0,z=0)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;g.add(m);return m;};
+const G={};const mk=n=>{const g=new THREE.Group();scene.add(g);G[n]=g;return g;};
+const rad=d=>d*Math.PI/180;
+const poreN=normalTex(1024,1024,5,170,3.2),fleshN=normalTex(512,512,11,70,4),marbN=normalTex(512,512,19,12,2.5);
+const skinTex=canvasTex(1024,1024,(g,w,h)=>{g.fillStyle='#d9a98e';g.fillRect(0,0,w,h);
+ for(let i=0;i<1400;i++){const x=hash(i,1)*w,y=hash(i,2)*h,r=10+hash(i,3)*48;const gr=g.createRadialGradient(x,y,0,x,y,r);const col=hash(i,4)<.5?'200,136,112':'236,196,170';gr.addColorStop(0,`rgba(${col},.22)`);gr.addColorStop(1,`rgba(${col},0)`);g.fillStyle=gr;g.fillRect(x-r,y-r,2*r,2*r);}
+ for(let i=0;i<2600;i++){g.fillStyle=`rgba(90,50,38,${.06+hash(i,12)*.14})`;g.beginPath();g.arc(hash(i,10)*w,hash(i,11)*h,1+hash(i,13)*1.6,0,7);g.fill();}});
+skinTex.repeat.set(3,3);poreN.repeat.set(3,3);
+const skinM=phys({map:skinTex,normalMap:poreN,normalScale:new THREE.Vector2(1.0,1.0),roughness:.5,clearcoat:.3,clearcoatRoughness:.3,sheen:.9,sheenRoughness:.4,sheenColor:new THREE.Color('#ffb59a')});
+const layerTex=canvasTex(512,1024,(g,w,h)=>{[[0,.07,'#e0b08c'],[.07,.5,'#e58f8a'],[.5,1,'#f3d27a']].forEach(([a,b,c])=>{g.fillStyle=c;g.fillRect(0,a*h,w,(b-a)*h);});
+ for(let i=0;i<500;i++){const y=(.08+hash(i,1)*.42)*h;g.strokeStyle=`rgba(255,${210+hash(i,2)*40|0},${200+hash(i,2)*40|0},${.1+hash(i,3)*.18})`;g.lineWidth=1+hash(i,4)*3;g.beginPath();const x=hash(i,5)*w;g.moveTo(x,y);g.bezierCurveTo(x+40,y+(hash(i,6)-.5)*50,x+90,y+(hash(i,7)-.5)*50,x+150,y+(hash(i,8)-.5)*30);g.stroke();}
+ for(let i=0;i<260;i++){const x=hash(i,11)*w,y=(.52+hash(i,12)*.46)*h,r=14+hash(i,13)*26;const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba(255,238,170,.55)');gr.addColorStop(1,'rgba(220,170,60,.0)');g.fillStyle=gr;g.fillRect(x-r,y-r,2*r,2*r);}});
+const tissM=phys({map:layerTex,normalMap:fleshN,normalScale:new THREE.Vector2(.6,.6),roughness:.4,clearcoat:.6,clearcoatRoughness:.3,sheen:.6,sheenColor:new THREE.Color('#ffc0b0')});
+const hairM=phys({color:'#4a2a16',roughness:.3,clearcoat:.8,clearcoatRoughness:.2,sheen:1,sheenRoughness:.3,sheenColor:new THREE.Color('#d08a50')});
+const brassM=phys({color:'#d9a84a',metalness:1,roughness:.22,clearcoat:.4});
+// tress geometry: n strands from a small root disc, length len, gentle waves, merged
+function tress(len,n,seed,wave=.12,rootR=.22,dir=-1){const gs=[];for(let i=0;i<n;i++){const a=hash(i,seed)*6.283,r=Math.sqrt(hash(i,seed+1))*rootR,x0=Math.cos(a)*r,z0=Math.sin(a)*r,ph=hash(i,seed+2)*6.28,amp=wave*(.5+hash(i,seed+3)),L=len*(.93+.07*hash(i,seed+4));
+  const pp=[];for(let k=0;k<=12;k++){const u=k/12;pp.push(V(x0+Math.sin(u*5+ph)*amp*u+(x0*u*.6),dir*u*L,z0+Math.cos(u*4.2+ph)*amp*u+(z0*u*.6)));}
+  gs.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pp),40,.017,5,false));}
+ return mergeGeometries(gs);}
+
+// ============ TRESS HOOK / GROWTH / LINEUP ============
+const TR=mk('tress');TR.add(gradSphere('#0e2a34','#1e4a56','#06141a',140));
+const longT=add(TR,tress(9,110,1,.35,.35),hairM,0,5,0);
+const floorM=phys({color:'#1c2a30',roughness:.35,clearcoat:.5});
+add(TR,new THREE.CylinderGeometry(9,9,.3,96),floorM,0,-5.2,0);
+const rail=add(TR,new THREE.CylinderGeometry(.1,.1,16,32),brassM,0,5.1,0);rail.rotation.z=Math.PI/2;rail.visible=false;rail.position.y=2.75;
+// scalp growth close-up
+const GR=mk('growth');GR.add(gradSphere('#0e2a34','#2a5a60','#06141a',140));
+const scalp=add(GR,new THREE.SphereGeometry(40,256,128),skinM,0,-40,0);scalp.castShadow=false;
+const tuft=new THREE.Group();GR.add(tuft);const tuftG=tress(3.2,70,7,.1,.5,1);add(tuft,tuftG,hairM,0,0,0);
+// pivot tweak: tuft grows upward from y=0
+const rulerTex=canvasTex(256,1024,(g,w,h)=>{g.fillStyle='#d9a84a';g.fillRect(0,0,w,h);g.fillStyle='#2a1a08';for(let i=0;i<=40;i++){const y=h-i/40*h*.97-10;const len=i%10===0?110:i%5===0?80:48;g.fillRect(0,y,len,4);}g.font='700 44px "Barlow Condensed"';g.textAlign='left';[0,1,2,3,4].forEach(n=>g.fillText(String(n*1),130,h-n*10/40*h*.97-10+14));});
+const ruler=add(GR,new RoundedBoxGeometry(.5,3.3,.06,4,.02),phys({map:rulerTex,metalness:.9,roughness:.25,clearcoat:.5}),-1.4,1.65,0);
+const markM=phys({color:'#4de0d0',emissive:'#20c0b0',emissiveIntensity:1.5,roughness:.2});
+const mark=add(GR,new THREE.TorusGeometry(.62,.025,16,80),markM,0,1,0);mark.rotation.x=Math.PI/2;
+const gKey=shadowLight('#ffe8d0',1.9,[-4,8,6],7);GR.add(gKey);GR.add(gKey.target);const gRim=new THREE.PointLight('#4de0d0',80,40,1.5);gRim.position.set(4,3,-4);GR.add(gRim);GR.add(new THREE.HemisphereLight('#d8f0ff','#1a2830',.5));
+const gdust=pts(90,[10,6,8],71,.03,'#e8f8ff',.4);gdust.position.y=1.5;GR.add(gdust);
+// lights for tress scene
+const tKey=shadowLight('#ffe8d0',2.6,[-4,10,8],10);TR.add(tKey);TR.add(tKey.target);const tRim=new THREE.PointLight('#4de0d0',120,50,1.4);tRim.position.set(6,3,-5);TR.add(tRim);TR.add(new THREE.HemisphereLight('#c8e8ff','#102028',.45));
+const tdust=pts(120,[14,16,10],72,.04,'#e8f8ff',.35);TR.add(tdust);
+// lineup tresses
+const LU=new THREE.Group();TR.add(LU);const lens=[1.8,2.8,3.6,4.6,6.2];const lu=lens.map((L,i)=>{const t=add(LU,tress(L,60,20+i,.2,.2),hairM,(i-2)*2.2,2.6,0);return t;});
+const crown=add(LU,new THREE.TorusGeometry(.5,.06,16,64),phys({color:'#ffd23f',metalness:1,roughness:.2,emissive:'#ffb020',emissiveIntensity:1.2}),2*2.2,3.2,0);crown.rotation.x=Math.PI/2;
+const spot=new THREE.SpotLight('#ffe8a0',0,30,.35,.6,1);spot.position.set(4.4,10,5);spot.target.position.set(4.4,-1,0);TR.add(spot);TR.add(spot.target);
+function updateTress(t,mode){
+ longT.visible=mode==='hook';LU.visible=mode==='lineup';rail.visible=mode==='lineup';
+ if(mode==='hook'){longT.position.y=lerp(14,5,sm1(t/1.3));longT.rotation.y=t*.15;}
+ if(mode==='lineup'){const k=clamp((t-T8)/1.2);lu.forEach((m,i)=>{m.position.y=lerp(9,2.6+(lens[i]>5?0:0),sm1(k-i*.1));m.rotation.y=Math.sin(t*.5+i)*.1;});
+  crown.visible=t>T8+1.6;crown.position.y=2.6+0.7+Math.sin(t*3)*.08;crown.rotation.z=t*1.5;spot.intensity=sm1((t-T8-1.4)/.8)*350;}
+ else spot.intensity=0;
+ const q=tdust.geometry.attributes.position,b=tdust.userData.base;for(let i=0;i<q.count;i++)q.setXYZ(i,b[i*3]+Math.sin(t*.3+i)*.3,b[i*3+1]+Math.sin(t*.2+i*1.3)*.4,b[i*3+2]);q.needsUpdate=true;}
+function updateGrowth(t){const k=sm1((t-T1-.2)/2.6);tuft.scale.set(1,.12+.88*k,1);mark.visible=t>T1+1.2;mark.position.y=1.0;mark.material.emissiveIntensity=1+Math.sin(t*5)*.5;
+ const q=gdust.geometry.attributes.position,b=gdust.userData.base;for(let i=0;i<q.count;i++)q.setXYZ(i,b[i*3]+Math.sin(t*.4+i)*.3,b[i*3+1]+Math.sin(t*.3+i*1.3)*.3,b[i*3+2]);q.needsUpdate=true;return k;}
+
+// ============ HOURGLASS ============
+const HG=mk('hourglass');HG.add(gradSphere('#1a1030','#3a2058','#08040e',140));
+const gp=[];for(let i=0;i<=60;i++){const u=i/60,y=lerp(-3,3,u);const r=.18+2.0*Math.pow(Math.abs(y)/3,.7)*(1-.15*Math.exp(-Math.pow(y/.8,2)));gp.push(new THREE.Vector2(Math.max(.12,r),y));}
+const glassM=phys({color:'#ffffff',transmission:1,roughness:.03,ior:1.5,thickness:.3,clearcoat:1,transparent:true,side:THREE.DoubleSide});
+const hgl=add(HG,new THREE.LatheGeometry(gp,128),glassM,0,0,0);hgl.castShadow=false;
+const capG=new THREE.CylinderGeometry(2.4,2.4,.35,96);add(HG,capG,brassM,0,3.2,0);add(HG,capG,brassM,0,-3.2,0);
+for(let i=0;i<3;i++){const a=i*2.094+.5;add(HG,new THREE.CylinderGeometry(.1,.1,6.4,24),brassM,Math.cos(a)*2.25,0,Math.sin(a)*2.25);}
+const sandM=phys({color:'#ffb868',roughness:.7,normalMap:fleshN,normalScale:new THREE.Vector2(1,1),emissive:'#ff9030',emissiveIntensity:.15});
+const sandTop=add(HG,new THREE.SphereGeometry(1,64,48),sandM,0,1.7,0),sandBot=add(HG,new THREE.ConeGeometry(1,1,64,1),sandM,0,-2.9,0);
+const stream=add(HG,new THREE.CylinderGeometry(.04,.04,1,12),sandM,0,0,0);
+const grains=pts(60,[.5,2,.5],73,.12,'#ffc890',.9,false);HG.add(grains);
+const hKey=shadowLight('#fff0e0',2.4,[-4,8,8],8);HG.add(hKey);HG.add(hKey.target);const hRim=new THREE.PointLight('#8a70ff',140,40,1.4);hRim.position.set(5,2,-5);HG.add(hRim);HG.add(new THREE.HemisphereLight('#d8c8ff','#180c28',.5));
+function updateHourglass(t){const k=sm1((t-T3-.2)/5.0);sandTop.scale.set(1.6*(1-k)+.01,.75*(1-k)+.01,1.6*(1-k)+.01);sandTop.position.y=lerp(.9,1.3,k);
+ const h=.1+1.6*k;sandBot.scale.set(1.9,h,1.9);sandBot.position.y=-3+h/2+.05;stream.scale.set(1,k<1?3.4:.001,1);stream.position.y=-1.2;
+ const q=grains.geometry.attributes.position,b=grains.userData.base;for(let i=0;i<q.count;i++){const e=(t*1.2+hash(i,2))%1;q.setXYZ(i,(hash(i,3)-.5)*.1,.3-e*3,(hash(i,4)-.5)*.1);}q.needsUpdate=true;grains.visible=k<1;
+ HG.rotation.y=t*.25;return k;}
+
+// ============ FOLLICLE CYCLE ============
+const FO=mk('follicle');FO.add(gradSphere('#10202a','#1e3c4c','#060e14',140));
+const tL=add(FO,new RoundedBoxGeometry(6,6.4,1.4,6,.12),tissM,-3.7,0,-.5),tR=add(FO,new RoundedBoxGeometry(6,6.4,1.4,6,.12),tissM,3.7,0,-.5);
+add(FO,new THREE.BoxGeometry(14,6.4,.3),phys({color:'#a85a58',roughness:.6,map:layerTex}),0,0,-1.45);
+const prof=[];for(let i=0;i<=40;i++){const u=i/40,y=lerp(-2.6,3.2,u);let r=.4+.3*Math.pow(Math.max(0,(y-2.4)/.8),2)+.38*Math.exp(-Math.pow((y+2.1)/.5,2));prof.push(new THREE.Vector2(r,y));}
+const wallM=phys({color:'#f0a8a0',roughness:.25,clearcoat:.9,transparent:true,opacity:.6,sheen:.8,sheenColor:new THREE.Color('#ffc8c0'),side:THREE.DoubleSide,depthWrite:false,normalMap:fleshN,normalScale:new THREE.Vector2(.5,.5)});
+const wall=add(FO,new THREE.LatheGeometry(prof,96,Math.PI/2,Math.PI),wallM,0,0,0);wall.castShadow=false;
+const shaftM=phys({color:'#4a2a16',roughness:.3,clearcoat:.8,sheen:1,sheenColor:new THREE.Color('#d08a50')});
+const shaftG=new THREE.CylinderGeometry(.13,.15,1,32);shaftG.translate(0,.5,0);
+const shaft1=add(FO,shaftG,shaftM,0,-2,-.2),shaft2=add(FO,shaftG,shaftM,0,-2,-.2);
+const bulbM=phys({color:'#ff8a3a',emissive:'#ff7a20',emissiveIntensity:1.4,roughness:.25,clearcoat:1,transmission:.2,thickness:.5});
+const bulb1=add(FO,new THREE.SphereGeometry(.5,64,48),bulbM,0,-2.2,-.2),bulb2=add(FO,new THREE.SphereGeometry(.4,64,48),bulbM,0,-2.2,-.2);
+const cellM=phys({color:'#fff0d0',emissive:'#ffc070',emissiveIntensity:1.4,roughness:.2,clearcoat:1});
+const cells=Array.from({length:14},()=>add(FO,new THREE.SphereGeometry(.07,16,12),cellM,0,0,0));
+const fKey=shadowLight('#ffe8d8',2.0,[3,7,9],8);FO.add(fKey);FO.add(fKey.target);const fRim=new THREE.PointLight('#4de0d0',120,40,1.4);fRim.position.set(-6,3,-3);FO.add(fRim);FO.add(new THREE.HemisphereLight('#ffd8d0','#201828',.4));
+const fdust=pts(110,[16,12,8],74,.04,'#e0f4ff',.35);FO.add(fdust);
+function updateFollicle(t){
+ const a=sm1((t-T4)/(T5-T4)),c=sm1((t-T5-.2)/2.4),r=sm1((t-T6-.2)/(T7-T6-.4));
+ // old hair
+ const lenGrow=lerp(2.2,6.6,a);let bY=lerp(-2.2,.4,c),sY=bY+.2;const wallS=lerp(1,.55,c);
+ const shed=sm1((t-T6-1.6)/1.8);
+ shaft1.position.y=lerp(sY-.2,sY+1.6+shed*2.0,0)+(t>T6?r*1.0:0)+shed*.0;shaft1.scale.set(1,lenGrow,1);shaft1.position.x=shed*.5;shaft1.rotation.z=-shed*.5;
+ bulb1.position.y=bY;bulb1.scale.setScalar(lerp(1,.55,c)*(1-sm1((t-T6)/1.2)));bulbM.emissiveIntensity=1.4*(1-.7*c);
+ wall.scale.set(1,1,1);wall.scale.x=wall.scale.z=lerp(1,.8,c);
+ // new hair
+ const n=sm1((t-T6-.6)/1.6);bulb2.visible=t>T6+.3;bulb2.scale.setScalar(Math.max(.001,n));shaft2.visible=t>T6+.6;shaft2.position.y=-2.1;shaft2.scale.set(1,.2+2.4*sm1((t-T6-.8)/2.8),1);
+ cells.forEach((m,i)=>{const gr=t<T5?1:t<T6?0:0;const e=(t*.6+hash(i,2))%1;m.visible=t>=T4&&t<T5+.5||t>T6+.6;const by=t<T6?bY:-2.2;m.position.set((hash(i,3)-.5)*.3,by+.4+e*(t<T6?1.0:.8),-.2+(hash(i,4)-.5)*.2);m.scale.setScalar(.7+.3*Math.sin(t*6+i));});
+ const q=fdust.geometry.attributes.position,b=fdust.userData.base;for(let i=0;i<q.count;i++)q.setXYZ(i,b[i*3]+Math.sin(t*.3+i)*.3,b[i*3+1]+Math.sin(t*.2+i*1.3)*.4,b[i*3+2]);q.needsUpdate=true;
+ return {a,c,r};}
+
+// ============ SHEDDING ============
+const SH=mk('shed');SH.add(gradSphere('#0e1e28','#26404c','#060c10',140));
+const marbTex=canvasTex(1024,1024,(g,w,h)=>{g.fillStyle='#c4c8cc';g.fillRect(0,0,w,h);for(let i=0;i<26;i++){g.strokeStyle=`rgba(${90+hash(i,2)*50|0},${95+hash(i,2)*40|0},${110},${.08+hash(i,3)*.16})`;g.lineWidth=1+hash(i,4)*3;g.beginPath();let x=hash(i,5)*w,y=0;g.moveTo(x,y);for(let k=0;k<12;k++){x+=(hash(i,10+k)-.5)*160;y+=h/12;g.lineTo(x,y);}g.stroke();}});
+add(SH,new THREE.BoxGeometry(30,.4,30),phys({map:marbTex,normalMap:marbN,normalScale:new THREE.Vector2(.3,.3),roughness:.12,clearcoat:1,clearcoatRoughness:.05}),0,-.2,0);
+const NS=34,strands=[];const sg=new THREE.TubeGeometry(new THREE.CatmullRomCurve3([V(-1.8,0,0),V(-.6,.2,.1),V(.6,-.2,-.1),V(1.8,.15,0)]),32,.028,6,false);
+for(let i=0;i<NS;i++){const m=add(SH,sg,hairM,0,0,0);strands.push(m);}
+const shKey=shadowLight('#ffe8d0',1.5,[-4,10,6],8);SH.add(shKey);SH.add(shKey.target);const shRim=new THREE.PointLight('#4de0d0',90,40,1.4);shRim.position.set(5,2,-5);SH.add(shRim);SH.add(new THREE.HemisphereLight('#d8f0ff','#1a2830',.45));
+function updateShed(t){const k=t-T7;let landed=0;strands.forEach((m,i)=>{const t0=.1+i*(4.6/NS),u=clamp((k-t0)/1.4);const x=(hash(i,1)-.5)*7,z=(hash(i,2)-.5)*5;const sy=lerp(9+hash(i,3)*3,.03+.005*i%1*0,u*u);m.position.set(x+Math.sin(u*6+i)*.4*(1-u),sy,z);m.rotation.set(0,hash(i,4)*6.28+u*3,(1-u)*(hash(i,5)-.5)*2);m.visible=k>t0;if(u>=1)landed++;});return landed;}
+
+// ---------- cameras ----------
+const shake=t=>V(Math.sin(t*1.1)*.012,Math.cos(t*.8)*.01,0);
+function kf(t,K){if(t<=K[0][0])return K[0];for(let i=0;i<K.length-1;i++){const a=K[i],b=K[i+1];if(t<b[0]){const k=ease((t-a[0])/(b[0]-a[0]));return a.map((v,j)=>j?lerp(v,b[j],k):t);}}return K[K.length-1];}
+const fromKF=r=>({cp:V(r[1],r[2],r[3]),cl:V(r[4],r[5],r[6]),fov:r[7]});
+function camTress(t){
+ if(t<T1){const k=ease(clamp(t/(T1-.1)));const d=lerp(5,13,k);const fov=2*Math.atan(Math.tan(rad(28))*5/d)*180/Math.PI;return {cp:V(0,2+k*1.5,d),cl:V(0,lerp(3,-1,k),0),fov};}
+ if(t<T3)return {cp:V(0,3.5,13),cl:V(0,-1,0),fov:28};
+ const k=ease(clamp((t-T8)/(T9-T8)));return {cp:V(lerp(-4,2,k),lerp(2.5,3.5,k),lerp(25,28,k)),cl:V(1.0,.4,0),fov:36};}
+const camGrowth=t=>{const k=ease(clamp((t-T1)/(T2-T1)));return {cp:V(lerp(2.6,1.2,k),lerp(.9,1.9,k),lerp(4.5,6.4,k)),cl:V(-.3,lerp(.5,1.4,k),0),fov:34};};
+const camHG=t=>{const k=ease(clamp((t-T3)/(T4-T3)));return {cp:V(lerp(5,-1,k),lerp(1,.4,k),lerp(14,11,k)),cl:V(0,0,0),fov:36};};
+const FK=[[T4,.4,1.2,7.8,0,.6,0,36],[T5,.2,.2,6.4,0,-.4,0,34],[T5+.1,-.8,.6,7.6,0,.6,0,36],[T6,-.4,.9,7.4,0,.6,0,36],[T6+.05,.8,-1.2,6.4,0,-1.4,0,34],[T7,-.5,.6,8.4,0,.8,0,38]];
+const camShed=t=>{const k=ease(clamp((t-T7)/(T8-T7)));return {cp:V(lerp(3,-2,k),lerp(3.2,2,k),lerp(5.5,7,k)),cl:V(0,lerp(.4,.2,k),0),fov:36};};
+window.renderAt=function(t){
+ const scn=t<T1?'tress':t<T2?'growth':t<T3?'growth':t<T4?'hourglass':t<T7?'follicle':t<T8?'shed':'tress';
+ const mode=t<T3?'hook':'lineup';
+ const frz=t>=T2&&t<T3;
+ Object.keys(G).forEach(k=>G[k].visible=(k===scn));
+ const tt=frz?T2:t;let c,fo={a:0,c:0,r:0},gk=0,hg=0,landed=0;
+ if(scn==='tress'){updateTress(tt,t<T3?'hook':'lineup');c=camTress(tt);}else if(scn==='growth'){gk=updateGrowth(tt);c=camGrowth(tt);}else if(scn==='hourglass'){hg=updateHourglass(tt);c=camHG(tt);}else if(scn==='follicle'){fo=updateFollicle(tt);c=fromKF(kf(tt,FK));}else{landed=updateShed(tt);c=camShed(tt);}
+ camera.position.copy(c.cp).add(shake(tt));camera.fov=c.fov;camera.updateProjectionMatrix();camera.lookAt(c.cl);camera.updateMatrixWorld();
+ bloom.strength=scn==='follicle'||scn==='hourglass'?.3:.2;bloom.enabled=!window.NOBLOOM;
+ composer.render();ctx.drawImage(glc,0,0);
+ if(frz){const id=ctx.getImageData(0,0,W,H),d=id.data;for(let i=0;i<d.length;i+=4){const g=.3*d[i]+.59*d[i+1]+.11*d[i+2];d[i]=d[i+1]=d[i+2]=g;}ctx.putImageData(id,0,0);ctx.fillStyle='rgba(8,16,22,.25)';ctx.fillRect(0,0,W,H);OV.txt('?',W/2,H*.45,520,'#ffffff',{font:'PF',w:900});}
+ const mb=(a,b,amt)=>{if(t>=a&&t<b){const k=1-Math.abs((t-a)/(b-a)*2-1);ctx.save();ctx.globalAlpha=amt*k;for(let s=1;s<5;s++){const z=1+s*.05;ctx.drawImage(glc,W/2-W*z/2,H/2-H*z/2,W*z,H*z);}ctx.restore();}};
+ mb(T1-.25,T1+.35,.45);mb(T3-.15,T3+.35,.3);mb(T4-.25,T4+.4,.5);mb(T5-.15,T5+.35,.3);mb(T6-.15,T6+.35,.3);mb(T7-.25,T7+.4,.45);mb(T8-.25,T8+.4,.45);
+ {const vg=ctx.createRadialGradient(W/2,H*.48,H*.25,W/2,H*.5,H*.78);vg.addColorStop(0,'rgba(4,10,14,0)');vg.addColorStop(1,'rgba(4,10,14,.5)');ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);}
+ [T1,T3,T4,T7,T8].forEach(tt2=>{const d=Math.abs(t-tt2);if(d<.1){ctx.fillStyle=`rgba(240,250,255,${(1-d/.1)*.5})`;ctx.fillRect(0,0,W,H);}});
+ {let g=ctx.createLinearGradient(0,0,0,470);g.addColorStop(0,'rgba(6,14,20,.62)');g.addColorStop(1,'rgba(6,14,20,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,470);
+  g=ctx.createLinearGradient(0,1430,0,H);g.addColorStop(0,'rgba(6,14,20,0)');g.addColorStop(1,'rgba(6,14,20,.7)');ctx.fillStyle=g;ctx.fillRect(0,1430,W,500);}
+ OV.tag();
+ const h=(a,b,title,sub,col=COP,sz=84,y=300)=>{if(t>=a&&t<b)OV.hud(y,title,sub,(t-a)/.3,col,sz);};
+ h(0,T1,'HAIR STOPS GROWING','even if you never cut it',COP,66);
+ h(T1,T2,'1 CM A MONTH','about 15 cm a year',TEAL,84);
+ h(T2,T3,'WAIT… FOREVER?','',COP,72);
+ h(T3,T4,'A TIMER IN EVERY FOLLICLE','a battery with an off switch',TEAL,50);
+ h(T4,T5,'PHASE 1: GROWTH','lasts several years',COP,70);
+ h(T5,T6,'PHASE 2: SHUTDOWN','root shrinks for weeks',TEAL,64);
+ h(T6,T7,'PHASE 3: REST','a new hair pushes it out',COP,70);
+ h(T7,T8,'100–200 A DAY','normal shedding',TEAL,84);
+ h(T8,T9,'BEST TIMER WINS','longest hair = longest growth',COP,66);
+ if(t>=T4&&t<T7){const chips=[['GROW',T4],['SHRINK',T5],['REST',T6]];const cw=250,gx=W/2-(3*cw+2*16)/2;ctx.save();chips.forEach((cp,i)=>{const act=t>=cp[1]&&(i===2||t<chips[i+1][1]);const x=gx+i*(cw+16),y=1450;ctx.globalAlpha=t>=cp[1]?1:.35;ctx.fillStyle=act?COP:INK;rrect(ctx,x,y,cw,68,34);ctx.fill();OV.txt(cp[0],x+cw/2,y+35,32,act?'#2a1400':'#ffffff',{w:700,max:cw-20});});ctx.restore();}
+ if(scn==='hourglass')OV.dial(W/2+300,1190,Math.round(hg*100)+'%',hg,'OF TIMER USED',TEAL,(t-T3-.3)/.4);
+ if(t>=T7&&t<T8)OV.dial(W-190,1190,'100–200',clamp((t-T7)/4.4),'HAIRS / DAY',COP,(t-T7-.3)/.4);
+ if(t>=T1&&t<T2){const k=sm1((t-T1-1.4)/.6);if(k>0){ctx.save();ctx.globalAlpha=k;OV.txt('+1 cm',W/2+120,880,110,TEAL,{font:'PF',w:900});ctx.restore();}}
+ OV.drawCaption(t);
+ if(t>=T9){const k=pop((t-T9)/.35);ctx.save();ctx.translate(W/2,420);ctx.scale(k,k);ctx.fillStyle=COP;rrect(ctx,-430,-100,860,200,100);ctx.fill();OV.txt('FOLLOW',0,-30,110,'#2a1400',{font:'PF',w:900});OV.txt('a new Why every day',0,52,50,'#2a1400',{w:700});ctx.restore();}
+ return out.toDataURL('image/jpeg',.93);
+};
+window.READY=true;
+</script></body></html>

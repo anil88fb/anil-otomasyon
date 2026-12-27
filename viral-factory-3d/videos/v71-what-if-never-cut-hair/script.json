@@ -1,0 +1,56 @@
+{
+ "voice": "af_nicole",
+ "speed": 1.22,
+ "lines": [
+  {
+   "say": "Your hair stops growing, even if you never cut it.",
+   "caption": "It stops",
+   "pause_before": 0.05
+  },
+  {
+   "say": "A hair grows about one centimeter a month.",
+   "caption": "1 cm a month",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Wait... so why can't it grow forever?",
+   "caption": "Wait",
+   "pause_before": 0.1
+  },
+  {
+   "say": "You see, every follicle runs on a timer, like a battery with an off switch.",
+   "caption": "Timer",
+   "pause_before": 0.1
+  },
+  {
+   "say": "First, a growth phase lasting several years.",
+   "caption": "Growth",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Then the root shrinks for a few weeks, and growth shuts off.",
+   "caption": "Shutdown",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Then the old hair rests until a new one pushes it out.",
+   "caption": "Rest",
+   "pause_before": 0.1
+  },
+  {
+   "say": "That's why you shed 100 to 200 hairs a day, and it's normal.",
+   "caption": "Shedding",
+   "pause_before": 0.1
+  },
+  {
+   "say": "The longest hair on any head is just the one with the best timer.",
+   "caption": "Best timer",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Follow for a new Why every day.",
+   "caption": "Follow",
+   "pause_before": 0.1
+  }
+ ]
+}
