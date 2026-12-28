@@ -1,0 +1,191 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:FR;font-weight:700;src:url(/node_modules/@fontsource/fraunces/files/fraunces-latin-700-normal.woff2)}
+@font-face{font-family:OT;font-weight:700;src:url(/node_modules/@fontsource/outfit/files/outfit-latin-700-normal.woff2)}
+@font-face{font-family:OT;font-weight:600;src:url(/node_modules/@fontsource/outfit/files/outfit-latin-600-normal.woff2)}
+body{margin:0;background:#000}canvas{display:block}
+</style></head><body><canvas id="out" width="1080" height="1920"></canvas>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// v72 "Why Do We Get Dark Circles?" (WHY? #72) — decision-C look: macro eye + under-eye skin (displaced smooth heightfield, wet glossy eyeball), x-ray to a vessel web,
+// then a tissue section: thin vs thick skin slab over glowing capillaries, deoxygenated blood, melanin, trough shadow.
+// Effects: vertigo dolly zoom, x-ray reveal, zoom-through cut, freeze-frame, orbit, light-sweep, pull-back reveal.
+import * as THREE from 'three';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+import {W,H,clamp,ease,lerp,V,pop,hash,fbm,canvasTex,pixelTex,normalTex,pts,gradSphere,setup,shadowLight,rrect} from '/assets/kit.js';
+import {makeOverlay} from '/assets/ov.js';
+await Promise.all(['700 40px FR','700 40px OT','600 40px OT'].map(f=>document.fonts.load(f)));
+const TIMING=await (await fetch('timing.json')).json(),SCRIPT=await (await fetch('script.json')).json(),S=TIMING.segments;
+const {glc,renderer,scene,camera,composer,bloom,ctx}=setup({envI:.5,exposure:.95,bloomS:.2,bloomT:.88});
+const out=document.getElementById('out');
+const T=i=>S[i].start-0.1;
+const [T0,T1,T2,T3,T4,T5,T6,T7,T8,T9,T10]=[0,1,2,3,4,5,6,7,8,9,10].map(T);
+const LAV='#c3b1ff',PEACH='#ffb58a',INK='rgba(22,14,40,.9)';
+const OV=makeOverlay(ctx,SCRIPT,S,{A:LAV,B:PEACH,INK,head:'FR',body:'OT',tag:'WHY? #72',KEY:/^(dark|circles|thin|skin|vessels|blood|window|pale|pigment|shadow|see-through|study|millimeters|oxygen|blue)/i,capY:1620,capSize:92,headW:700});
+const sm1=x=>{x=clamp(x);return x*x*(3-2*x);};
+const phys=o=>new THREE.MeshPhysicalMaterial(o);
+const add=(g,geo,mat,x=0,y=0,z=0)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;g.add(m);return m;};
+const G={};const mk=n=>{const g=new THREE.Group();scene.add(g);G[n]=g;return g;};
+const rad=d=>d*Math.PI/180;
+const poreN=normalTex(1024,1024,5,190,3.2),fleshN=normalTex(512,512,11,70,3),granN=normalTex(256,256,31,40,5);
+const gauss=(x,y,cx,cy,sx,sy)=>Math.exp(-(((x-cx)/sx)**2+((y-cy)/sy)**2));
+// ---- face heightfield (skin around the eye) ----
+function hf(x,y){
+ let h=.8*Math.exp(-(x*x/80+y*y/50));
+ const e=(x/2.1)**2+((y-.7)/.95)**2,re=Math.sqrt(e);
+ const open=sm1((1.15-e)/.45);h-=1.7*open;
+ h+=.3*Math.exp(-(((re-1.27)/.24)**2))*(y>.7?1.45:.8);
+ h+=.5*gauss(x,y,0,3.2,3.6,.8);
+ h-=.3*gauss(x,y,-.2,-1.45,1.9,.5);
+ h+=.45*gauss(x,y,0,-3.5,3.5,1.2);
+ h+=.04*Math.sin(x*7+y*3)*.2;
+ return h;}
+const skinTex=canvasTex(1024,1024,(g,w,h)=>{g.fillStyle='#d9a48b';g.fillRect(0,0,w,h);
+ for(let i=0;i<1500;i++){const x=hash(i,1)*w,y=hash(i,2)*h,r=12+hash(i,3)*54;const gr=g.createRadialGradient(x,y,0,x,y,r);const col=hash(i,4)<.5?'196,128,108':'238,196,170';gr.addColorStop(0,`rgba(${col},.2)`);gr.addColorStop(1,`rgba(${col},0)`);g.fillStyle=gr;g.fillRect(x-r,y-r,2*r,2*r);}
+ for(let i=0;i<2800;i++){g.fillStyle=`rgba(96,54,42,${.05+hash(i,12)*.12})`;g.beginPath();g.arc(hash(i,10)*w,hash(i,11)*h,1+hash(i,13)*1.5,0,7);g.fill();}});
+skinTex.repeat.set(2,2);poreN.repeat.set(6,4);
+const skinM=phys({map:skinTex,normalMap:poreN,normalScale:new THREE.Vector2(.9,.9),roughness:.52,clearcoat:.25,clearcoatRoughness:.35,sheen:1,sheenRoughness:.45,sheenColor:new THREE.Color('#ffb59c'),transparent:true});
+const blob=(col,rx,ry,cx,cy)=>canvasTex(512,512,(g,w,h)=>{g.fillStyle='#000';g.fillRect(0,0,w,h);g.save();g.translate(cx*w,(1-cy)*h);g.scale(rx*w,ry*h);const gr=g.createRadialGradient(0,0,0,0,0,1);gr.addColorStop(0,'#fff');gr.addColorStop(.55,'#9a9a9a');gr.addColorStop(1,'#000');g.fillStyle=gr;g.beginPath();g.arc(0,0,1,0,7);g.fill();g.restore();},false);
+// ============ FACE ============
+const FA=mk('face');FA.add(gradSphere('#2a2050','#4b3a70','#120a24',140));
+const skinG=new THREE.PlaneGeometry(14,10,320,230);{const p=skinG.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,hf(p.getX(i),p.getY(i)));skinG.computeVertexNormals();}
+const skin=add(FA,skinG,skinM,0,0,0);
+const tintMat=(c)=>new THREE.MeshStandardMaterial({color:c,roughness:.6,transparent:true,opacity:0,depthWrite:false,alphaMap:blob(c,.21,.085,.486,.355),polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3});
+const tintV=new THREE.Mesh(skinG,tintMat('#43287f'));FA.add(tintV);
+const tintM=new THREE.Mesh(skinG,tintMat('#7a4a2c'));FA.add(tintM);
+const tintS=new THREE.Mesh(skinG,tintMat('#1a0f2a'));FA.add(tintS);
+// eyeball
+const scl=canvasTex(512,512,(g,w,h)=>{g.fillStyle='#f3ebe6';g.fillRect(0,0,w,h);for(let i=0;i<46;i++){g.strokeStyle=`rgba(200,70,70,${.12+hash(i,2)*.2})`;g.lineWidth=1+hash(i,3)*1.6;g.beginPath();let x=hash(i,4)<.5?0:w,y=h*(.3+hash(i,5)*.4);g.moveTo(x,y);for(let k=1;k<6;k++){x+=(x?-1:1)*w*.07;y+=(hash(i,k+8)-.5)*34;g.lineTo(x,y);}g.stroke();}});
+const eyeM=phys({map:scl,roughness:.12,clearcoat:1,clearcoatRoughness:.04,sheen:.2});
+const eye=add(FA,new THREE.SphereGeometry(1.2,96,64),eyeM,0,.7,-.35);eye.scale.set(1.75,.82,1);
+const irisT=pixelTex(512,128,(u,v)=>{const r=v;const an=u*6.2832,f=fbm(Math.cos(an)*4+r*3,Math.sin(an)*4+r*3,3,3);if(r<.3)return [8,6,8];if(r>.93)return [30,26,20];const k=.45+.55*f;const ring=Math.max(0,1-Math.abs(r-.42)*6);const c=[110+80*k+40*ring,76+60*k+20*ring,38+26*k];const d=r>.8?.7:1;return [c[0]*d,c[1]*d,c[2]*d];});
+const irisG=new THREE.SphereGeometry(3,64,24,0,Math.PI*2,0,.2527);irisG.rotateX(Math.PI/2);
+const iris=add(FA,irisG,phys({map:irisT,roughness:.25,clearcoat:1,clearcoatRoughness:.05}),0,.7,-2.14+.075);iris.castShadow=false;
+const cornea=add(FA,new THREE.SphereGeometry(1.2,64,48),new THREE.MeshPhysicalMaterial({color:'#ffffff',roughness:0,metalness:0,transparent:true,opacity:.07,clearcoat:1,envMapIntensity:2.2,depthWrite:false}),0,.7,-.35);cornea.scale.set(1.76,.83,1.012);cornea.castShadow=false;
+// lashes
+const lashes=new THREE.InstancedMesh(new THREE.CapsuleGeometry(.011,.42,4,8),phys({color:'#1a0f0a',roughness:.4,clearcoat:.3}),40);FA.add(lashes);
+{const o=new THREE.Object3D();for(let i=0;i<40;i++){const a=.12+(Math.PI-.24)*(i+hash(i,9)*.6)/40;const x=2.12*Math.cos(a)*1.02,y=.7+.96*Math.sin(a)*1.02;const z=hf(x,y)+.02;o.position.set(x*1.02,y+.12,z+.03);const out=Math.atan2(Math.sin(a)*2.1*0+.96*Math.cos(a)*0+Math.sin(a),Math.cos(a)*.55);o.rotation.set(0,0,0);o.rotation.z=Math.atan2(Math.sin(a),Math.cos(a)*.6)-Math.PI/2+(hash(i,3)-.5)*.2;o.rotation.x=-.5;o.scale.set(1,.7+hash(i,5)*.5,1);o.updateMatrix();lashes.setMatrixAt(i,o.matrix);}lashes.instanceMatrix.needsUpdate=true;}
+// vessel web under the trough
+const fvM=phys({color:'#a8202c',roughness:.2,clearcoat:1,emissive:'#601018',emissiveIntensity:.5,transparent:true,opacity:0});
+const vessels=new THREE.Group();FA.add(vessels);
+const VC=[];[[-3,-.9,-2.6,-2.1],[-2.2,-.7,-1.2,-2.4],[-1,-.8,-.4,-2.3],[0,-.8,.3,-2.5],[1.1,-.75,1.4,-2.3],[2.2,-.9,2.8,-2.0]].forEach(([x0,y0,x1,y1],i)=>{const pts3=[];for(let k=0;k<=8;k++){const u=k/8;const x=lerp(x0,x1,u)+Math.sin(u*5+i)*.22,y=lerp(y0,y1,u)+Math.sin(u*4+i*2)*.12;pts3.push(V(x,y,hf(x,y)-.3));}const c=new THREE.CatmullRomCurve3(pts3);VC.push(c);vessels.add(new THREE.Mesh(new THREE.TubeGeometry(c,60,.05+.012*(i%3),14,false),fvM));});
+[[-2.9,-1.7,2.8,-1.45],[-2.6,-1.2,2.4,-1.15]].forEach(([x0,y0,x1,y1],i)=>{const pts3=[];for(let k=0;k<=8;k++){const u=k/8;const x=lerp(x0,x1,u),y=lerp(y0,y1,u)+Math.sin(u*6+i)*.15;pts3.push(V(x,y,hf(x,y)-.3));}const c=new THREE.CatmullRomCurve3(pts3);VC.push(c);vessels.add(new THREE.Mesh(new THREE.TubeGeometry(c,60,.04,12,false),fvM));});
+const fcell=new THREE.InstancedMesh(new THREE.SphereGeometry(.06,16,12),phys({color:'#c42030',roughness:.25,clearcoat:1,emissive:'#701018',emissiveIntensity:.5,transparent:true,opacity:0}),90);FA.add(fcell);
+const fKey=shadowLight('#ffe2cc',2.6,[-4,6,9],9);FA.add(fKey);FA.add(fKey.target);
+const fRim=new THREE.PointLight('#8f6bff',70,40,1.5);fRim.position.set(6,3,6);FA.add(fRim);
+FA.add(new THREE.HemisphereLight('#ffd8c8','#2a1840',.5));
+const fdust=pts(80,[14,9,8],77,.03,'#ffe8d0',.35);fdust.position.z=3;FA.add(fdust);
+const _o=new THREE.Object3D(),skinCol=new THREE.Color('#ffffff'),paleCol=new THREE.Color('#e9e6f2');
+function updateFace(t){
+ const xr=t<T1?1-.82*sm1((t-1.2)/1.0):(t<T6?.18:1-.82*(1-sm1((t-T6)/.8)));
+ const xrK=t<T1?1-xr:0; // cells visible during x-ray hook
+ const pale=sm1((t-T6-.3)/2.5)*(t<T9?1:1);
+ skinM.opacity=xr;skinM.depthWrite=xr>.99;skinM.color.copy(skinCol).lerp(paleCol,pale*.8);
+ fvM.opacity=t<T1?.95*(1-xr):0;
+ fvM.color.set(t>=T6?'#6a3aa0':'#a8202c');
+ tintV.material.opacity=t<T1?.9*xr:t<T6?0:(t<T9?.3+.65*sm1((t-T6-.2)/2.5):.95);
+ tintM.material.opacity=t<T7?0:.0+.6*sm1((t-T7-.2)/1.6)*(t<T9?1:1);
+ tintS.material.opacity=t<T8?0:.55*sm1((t-T8)/1.6);
+ fcell.material.opacity=t<T1?(1-xr)*.95:0;
+ for(let i=0;i<90;i++){const c=VC[i%VC.length];const u=((t*.14+hash(i,2))%1);const p=c.getPoint(u);_o.position.copy(p);_o.scale.set(1,.5,1).multiplyScalar(t<T1?1:.001);_o.updateMatrix();fcell.setMatrixAt(i,_o.matrix);}fcell.instanceMatrix.needsUpdate=true;
+ // key light: front lit, sweeps to grazing top light for the shadow beat
+ const ek=t<T8?0:sm1((t-T8)/1.2)*(t<T9?1:1-sm1((t-T9)/1));
+ fKey.position.set(lerp(-4,-1.5,ek),lerp(6,10,ek),lerp(9,2.2,ek));fKey.intensity=lerp(2.6,3.4,ek);
+ const q=fdust.geometry.attributes.position,b=fdust.userData.base;for(let i=0;i<q.count;i++)q.setXYZ(i,b[i*3]+Math.sin(t*.4+i)*.3,b[i*3+1]+Math.sin(t*.3+i*1.3)*.3,b[i*3+2]+Math.cos(t*.3+i)*.3);q.needsUpdate=true;
+ // eye gaze drift + blink at T7-ish
+ iris.position.x=Math.sin(t*.7)*.12;
+}
+// ============ SECTION ============
+const SC=mk('section');SC.add(gradSphere('#1c1642','#33285f','#0d0a1f',140));
+const floor=add(SC,new THREE.CircleGeometry(30,64),phys({color:'#241c44',roughness:.28,metalness:.3,clearcoat:.6}),0,-2.45,0);floor.rotation.x=-Math.PI/2;
+const layerTex=canvasTex(256,512,(g,w,h)=>{g.fillStyle='#e8a39a';g.fillRect(0,0,w,h);for(let i=0;i<500;i++){g.strokeStyle=`rgba(255,${200+hash(i,2)*40|0},${190+hash(i,2)*40|0},${.08+hash(i,3)*.14})`;g.lineWidth=1+hash(i,4)*3;g.beginPath();const x=hash(i,5)*w,y=hash(i,6)*h;g.moveTo(x,y);g.bezierCurveTo(x+30,y+(hash(i,7)-.5)*40,x+60,y+(hash(i,8)-.5)*40,x+110,y+(hash(i,9)-.5)*20);g.stroke();}});
+const baseM=phys({map:layerTex,normalMap:fleshN,normalScale:new THREE.Vector2(.5,.5),roughness:.4,clearcoat:.5,clearcoatRoughness:.3,sheen:.7,sheenColor:new THREE.Color('#ffc0b0')});
+const slabM0=()=>phys({color:'#efc2a5',roughness:.35,clearcoat:.7,clearcoatRoughness:.2,sheen:.8,sheenColor:new THREE.Color('#ffc8b0'),normalMap:poreN,normalScale:new THREE.Vector2(.25,.25),transparent:true,opacity:.5,depthWrite:false});
+const mkBlock=(name,tk,x)=>{const g=new THREE.Group();g.position.x=x;SC.add(g);
+ const base=add(g,new RoundedBoxGeometry(3.4,2.0,3,6,.12),baseM,0,-1.2,0);
+ const slab=add(g,new RoundedBoxGeometry(3.4,tk,3,6,.12),slabM0(),0,.18+tk/2,0);slab.castShadow=false;
+ const vm=phys({color:'#a8202c',roughness:.2,clearcoat:1,emissive:'#601018',emissiveIntensity:.6});
+ const vs=[];[-1.1,-.37,.37,1.1].forEach((vx,i)=>{const c=new THREE.CatmullRomCurve3([V(vx,0,-1.25),V(vx+.15,.02,-.5),V(vx-.1,0,.5),V(vx,0,1.25)]);vs.push(c);add(g,new THREE.TubeGeometry(c,50,.12,16,false),vm,0,0,0).castShadow=false;});
+ const cr=new THREE.CatmullRomCurve3([V(-1.6,0,0),V(-.5,.02,.1),V(.5,0,-.1),V(1.6,0,0)]);vs.push(cr);add(g,new THREE.TubeGeometry(cr,40,.09,14,false),vm,0,0,0).castShadow=false;
+ const cm=phys({color:'#d02030',roughness:.25,clearcoat:1,emissive:'#701018',emissiveIntensity:.5});
+ const cells=new THREE.InstancedMesh(new THREE.SphereGeometry(.075,16,12),cm,60);g.add(cells);
+ const mel=new THREE.InstancedMesh(new THREE.SphereGeometry(.075,16,12),phys({color:'#5b321c',roughness:.3,clearcoat:.8}),240);g.add(mel);
+ // brass caliper
+ const brass=phys({color:'#d6a850',metalness:1,roughness:.3,clearcoat:.4});
+ const cal=new THREE.Group();cal.position.set(-1.95,0,1.55);g.add(cal);
+ add(cal,new RoundedBoxGeometry(.1,3.4,.14,4,.03),brass,0,-.1,0);
+ const jTop=add(cal,new RoundedBoxGeometry(.5,.09,.2,4,.03),brass,.22,1,0),jBot=add(cal,new RoundedBoxGeometry(.5,.09,.2,4,.03),brass,.22,0,0);
+ return {g,base,slab,tk,vs,cells,mel,cal,jTop,jBot,vm,cm};};
+const BE=mkBlock('eye',.9,0),BC=mkBlock('cheek',1.2,0);
+const sKey=shadowLight('#ffe4d0',2.4,[-4,8,8],8);SC.add(sKey);SC.add(sKey.target);
+const sRim=new THREE.PointLight('#8f6bff',90,40,1.5);sRim.position.set(5,3,-4);SC.add(sRim);SC.add(new THREE.HemisphereLight('#ffd8c8','#241848',.5));
+const sdust=pts(90,[14,7,10],71,.03,'#ffe8d0',.35);sdust.position.y=1;SC.add(sdust);
+const o2=new THREE.InstancedMesh(new THREE.SphereGeometry(.06,16,12),phys({color:'#7ae6ff',roughness:.05,clearcoat:1,transmission:.5,emissive:'#30c8ff',emissiveIntensity:.9}),40);BE.g.add(o2);
+function updateSection(t){
+ const two=sm1((t-T2)/.7);
+ BE.g.position.x=lerp(0,-2.1,two);BC.g.position.x=2.1;BC.g.visible=t>=T2-.01;BC.g.scale.setScalar(Math.max(.001,pop((t-T2)/.5)));
+ // slab opacities + vessel colour per beat
+ const xray=sm1((t-T4)/.8)*(1-sm1((t-T5-1.8)/1.0));
+ BE.slab.material.opacity=lerp(.5,.1,xray);BC.slab.material.opacity=lerp(.8,.28,xray);
+ const deox=sm1((t-T5-.3)/2.2);
+ [BE,BC].forEach(B=>{B.vm.color.set('#a8202c').lerp(new THREE.Color('#3b2a9a'),deox);B.vm.emissive.set('#601018').lerp(new THREE.Color('#201870'),deox);B.cm.color.set('#d02030').lerp(new THREE.Color('#4a34b0'),deox);});
+ // cells flowing
+ const flow=t<T4?0:1;
+ [BE,BC].forEach(B=>{for(let i=0;i<60;i++){const c=B.vs[i%B.vs.length];const u=((t*.12*flow+hash(i,2))%1);const p=c.getPoint(u);_o.position.copy(p);_o.scale.set(1,.55,1).multiplyScalar(t>=T4-.05?1:.001);_o.updateMatrix();B.cells.setMatrixAt(i,_o.matrix);}B.cells.instanceMatrix.needsUpdate=true;});
+ // oxygen bubbles leaving the eye vessels
+ for(let i=0;i<40;i++){const k=clamp((t-T5-.1-hash(i,1)*1.8)/1.6);const c=BE.vs[i%4];const p=c.getPoint(hash(i,2));_o.position.set(p.x+(hash(i,3)-.5)*.1,p.y+k*(1.4+hash(i,4)*.5),p.z);_o.scale.setScalar(k>0&&k<1?(1-Math.abs(k*2-1)*.5)*1:.001);_o.updateMatrix();o2.setMatrixAt(i,_o.matrix);}o2.instanceMatrix.needsUpdate=true;
+ // melanin granules inside slab
+ [[BE,1],[BC,.35]].forEach(([B,amt])=>{const n=Math.floor(240*amt*sm1((t-T7)/2.4));for(let i=0;i<240;i++){_o.position.set((hash(i,1)-.5)*3.1,.3+hash(i,2)*(B.tk-.2),(hash(i,3)-.5)*2.7);_o.scale.setScalar(t>=T7&&i<n?(.7+.6*hash(i,4)):.001);_o.updateMatrix();B.mel.setMatrixAt(i,_o.matrix);}B.mel.instanceMatrix.needsUpdate=true;});
+ const mAmt=sm1((t-T7)/2.4);BE.slab.material.color.set('#efc2a5').lerp(new THREE.Color('#9a6a4a'),mAmt*.55);
+ // calipers close on the slab
+ const cl=sm1((t-T1-.6)/1.0);
+ [BE,BC].forEach((B,i)=>{const show=i===0?t>=T1:t>=T2;B.cal.visible=show;const gap=lerp(B.tk+1.5,B.tk,i===0?cl:sm1((t-T2-.4)/.9));B.jBot.position.y=.18;B.jTop.position.y=.18+gap;});
+ const q=sdust.geometry.attributes.position,b=sdust.userData.base;for(let i=0;i<q.count;i++)q.setXYZ(i,b[i*3]+Math.sin(t*.4+i)*.3,b[i*3+1]+Math.sin(t*.3+i*1.3)*.3,b[i*3+2]+Math.cos(t*.3+i)*.3);q.needsUpdate=true;
+ return {two};}
+// ---------- cameras ----------
+const shake=t=>V(Math.sin(t*1.1)*.012,Math.cos(t*.8)*.01,0);
+function kf(t,K){if(t<=K[0][0])return K[0];for(let i=0;i<K.length-1;i++){const a=K[i],b=K[i+1];if(t<b[0]){const k=ease((t-a[0])/(b[0]-a[0]));return a.map((v,j)=>j?lerp(v,b[j],k):t);}}return K[K.length-1];}
+const fromKF=r=>({cp:V(r[1],r[2],r[3]),cl:V(r[4],r[5],r[6]),fov:r[7]});
+function camFace(t){
+ if(t<T1-.5){const k=ease(clamp(t/(T1-.5)));const d=lerp(5.5,11,k);const fov=2*Math.atan(Math.tan(rad(24))*5.5/d)*180/Math.PI;return {cp:V(.5,-.3+d*.04,d),cl:V(0,-.45,.4),fov};}
+ if(t<T1){const k=ease((t-(T1-.5))/.5);return {cp:V(lerp(.5,0,k),lerp(-.3,-1.3,k),lerp(11,2.2,k)),cl:V(0,lerp(-.45,-1.3,k),.2),fov:lerp(22,48,k)};}
+ return fromKF(kf(t,[[T6,.8,-.4,10.5,0,-.7,0,34],[T7,-1,-.5,9,0,-.9,0,34],[T8-.01,.3,-.8,8,0,-1.1,0,32],[T8+.01,-.2,-.8,8.4,0,-1.1,0,32],[T9,-2.4,-.4,8,0,-1,0,32],[T9+.01,-.5,-.4,8,0,-1,0,34],[T10,0,.2,17,0,-.2,0,30]]));}
+const SK=[[T1,0,1.0,9.5,0,.3,0,32],[T1+1.7,0,.9,7.2,0,.3,0,32],[T2,.2,1.2,11,0,.5,0,34],[T2+2.4,-.4,1.8,9.4,0,.5,0,34],[T3,-.2,1.6,9.6,0,.5,0,34],[T4,-4.8,4.2,3.4,-1.2,.2,0,36],[T4+1.7,-2,6.2,3.2,-1.2,.2,0,36],[T5,-3.2,4.6,4.6,-2.1,.4,0,34],[T5+1.8,-2.1,3.2,6.2,-2.1,.8,0,34],[T6,-2.1,5.8,2.2,-2.1,.2,0,34]];
+const SK2=[[T7,-2.1,2.4,5.8,-2.1,.8,0,34],[T8,-1.2,2.6,7.4,-1.2,.8,0,34]];
+window.renderAt=function(t){
+ const scn=t<T1?'face':t<T6?'section':'face';
+ Object.keys(G).forEach(k=>G[k].visible=(k===scn));
+ const frz=t>=T3&&t<T4;const tt=frz?T3:t;let c;
+ if(scn==='face'){updateFace(tt);c=camFace(tt);}else{updateSection(tt);c=fromKF(kf(tt,tt<T6?(tt<T7?SK:SK):SK));if(tt>=T7){c=fromKF(kf(tt,SK2));}}
+ if(scn==='section'&&tt>=T6){}
+ camera.position.copy(c.cp).add(shake(tt));camera.fov=c.fov;camera.updateProjectionMatrix();camera.lookAt(c.cl);camera.updateMatrixWorld();
+ bloom.strength=.22;bloom.enabled=!window.NOBLOOM;
+ composer.render();ctx.drawImage(glc,0,0);
+ if(frz){const id=ctx.getImageData(0,0,W,H),d=id.data;for(let i=0;i<d.length;i+=4){const g=.3*d[i]+.59*d[i+1]+.11*d[i+2];d[i]=d[i+1]=d[i+2]=g;}ctx.putImageData(id,0,0);ctx.fillStyle='rgba(20,10,36,.25)';ctx.fillRect(0,0,W,H);OV.txt('?',W/2,H*.45,520,'#ffffff',{font:'FR',w:700});}
+ const mb=(a,b,amt)=>{if(t>=a&&t<b){const k=1-Math.abs((t-a)/(b-a)*2-1);ctx.save();ctx.globalAlpha=amt*k;for(let s=1;s<5;s++){const z=1+s*.05;ctx.drawImage(glc,W/2-W*z/2,H/2-H*z/2,W*z,H*z);}ctx.restore();}};
+ mb(T1-.3,T1+.3,.5);mb(T2-.15,T2+.35,.3);mb(T4-.25,T4+.4,.5);mb(T5-.15,T5+.35,.3);mb(T6-.25,T6+.4,.5);mb(T7-.15,T7+.35,.3);mb(T8-.15,T8+.35,.3);mb(T9-.25,T9+.4,.45);
+ {const vg=ctx.createRadialGradient(W/2,H*.48,H*.25,W/2,H*.5,H*.78);vg.addColorStop(0,'rgba(12,6,24,0)');vg.addColorStop(1,'rgba(12,6,24,.5)');ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);}
+ [T1,T2,T4,T5,T6,T7,T8,T9].forEach(t2=>{const d=Math.abs(t-t2);if(d<.1){ctx.fillStyle=`rgba(255,240,235,${(1-d/.1)*.5})`;ctx.fillRect(0,0,W,H);}});
+ {let g=ctx.createLinearGradient(0,0,0,470);g.addColorStop(0,'rgba(16,8,30,.62)');g.addColorStop(1,'rgba(16,8,30,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,470);
+  g=ctx.createLinearGradient(0,1430,0,H);g.addColorStop(0,'rgba(16,8,30,0)');g.addColorStop(1,'rgba(16,8,30,.7)');ctx.fillStyle=g;ctx.fillRect(0,1430,W,500);}
+ OV.tag();
+ const h=(a,b,title,sub,col=LAV,sz=84,y=300)=>{if(t>=a&&t<b)OV.hud(y,title,sub,(t-a)/.3,col,sz);};
+ h(0,T1,'SEE-THROUGH','dark circles aren\'t dark',LAV,76);
+ h(T1,T2,'THIN SKIN','one of the thinnest on your face',PEACH,72);
+ if(t>=T2&&t<T3){h(T2,T3,'0.9 vs 1.2 mm','under eye vs cheek',LAV,84);}
+ h(T3,T4,'WAIT… WHAT DO WE SEE?','',PEACH,60);
+ h(T4,T5,'BLOOD VESSELS','a web right under the skin',LAV,68);
+ h(T5,T6,'OXYGEN-POOR BLOOD','looks blue-purple through thin skin',PEACH,60);
+ h(T6,T7,'PALE FACE','the glow stands out more',LAV,76);
+ h(T7,T8,'MELANIN','extra brown pigment',PEACH,86);
+ h(T8,T9,'SHADOW','a hollow under the eye',LAV,92);
+ h(T9,T10,'BLOOD + PIGMENT + SHADOW','seen through a skin window',PEACH,54);
+ if(t>=T1&&t<T3){const k=sm1((t-T1-.9)/.5);const v=t<T2?'0.9':'0.9';if(t>=T1+.9&&t<T2)OV.dial(W/2,1230,'0.9',.75,'mm UNDER EYE',PEACH,k);
+  if(t>=T2+.5)OV.dial(W/2-190,1230,'0.9',.75,'mm EYE',PEACH,sm1((t-T2-.5)/.4));if(t>=T2+1.0)OV.dial(W/2+190,1230,'1.2',1,'mm CHEEK',LAV,sm1((t-T2-1)/.4));}
+ if(t>=T4&&t<T10){const chips=[['BLOOD',T4],['PIGMENT',T7],['SHADOW',T8]];const cw=260,gx=W/2-(chips.length*cw+(chips.length-1)*16)/2;ctx.save();chips.forEach((cp,i)=>{const act=t>=cp[1]&&(i===chips.length-1||t<chips[i+1][1]);const x=gx+i*(cw+16),y=1450;ctx.globalAlpha=t>=cp[1]?1:.35;ctx.fillStyle=act?LAV:INK;rrect(ctx,x,y,cw,64,32);ctx.fill();OV.txt(cp[0],x+cw/2,y+33,28,act?'#1c1030':'#ffffff',{w:700,max:cw-20});});ctx.restore();}
+ OV.drawCaption(t);
+ if(t>=T10){const k=pop((t-T10)/.35);ctx.save();ctx.translate(W/2,420);ctx.scale(k,k);ctx.fillStyle=LAV;rrect(ctx,-430,-100,860,200,100);ctx.fill();OV.txt('FOLLOW',0,-30,110,'#1c1030',{font:'FR',w:700});OV.txt('a new Why every day',0,52,46,'#1c1030',{w:700});ctx.restore();}
+ return out.toDataURL('image/jpeg',.93);
+};
+window.READY=true;
+</script></body></html>

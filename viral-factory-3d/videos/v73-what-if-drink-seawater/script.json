@@ -1,0 +1,61 @@
+{
+ "voice": "bm_fable",
+ "speed": 1.17,
+ "lines": [
+  {
+   "say": "Drinking a glass of seawater leaves you with less water than before.",
+   "caption": "Less water",
+   "pause_before": 0.05
+  },
+  {
+   "say": "Picture a castaway, adrift for days, finally giving in.",
+   "caption": "Castaway",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Seawater is about 3.5 percent salt, nearly four times saltier than your blood.",
+   "caption": "Salty",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Wait... how can a drink make you thirstier?",
+   "caption": "Wait",
+   "pause_before": 0.1
+  },
+  {
+   "say": "You see, your kidneys flush salt through urine, but they can't make urine saltier than seawater.",
+   "caption": "Kidneys",
+   "pause_before": 0.1
+  },
+  {
+   "say": "So to dump that salt, they have to borrow extra water from your body.",
+   "caption": "Borrow",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Meanwhile salty blood pulls water out of your cells, like salt makes cucumber slices sweat.",
+   "caption": "Cells",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Your cells shrink, and shrinking brain cells bring headaches and confusion.",
+   "caption": "Shrink",
+   "pause_before": 0.1
+  },
+  {
+   "say": "So seawater doesn't quench thirst, it spends your water to get rid of the salt.",
+   "caption": "Spent",
+   "pause_before": 0.1
+  },
+  {
+   "say": "The sea is all around you, and you'd still die of thirst.",
+   "caption": "Thirst",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Follow for a new Why every day.",
+   "caption": "Follow",
+   "pause_before": 0.1
+  }
+ ]
+}

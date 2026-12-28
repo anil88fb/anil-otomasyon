@@ -1,0 +1,224 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:BN;font-weight:400;src:url(/node_modules/@fontsource/bebas-neue/files/bebas-neue-latin-400-normal.woff2)}
+@font-face{font-family:MS;font-weight:700;src:url(/node_modules/@fontsource/montserrat/files/montserrat-latin-700-normal.woff2)}
+@font-face{font-family:MS;font-weight:600;src:url(/node_modules/@fontsource/montserrat/files/montserrat-latin-600-normal.woff2)}
+body{margin:0;background:#000}canvas{display:block}
+</style></head><body><canvas id="out" width="1080" height="1920"></canvas>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// v73 "What If You Drank Seawater?" (WHY? #73) — decision-C look: glass tumbler of seawater on a log raft at golden hour (animated ocean), then a dark lab:
+// beakers with salt crystals, glossy kidney, brass balance, salted cucumber slices, shrinking cells, shrinking brain, draining body-water cylinder.
+// Effects: vertigo dolly zoom, pull-back reveal, zoom-through cut, freeze-frame, orbit, light-sweep, chart-grow.
+import * as THREE from 'three';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+import {W,H,clamp,ease,lerp,V,pop,hash,fbm,canvasTex,pixelTex,normalTex,pts,gradSphere,setup,shadowLight,rrect} from '/assets/kit.js';
+import {makeOverlay} from '/assets/ov.js';
+await Promise.all(['400 40px BN','700 40px MS','600 40px MS'].map(f=>document.fonts.load(f)));
+const TIMING=await (await fetch('timing.json')).json(),SCRIPT=await (await fetch('script.json')).json(),S=TIMING.segments;
+const {glc,renderer,scene,camera,composer,bloom,ctx}=setup({envI:.5,exposure:.95,bloomS:.22,bloomT:.86});
+const out=document.getElementById('out');
+const T=i=>S[i].start-0.1;
+const [T0,T1,T2,T3,T4,T5,T6,T7,T8,T9,T10]=[0,1,2,3,4,5,6,7,8,9,10].map(T);
+const CY='#3de0ff',CO='#ff9a78',INK='rgba(6,20,40,.9)';
+const OV=makeOverlay(ctx,SCRIPT,S,{A:CY,B:CO,INK,head:'BN',body:'MS',tag:'WHY? #73',KEY:/^(seawater|salt|salty|water|kidneys|cells|shrink|thirst|castaway|percent|blood|brain|urine|less)/i,capY:1620,capSize:112,headW:400});
+const sm1=x=>{x=clamp(x);return x*x*(3-2*x);};
+const phys=o=>new THREE.MeshPhysicalMaterial(o);
+const add=(g,geo,mat,x=0,y=0,z=0)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;g.add(m);return m;};
+const G={};const mk=n=>{const g=new THREE.Group();scene.add(g);G[n]=g;return g;};
+const rad=d=>d*Math.PI/180;
+const fleshN=normalTex(512,512,11,70,4),granN=normalTex(256,256,31,40,6),barkN=normalTex(512,256,5,40,6);
+const _o=new THREE.Object3D();
+const glassM=()=>phys({color:'#dff0ff',roughness:0,metalness:0,clearcoat:1,clearcoatRoughness:0,transparent:true,opacity:.2,side:THREE.DoubleSide,depthWrite:false,envMapIntensity:2.2});
+const saltM=phys({color:'#fbfbff',roughness:.25,clearcoat:.8,transmission:0,thickness:.05,ior:1.54});
+const wood=canvasTex(512,256,(g,w,h)=>{g.fillStyle='#8a6240';g.fillRect(0,0,w,h);for(let i=0;i<260;i++){g.strokeStyle=`rgba(${50+hash(i,2)*40|0},${30+hash(i,3)*30|0},20,${.12+hash(i,4)*.25})`;g.lineWidth=1+hash(i,5)*3;g.beginPath();const y=hash(i,6)*h;g.moveTo(0,y);g.bezierCurveTo(w*.3,y+(hash(i,7)-.5)*14,w*.6,y+(hash(i,8)-.5)*14,w,y);g.stroke();}});
+// ================= OCEAN =================
+const OC=mk('ocean');OC.add(gradSphere('#35588f','#ff9d62','#1b3552',160));
+const seaG=new THREE.PlaneGeometry(260,260,170,170);seaG.rotateX(-Math.PI/2);
+const sea=add(OC,seaG,phys({color:'#0f4a5e',roughness:.1,metalness:0,clearcoat:1,clearcoatRoughness:.05,reflectivity:.7,transparent:false}),0,0,0);sea.castShadow=false;
+const wave=(x,z,t)=>.2*Math.sin(.5*x+.9*t)+.13*Math.sin(.7*z+1.2*t+1)+.07*Math.sin(1.3*x+1.7*z+2*t);
+const sunM=new THREE.Mesh(new THREE.SphereGeometry(7,32,24),new THREE.MeshBasicMaterial({color:'#ffd9a0',fog:false}));sunM.position.set(-40,6,-130);OC.add(sunM);
+const raft=new THREE.Group();OC.add(raft);
+const logM=phys({map:wood,normalMap:barkN,normalScale:new THREE.Vector2(1,1),roughness:.75,sheen:.3,sheenColor:new THREE.Color('#d8b080')});wood.repeat.set(2,1);
+for(let i=0;i<7;i++){const l=add(raft,new THREE.CylinderGeometry(.19,.19,3,40),logM,(i-3)*.37,.18,0);l.rotation.x=Math.PI/2;l.scale.set(1,1+(hash(i,1)-.5)*.05,1);l.position.z=(hash(i,2)-.5)*.14;}
+const ropeM=phys({color:'#cdb98a',roughness:.8,sheen:.5});
+[-.9,.9].forEach(z=>{const r=add(raft,new THREE.CylinderGeometry(.215,.215,.14,40,1,true),ropeM,0,.18,z);r.rotation.z=Math.PI/2;r.scale.set(1,2.7,1);});
+// tumbler with seawater
+const tum=new THREE.Group();tum.position.set(.12,.37,.1);raft.add(tum);
+const outerP=[[0,0],[.44,0],[.5,.06],[.58,1.45],[.6,1.5]].map(([r,y])=>new THREE.Vector2(r,y));
+const innerP=[[.6,1.5],[.56,1.5],[.5,.16],[0,.14]].map(([r,y])=>new THREE.Vector2(r,y));
+add(tum,new THREE.LatheGeometry(outerP,64),glassM(),0,0,0).castShadow=false;add(tum,new THREE.LatheGeometry(innerP,64),glassM(),0,0,0).castShadow=false;
+const waterP=[[0,.16],[.5,.16],[.56,1.1],[0,1.1]].map(([r,y])=>new THREE.Vector2(r,y));
+const watM=phys({color:'#7fd6e6',roughness:0,transmission:0,thickness:.8,ior:1.34,attenuationColor:new THREE.Color('#3fb0c0'),attenuationDistance:1.2,transparent:true,opacity:.95});
+const water=add(tum,new THREE.LatheGeometry(waterP,64),watM,0,0,0);water.castShadow=false;
+const specks=pts(70,[.9,.9,.9],41,.045,'#ffffff',.85,false);specks.position.set(0,.65,0);tum.add(specks);
+const bottle=new THREE.Group();bottle.position.set(-.9,.37,-.5);bottle.rotation.z=1.45;bottle.rotation.y=.3;raft.add(bottle);
+add(bottle,new THREE.LatheGeometry([[0,0],[.28,0],[.31,.1],[.31,1.1],[.2,1.35],[.12,1.55],[.12,1.75],[.0,1.75]].map(([r,y])=>new THREE.Vector2(r,y)),48),glassM(),0,0,0).castShadow=false;
+const oKey=shadowLight('#ffc890',3.4,[-7,4,-6],9);OC.add(oKey);OC.add(oKey.target);
+const oRim=new THREE.PointLight('#ffb070',60,40,1.5);oRim.position.set(-2,2,-3);OC.add(oRim);OC.add(new THREE.HemisphereLight('#ffd0a8','#1b3552',.55));
+const spray=pts(120,[10,2,10],61,.035,'#fff0d8',.35);OC.add(spray);
+function updateOcean(t){
+ const p=seaG.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i);const f=Math.min(1,Math.hypot(x,z)/60);p.setY(i,wave(x,z,t)*(1-.2*f));}p.needsUpdate=true;seaG.computeVertexNormals();
+ const y=wave(0,0,t)*.9;raft.position.y=y-.05;raft.rotation.z=Math.sin(t*.9)*.03;raft.rotation.x=Math.sin(t*1.2+1)*.025;raft.rotation.y=-.35+.05*Math.sin(t*.3);
+ const q=specks.geometry.attributes.position,b=specks.userData.base;for(let i=0;i<q.count;i++)q.setXYZ(i,b[i*3]+Math.sin(t*.8+i)*.05,b[i*3+1]+Math.sin(t*.6+i*1.3)*.05,b[i*3+2]);q.needsUpdate=true;
+ const s=spray.geometry.attributes.position,sb=spray.userData.base;for(let i=0;i<s.count;i++)s.setXYZ(i,sb[i*3]+Math.sin(t*.3+i)*.4,.8+sb[i*3+1]+Math.sin(t*.4+i*1.3)*.2,sb[i*3+2]);s.needsUpdate=true;}
+// ================= LAB =================
+const LB=mk('lab');LB.add(gradSphere('#0e2442','#17406a','#050c18',160));
+const lfloor=add(LB,new THREE.CircleGeometry(140,64),phys({color:'#0a1830',roughness:.45,metalness:0,clearcoat:.5,clearcoatRoughness:.3}),0,0,0);lfloor.rotation.x=-Math.PI/2;
+const beaker=(r,h)=>{const o=[[0,0],[r-.1,0],[r,.08],[r+.02,h],[r+.08,h+.04]].map(([a,b])=>new THREE.Vector2(a,b));return new THREE.LatheGeometry(o,64);};
+// C1 beakers
+const C1=new THREE.Group();LB.add(C1);
+const bkG=beaker(.95,3);const brass=phys({color:'#d6a850',metalness:1,roughness:.3,clearcoat:.4});
+const mkBeaker=(x,n,col)=>{const g=new THREE.Group();g.position.x=x;C1.add(g);add(g,bkG,glassM(),0,0,0).castShadow=false;
+ add(g,new THREE.CylinderGeometry(.9,.9,2.2,64),phys({color:col,roughness:.05,transmission:0,thickness:1,ior:1.33,attenuationColor:new THREE.Color(col),attenuationDistance:1.5,transparent:true,opacity:.78,clearcoat:1}),0,1.2,0).castShadow=false;
+ const cr=new THREE.InstancedMesh(new RoundedBoxGeometry(.2,.2,.2,3,.06),saltM,n);g.add(cr);return {g,cr,n};};
+const BB=mkBeaker(-1.6,26,'#7ab0e0'),BS=mkBeaker(1.6,100,'#2ab8d0');
+// C2 kidney
+const C2=new THREE.Group();C2.position.x=12;LB.add(C2);
+const kG=new THREE.SphereGeometry(1,128,96);{const p=kG.attributes.position;for(let i=0;i<p.count;i++){let x=p.getX(i),y=p.getY(i),z=p.getZ(i);x*=.85;y*=1.45;z*=.72;x-=.3*y*y*.4;x-=.5*Math.exp(-(y*y/.3+z*z/.35))*Math.max(0,x+.3);p.setXYZ(i,x,y,z);}kG.computeVertexNormals();}
+const kidM=phys({color:'#8a2a2c',roughness:.32,clearcoat:.9,clearcoatRoughness:.15,sheen:.9,sheenColor:new THREE.Color('#ff8080'),normalMap:fleshN,normalScale:new THREE.Vector2(.6,.6)});
+const kid=add(C2,kG,kidM,0,2,0);
+const tube=(pts3,r,m)=>add(C2,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts3),60,r,16,false),m,0,0,0);
+const artC=new THREE.CatmullRomCurve3([V(-3.5,3.8,.2),V(-1.8,3.3,.3),V(-.5,2.4,.2),V(.1,2.1,.1)]);
+const ureC=new THREE.CatmullRomCurve3([V(.1,1.7,.1),V(.5,.9,.1),V(.3,.4,.0),V(.4,.0,0)]);
+add(C2,new THREE.TubeGeometry(artC,60,.12,16,false),phys({color:'#b02030',roughness:.2,clearcoat:1,transparent:true,opacity:.75}),0,0,0);
+add(C2,new THREE.TubeGeometry(ureC,60,.1,16,false),phys({color:'#f2d070',roughness:.2,clearcoat:1,transparent:true,opacity:.75}),0,0,0);
+const kSalt=new THREE.InstancedMesh(new RoundedBoxGeometry(.1,.1,.1,3,.03),saltM,40);C2.add(kSalt);
+const kUrine=new THREE.InstancedMesh(new THREE.SphereGeometry(.07,16,12),phys({color:'#ffe070',roughness:.05,clearcoat:1,transmission:0,emissive:'#d0a020',emissiveIntensity:.4}),24);C2.add(kUrine);
+// C3 balance
+const C3=new THREE.Group();C3.position.x=24;LB.add(C3);
+add(C3,new THREE.LatheGeometry([[0,0],[1.1,0],[1.15,.12],[.5,.3],[.14,.6],[.12,3.4],[0,3.4]].map(([a,b])=>new THREE.Vector2(a,b)),48),brass,0,0,0);
+const beam=new THREE.Group();beam.position.y=3.5;C3.add(beam);
+const beamM=add(beam,new THREE.CapsuleGeometry(.07,3.6,8,16),brass,0,0,0);beamM.rotation.z=Math.PI/2;
+add(beam,new THREE.SphereGeometry(.2,32,24),brass,0,0,0);
+const panL=new THREE.Group(),panR=new THREE.Group();panL.position.set(-1.8,0,0);panR.position.set(1.8,0,0);beam.add(panL);beam.add(panR);
+const panGeo=new THREE.LatheGeometry([[0,0],[.85,0],[.95,.1],[.9,.14],[0,.1]].map(([a,b])=>new THREE.Vector2(a,b)),48);
+const mkPan=(P,h)=>{add(P,panGeo,brass,0,-2.2,0);[-.5,0,.5].forEach(a=>{const r=add(P,new THREE.CylinderGeometry(.018,.018,2.2,8),brass,Math.sin(a*3)*.5,-1.1,Math.cos(a*3)*.3);});
+ add(P,new THREE.CylinderGeometry(.55,.55,1.4,48,1,true),glassM(),0,-1.4,0).castShadow=false;
+ const w=add(P,new THREE.CylinderGeometry(.5,.5,1,48),phys({color:'#2aa8dc',roughness:.05,transmission:0,thickness:.8,ior:1.33,transparent:true,opacity:.9,clearcoat:1,emissive:'#0a4a78',emissiveIntensity:.5}),0,-2.1,0);w.castShadow=false;return w;};
+const wL=mkPan(panL),wR=mkPan(panR);
+// C4 cucumber slices
+const C4=new THREE.Group();C4.position.x=36;LB.add(C4);
+add(C4,new RoundedBoxGeometry(5,.35,3.4,6,.12),phys({map:wood,roughness:.6,clearcoat:.3,normalMap:barkN,normalScale:new THREE.Vector2(.3,.3)}),0,.18,0);
+const flesh=canvasTex(256,256,(g,w,h)=>{g.fillStyle='#c4dc9c';g.fillRect(0,0,w,h);const gr=g.createRadialGradient(128,128,10,128,128,128);gr.addColorStop(0,'#e8f0c8');gr.addColorStop(.7,'#cfe4a4');gr.addColorStop(.9,'#a8c878');gr.addColorStop(1,'#2e6a2a');g.fillStyle=gr;g.fillRect(0,0,w,h);for(let i=0;i<24;i++){const a=i/24*6.28,rr=48+hash(i,1)*8;g.fillStyle='rgba(240,250,214,.95)';g.beginPath();g.ellipse(128+Math.cos(a)*rr,128+Math.sin(a)*rr,9,5,a,0,7);g.fill();}});
+const skinG2=phys({color:'#2e6a2a',roughness:.35,clearcoat:.6}),topG=phys({map:flesh,roughness:.25,clearcoat:.8,clearcoatRoughness:.2,sheen:.5,sheenColor:new THREE.Color('#e8ffc8')});
+const slices=[[-1.5,.35,.2],[0,.35,-.3],[1.5,.35,.3]].map(([x,y,z])=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(.62,.62,.16,64),[skinG2,topG,topG]);m.position.set(x,y+.08,z);m.castShadow=m.receiveShadow=true;C4.add(m);return m;});
+const beadI=new THREE.InstancedMesh(new THREE.SphereGeometry(1,16,12),phys({color:'#ffffff',roughness:0,transmission:0,thickness:.1,ior:1.33,transparent:true,opacity:.6,clearcoat:1}),90);C4.add(beadI);
+const csalt=new THREE.InstancedMesh(new RoundedBoxGeometry(.07,.07,.07,3,.02),saltM,60);C4.add(csalt);
+// C5 cells
+const C5=new THREE.Group();C5.position.x=48;LB.add(C5);
+const cellM=phys({color:'#ffb6a8',roughness:.2,clearcoat:.9,transmission:0,thickness:.6,ior:1.4,sheen:1,sheenColor:new THREE.Color('#ffd0c0'),transparent:true,opacity:.9,normalMap:granN,normalScale:new THREE.Vector2(.3,.3)});
+const nucM=phys({color:'#c04a7a',roughness:.3,clearcoat:.8,emissive:'#601030',emissiveIntensity:.4});
+const cells=Array.from({length:12},(_,i)=>{const g=new THREE.Group();g.position.set((hash(i,1)-.5)*5,1.4+(hash(i,2)-.5)*2.4,(hash(i,3)-.5)*2.5);C5.add(g);add(g,new THREE.SphereGeometry(.7,64,48),cellM,0,0,0).castShadow=false;add(g,new THREE.SphereGeometry(.26,32,24),nucM,0,0,0);return g;});
+const dropI=new THREE.InstancedMesh(new THREE.SphereGeometry(.07,16,12),phys({color:'#bfeaff',roughness:0,clearcoat:1,emissive:'#3de0ff',emissiveIntensity:.5}),90);C5.add(dropI);
+const csalt2=new THREE.InstancedMesh(new RoundedBoxGeometry(.14,.14,.14,3,.04),saltM,50);C5.add(csalt2);
+// C6 brain
+const C6=new THREE.Group();C6.position.x=60;LB.add(C6);
+const bG=new THREE.SphereGeometry(1.4,220,150);{const p=bG.attributes.position;for(let i=0;i<p.count;i++){let x=p.getX(i),y=p.getY(i),z=p.getZ(i);const l=Math.hypot(x,y,z);x/=l;y/=l;z/=l;const n=Math.abs(fbm(x*3+5,y*3+z*3,9,4)-.5);let r=1.4*(1-.14*(1-n*2.2))*(1-.16*Math.exp(-Math.pow(x/.06,2))*(y>-.3?1:0));p.setXYZ(i,x*r*1.25,y*r*.9+0,z*r*1.05);}bG.computeVertexNormals();}
+const brM=phys({color:'#e9a2ab',roughness:.32,clearcoat:.9,clearcoatRoughness:.2,sheen:.8,sheenColor:new THREE.Color('#ffc8d0'),normalMap:fleshN,normalScale:new THREE.Vector2(.7,.7),transparent:true,opacity:.92});
+const brain=add(C6,bG,brM,0,2.2,0);
+const neu=pts(80,[2.2,1.4,1.6],81,.2,'#7ae8ff',.9);neu.position.y=2.2;C6.add(neu);
+// C7 body-water cylinder
+const C7=new THREE.Group();C7.position.x=72;LB.add(C7);
+add(C7,new THREE.CylinderGeometry(1,1,4,64,1,true),glassM(),0,2,0).castShadow=false;
+add(C7,new THREE.CylinderGeometry(1.06,1.06,.12,64),brass,0,.02,0);add(C7,new THREE.CylinderGeometry(1.06,1.06,.12,64),brass,0,4.02,0);
+const bodyW=add(C7,new THREE.CylinderGeometry(.95,.95,1,64),phys({color:'#2aa8dc',roughness:.05,transmission:0,thickness:1,ior:1.33,transparent:true,opacity:.88,clearcoat:1,emissive:'#0a4a78',emissiveIntensity:.5}),0,1.5,0);bodyW.castShadow=false;
+const ring0=add(C7,new THREE.TorusGeometry(1.03,.03,12,64),phys({color:'#ff9a78',roughness:.3,emissive:'#ff6a40',emissiveIntensity:.6}),0,2.6,0);ring0.rotation.x=Math.PI/2;
+const glass2=new THREE.Group();glass2.position.set(.5,5.8,0);C7.add(glass2);
+add(glass2,new THREE.LatheGeometry([[0,0],[.28,0],[.33,.04],[.38,.9],[.4,.93]].map(([a,b])=>new THREE.Vector2(a,b)),48),glassM(),0,0,0).castShadow=false;
+const stream=add(C7,new THREE.CylinderGeometry(.04,.04,1,12),phys({color:'#58c4e0',roughness:0,clearcoat:1,emissive:'#1a6a98',emissiveIntensity:.4}),0,3.2,0);stream.castShadow=false;
+const drips=new THREE.InstancedMesh(new THREE.SphereGeometry(.09,16,12),phys({color:'#58c4e0',roughness:0,clearcoat:1,emissive:'#1a6a98',emissiveIntensity:.4}),14);C7.add(drips);
+const lKey=shadowLight('#fff0e0',2.6,[-4,9,8],9);LB.add(lKey);LB.add(lKey.target);
+const lRim=new THREE.PointLight('#3de0ff',80,40,1.4);LB.add(lRim);LB.add(new THREE.HemisphereLight('#bfe4ff','#0a1830',.5));
+const ldust=pts(80,[12,8,8],95,.035,'#cfeaff',.35);LB.add(ldust);
+function updateLab(t,c){
+ // follow lights with the camera target
+ const tx=c.cl.x;lKey.position.set(tx-4,9,8);lKey.target.position.set(tx,1.5,0);lRim.position.set(tx+5,3,-4);
+ ldust.position.set(tx,3,2);
+ const q=ldust.geometry.attributes.position,b=ldust.userData.base;for(let i=0;i<q.count;i++)q.setXYZ(i,b[i*3]+Math.sin(t*.4+i)*.3,b[i*3+1]+Math.sin(t*.3+i*1.3)*.3,b[i*3+2]+Math.cos(t*.3+i)*.3);q.needsUpdate=true;
+ // beakers: crystals fall in
+ [[BB,.35],[BS,1]].forEach(([B,_],bi)=>{for(let i=0;i<B.n;i++){const k=clamp((t-T2-.3-(bi?.6:.2)-(i/B.n)*(bi?2.4:1.2))/.7);const layer=Math.floor(i/14),idx=i%14;const px=Math.cos(idx*2.4+layer)*(.12+.5*hash(i,1)),pz=Math.sin(idx*2.4+layer)*(.12+.5*hash(i,2));const py=.14+layer*.17+.07;const y=lerp(4.6,py,k*k);_o.position.set(px,y,pz);_o.rotation.set(hash(i,4)*6,hash(i,5)*6,hash(i,6)*6);_o.scale.setScalar(k>0?1:.001);_o.updateMatrix();B.cr.setMatrixAt(i,_o.matrix);}B.cr.instanceMatrix.needsUpdate=true;});
+ // kidney: salt in on artery, urine out; wobble
+ kid.scale.setScalar(1+.015*Math.sin(t*3));
+ for(let i=0;i<40;i++){const u=((t*.18+hash(i,1))%1);const p=artC.getPoint(u);_o.position.set(p.x+(hash(i,2)-.5)*.08,p.y+(hash(i,3)-.5)*.08,p.z);_o.rotation.set(t+i,t*.7,i);_o.scale.setScalar(t>=T4-.1?1:.001);_o.updateMatrix();kSalt.setMatrixAt(i,_o.matrix);}kSalt.instanceMatrix.needsUpdate=true;
+ const ub=clamp((t-T5)/3);for(let i=0;i<24;i++){const u=((t*.22+hash(i,2))%1);const p=ureC.getPoint(u);_o.position.copy(p);_o.rotation.set(0,0,0);_o.scale.setScalar(t>=T4+1?(1+.4*sm1((t-T5)/2)):.001);_o.updateMatrix();kUrine.setMatrixAt(i,_o.matrix);}kUrine.instanceMatrix.needsUpdate=true;
+ // balance
+ const tilt=-.2*sm1((t-T5-.6)/2.2);beam.rotation.z=tilt;panL.rotation.z=-tilt;panR.rotation.z=-tilt;
+ wL.scale.y=.9;wL.position.y=-2.1+.45;wR.scale.y=.9+.75*sm1((t-T5-.6)/2.2);wR.position.y=-2.1+.5*wR.scale.y;
+ // cucumber beads + salt
+ const sk=clamp((t-T6)/1.2),bd=clamp((t-T6-.8)/1.8);
+ for(let i=0;i<60;i++){const s=slices[i%3];const k=clamp((t-T6-.1-hash(i,1)*.9)/.5);_o.position.set(s.position.x+(hash(i,2)-.5)*1.0,lerp(2.6,s.position.y+.1,k*k),s.position.z+(hash(i,3)-.5)*1.0);_o.rotation.set(hash(i,4)*6,hash(i,5)*6,0);_o.scale.setScalar(t>=T6&&k<1.01?1:(t>=T6?1:.001));_o.updateMatrix();csalt.setMatrixAt(i,_o.matrix);}csalt.instanceMatrix.needsUpdate=true;
+ for(let i=0;i<90;i++){const s=slices[i%3];const a=hash(i,2)*6.28,r=Math.sqrt(hash(i,3))*.52;_o.position.set(s.position.x+Math.cos(a)*r,s.position.y+.09,s.position.z+Math.sin(a)*r);_o.rotation.set(0,0,0);const g=clamp(bd-hash(i,5)*.5)*(.03+.06*hash(i,6));_o.scale.set(Math.max(.0005,g),Math.max(.0005,g*.8),Math.max(.0005,g));_o.updateMatrix();beadI.setMatrixAt(i,_o.matrix);}beadI.instanceMatrix.needsUpdate=true;
+ // cells shrink + water drops leave, salt drifts
+ const sh=sm1((t-T6-3.1)/2.0);const cs=lerp(1,.6,sh);cells.forEach((g,i)=>{g.scale.set(cs*(1+.05*Math.sin(t*2+i)*sh),cs*(1-.05*Math.sin(t*2+i)*sh),cs);g.position.y+=Math.sin(t*.6+i)*.0008;});
+ cellM.color.set('#ffb6a8').lerp(new THREE.Color('#d08878'),sh);
+ for(let i=0;i<90;i++){const c=cells[i%12];const u=((t*.5+hash(i,1))%1);const a=hash(i,2)*6.28,b2=hash(i,3)*3.14;const dir=V(Math.cos(a)*Math.sin(b2),Math.cos(b2),Math.sin(a)*Math.sin(b2));const sp=t>=T6+3?1:0;_o.position.copy(c.position).addScaledVector(dir,.7*cs+u*2.2);_o.scale.setScalar(sp*(1-u*.7)+.001);_o.rotation.set(0,0,0);_o.updateMatrix();dropI.setMatrixAt(i,_o.matrix);}dropI.instanceMatrix.needsUpdate=true;
+ for(let i=0;i<50;i++){_o.position.set((hash(i,1)-.5)*7+Math.sin(t*.3+i)*.2,.4+hash(i,2)*3.4,(hash(i,3)-.5)*3.4);_o.rotation.set(t*.4+i,t*.3,i);_o.scale.setScalar(1);_o.updateMatrix();csalt2.setMatrixAt(i,_o.matrix);}csalt2.instanceMatrix.needsUpdate=true;
+ // brain shrinks + dims
+ const bs=sm1((t-T7-.3)/2.5);brain.scale.setScalar(lerp(1,.84,bs));brM.color.set('#e9a2ab').lerp(new THREE.Color('#b27682'),bs);
+ neu.material.opacity=lerp(.9,.25,bs)*(.7+.3*Math.sin(t*14*bs+1));neu.scale.setScalar(lerp(1,.84,bs));
+ // body-water cylinder: pour in, then drain below the start ring
+ const pour=sm1((t-T8)/.5)*(1-sm1((t-T8-1.4)/.4));const drain=sm1((t-T8-1.2)/2.6);
+ const lvl=lerp(2.2,2.4,sm1((t-T8)/1.4))-lerp(0,1.5,drain);bodyW.scale.y=Math.max(.01,lvl);bodyW.position.y=.06+lvl/2;
+ glass2.rotation.z=-1.1*sm1((t-T8)/.4)*(1-sm1((t-T8-1.6)/.4));glass2.visible=t>=T8-.2&&t<T8+2.1;
+ stream.scale.set(1,Math.max(.001,pour*(5.8-lvl-.5)),1);stream.position.y=5.4-pour*(5.8-lvl-.5)/2;stream.visible=pour>.01;
+ for(let i=0;i<14;i++){const u=((t*.8+hash(i,1))%1);_o.position.set(.2+.02*i,-0.0+.3+(1-u)*.5,0);_o.position.set(.9,.5-u*.5,.0);_o.scale.setScalar(drain>.05&&drain<.98?.9:.001);_o.rotation.set(0,0,0);_o.updateMatrix();drips.setMatrixAt(i,_o.matrix);}drips.instanceMatrix.needsUpdate=true;
+}
+// ---------- cameras ----------
+const shake=t=>V(Math.sin(t*1.1)*.012,Math.cos(t*.8)*.01,0);
+function kf(t,K){if(t<=K[0][0])return K[0];for(let i=0;i<K.length-1;i++){const a=K[i],b=K[i+1];if(t<b[0]){const k=ease((t-a[0])/(b[0]-a[0]));return a.map((v,j)=>j?lerp(v,b[j],k):t);}}return K[K.length-1];}
+const fromKF=r=>({cp:V(r[1],r[2],r[3]),cl:V(r[4],r[5],r[6]),fov:r[7]});
+function camOcean(t){
+ const tumC=V(.12,1.1,.1);
+ if(t<T1-.5){const k=ease(clamp(t/(T1-.5)));const d=lerp(2.5,7,k);const fov=2*Math.atan(Math.tan(rad(22))*2.5/d)*180/Math.PI;return {cp:V(tumC.x+d*.45,1.15+d*.05,tumC.z+d*.9),cl:V(.12,1.1,.1),fov};}
+ if(t<T9)return fromKF(kf(t,[[T1-.5,3.3,1.5,6.3,.12,1.1,.1,22],[T1+1.2,5.2,2.6,8,0,.9,0,34],[T2-.01,3.6,1.8,6.4,0,.8,0,34]]));
+ return fromKF(kf(t,[[T9,3.6,1.8,6.4,0,.8,0,34],[T10,9,18,34,-4,.6,-10,36]]));}
+const LK=[[T2,0,1.8,14,0,1.1,0,34],[T2+2.5,-1.2,2.1,12,0,1.1,0,34],[T3,-.8,2.0,12.6,0,1.1,0,34],
+ [T4,12,2.2,12,12,2.1,0,34],[T4+2.4,15,2.8,11,12.2,2.1,0,34],[T5-.01,15.5,2.6,11,12.2,2.1,0,34],
+ [T5,24,3.2,15,24,2.0,0,34],[T5+2,25,3.3,14,24,2.0,0,34],[T6-.01,23.5,3.5,14.5,24,2.0,0,34],
+ [T6,36,2.6,6.6,36,.5,0,34],[T6+1.5,37,3.4,5.6,36,.5,0,34],[T6+2.9,37.5,3.6,5.6,36,.5,0,34]];
+const LK2=[[T6+3,48,2.0,9.5,48,1.5,0,34],[T7-.01,50.5,2.4,8.5,48,1.5,0,34]];
+const LK3=[[T7,60,2.4,8.2,60,2.2,0,34],[T8-.01,62.5,2.8,7,60,2.2,0,34]];
+const LK4=[[T8,72,3,10.8,72,2.6,0,34],[T9-.01,73.5,3.6,10,72,2.2,0,34]];
+const frzO=(t)=>t>=T3&&t<T4;
+window.renderAt=function(t){
+ const scn=t<T2?'ocean':t<T9?'lab':'ocean';
+ Object.keys(G).forEach(k=>G[k].visible=(k===scn));
+ const frz=frzO(t);const tt=frz?T3:t;let c;
+ if(scn==='ocean'){updateOcean(tt);c=camOcean(tt);}
+ else{c=fromKF(kf(tt,tt<T6+3?LK:tt<T7?LK2:tt<T8?LK3:LK4));updateLab(tt,c);}
+ camera.position.copy(c.cp).add(shake(tt));camera.fov=c.fov;camera.updateProjectionMatrix();camera.lookAt(c.cl);camera.updateMatrixWorld();
+ bloom.strength=scn==='ocean'?.3:.22;bloom.enabled=!window.NOBLOOM;
+ composer.render();ctx.drawImage(glc,0,0);
+ if(frz){const id=ctx.getImageData(0,0,W,H),d=id.data;for(let i=0;i<d.length;i+=4){const g=.3*d[i]+.59*d[i+1]+.11*d[i+2];d[i]=d[i+1]=d[i+2]=g;}ctx.putImageData(id,0,0);ctx.fillStyle='rgba(6,18,36,.25)';ctx.fillRect(0,0,W,H);OV.txt('?',W/2,H*.45,520,'#ffffff',{font:'BN',w:400});}
+ const mb=(a,b,amt)=>{if(t>=a&&t<b){const k=1-Math.abs((t-a)/(b-a)*2-1);ctx.save();ctx.globalAlpha=amt*k;for(let s=1;s<5;s++){const z=1+s*.05;ctx.drawImage(glc,W/2-W*z/2,H/2-H*z/2,W*z,H*z);}ctx.restore();}};
+ mb(T1-.3,T1+.3,.5);mb(T2-.25,T2+.4,.5);mb(T4-.25,T4+.4,.5);mb(T5-.15,T5+.35,.3);mb(T6-.15,T6+.35,.3);mb(T6+2.85,T6+3.35,.4);mb(T7-.15,T7+.35,.3);mb(T8-.15,T8+.35,.3);mb(T9-.25,T9+.4,.45);
+ {const vg=ctx.createRadialGradient(W/2,H*.48,H*.25,W/2,H*.5,H*.78);vg.addColorStop(0,'rgba(4,10,22,0)');vg.addColorStop(1,'rgba(4,10,22,.5)');ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);}
+ [T1,T2,T4,T5,T6,T6+3,T7,T8,T9].forEach(t2=>{const d=Math.abs(t-t2);if(d<.1){ctx.fillStyle=`rgba(235,248,255,${(1-d/.1)*.5})`;ctx.fillRect(0,0,W,H);}});
+ {let g=ctx.createLinearGradient(0,0,0,470);g.addColorStop(0,'rgba(4,12,26,.62)');g.addColorStop(1,'rgba(4,12,26,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,470);
+  g=ctx.createLinearGradient(0,1430,0,H);g.addColorStop(0,'rgba(4,12,26,0)');g.addColorStop(1,'rgba(4,12,26,.7)');ctx.fillStyle=g;ctx.fillRect(0,1430,W,500);}
+ OV.tag();
+ const h=(a,b,title,sub,col=CY,sz=84,y=300)=>{if(t>=a&&t<b)OV.hud(y,title,sub,(t-a)/.3,col,sz);};
+ h(0,T1,'LESS WATER','a glass of seawater',CY,100);
+ h(T1,T2,'ADRIFT','nothing to drink but the sea',CO,92);
+ h(T2,T3,'3.5% SALT','~4× saltier than your blood',CY,100);
+ h(T3,T4,'WAIT… THIRSTIER?','',CO,84);
+ h(T4,T5,'KIDNEYS','flush salt out as urine',CY,100);
+ h(T5,T6,'BORROWED WATER','extra water leaves your body',CO,84);
+ if(t>=T6&&t<T6+3)OV.hud(300,'SALT PULLS WATER','like salted cucumber slices',Math.min(1,(t-T6)/.3),CY,76);else h(T6+3,T7,'CELLS SHRINK','water drains out of them',CO,100);
+ h(T7,T8,'BRAIN CELLS TOO','headaches + confusion',CY,84);
+ h(T8,T9,'NET LOSS','you end up with less water',CO,100);
+ h(T9,T10,'WATER EVERYWHERE','and still thirsty',CY,88);
+ // salinity chart (seg 2)
+ if(t>=T2+3.2&&t<T3){const k=sm1((t-T2-3.2)/.6);ctx.save();ctx.globalAlpha=k;OV.txt('BLOOD 0.9 %',W/2-300,1240,44,'#ffffff',{font:'BN',w:400});OV.txt('SEAWATER 3.5 %',W/2+300,1240,44,CY,{font:'BN',w:400});ctx.restore();}
+ // kidney limit bars (seg 4)
+ if(t>=T4+.6&&t<T5){const k=sm1((t-T4-.6)/1.4);const bars=[['BLOOD',.26,'#ff8a8a'],['MAX URINE',.62,'#ffe070'],['SEAWATER',1,CY]];ctx.save();bars.forEach(([n,v,col],i)=>{const x=W/2-270+i*270,bh=520*v*k;ctx.fillStyle='rgba(255,255,255,.12)';rrect(ctx,x-70,1380-520,140,520,20);ctx.fill();ctx.fillStyle=col;rrect(ctx,x-70,1380-bh,140,Math.max(2,bh),20);ctx.fill();OV.txt(n,x,1415,34,'#fff',{font:'BN',w:400});});OV.txt('SALTINESS',W/2,860,40,'#cfeaff',{font:'BN',w:400});ctx.restore();}
+ if(t>=T5+.6&&t<T6){const k=sm1((t-T5-.6)/.5);ctx.save();ctx.globalAlpha=k;OV.txt('IN',W/2-340,1290,64,CY,{font:'BN',w:400});OV.txt('OUT',W/2+340,1290,64,CO,{font:'BN',w:400});ctx.restore();}
+ if(t>=T8&&t<T9){const k=sm1((t-T8-1.8)/.6);ctx.save();ctx.globalAlpha=k;OV.txt('START',W/2+330,740,42,CO,{font:'BN',w:400});OV.txt('NOW LOWER',W/2+330,1130,42,CY,{font:'BN',w:400});ctx.restore();}
+ if(t>=T2&&t<T10){const chips=[['SALT',T2],['KIDNEYS',T4],['CELLS',T6],['BRAIN',T7],['LOSS',T8]];const cw=190,gx=W/2-(chips.length*cw+(chips.length-1)*14)/2;ctx.save();chips.forEach((cp,i)=>{const act=t>=cp[1]&&(i===chips.length-1||t<chips[i+1][1]);const x=gx+i*(cw+14),y=1470;ctx.globalAlpha=t>=cp[1]?1:.35;ctx.fillStyle=act?CY:INK;rrect(ctx,x,y,cw,64,32);ctx.fill();OV.txt(cp[0],x+cw/2,y+33,30,act?'#04121f':'#ffffff',{font:'BN',w:400,max:cw-20});});ctx.restore();}
+ OV.drawCaption(t);
+ if(t>=T10){const k=pop((t-T10)/.35);ctx.save();ctx.translate(W/2,420);ctx.scale(k,k);ctx.fillStyle=CY;rrect(ctx,-430,-100,860,200,100);ctx.fill();OV.txt('FOLLOW',0,-30,130,'#04121f',{font:'BN',w:400});OV.txt('a new Why every day',0,52,46,'#04121f',{w:700});ctx.restore();}
+ return out.toDataURL('image/jpeg',.93);
+};
+window.READY=true;
+</script></body></html>

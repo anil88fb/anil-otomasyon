@@ -1,0 +1,61 @@
+{
+ "voice": "bf_isabella",
+ "speed": 1.17,
+ "lines": [
+  {
+   "say": "Dark circles aren't really dark at all, they're see-through.",
+   "caption": "See-through",
+   "pause_before": 0.05
+  },
+  {
+   "say": "The skin under your eyes is some of the thinnest on your face.",
+   "caption": "Thin skin",
+   "pause_before": 0.1
+  },
+  {
+   "say": "In one study it measured just 0.9 millimeters, against 1.2 on the cheek.",
+   "caption": "Numbers",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Wait... so what are we actually seeing?",
+   "caption": "Wait",
+   "pause_before": 0.1
+  },
+  {
+   "say": "You see, right under that thin layer runs a web of tiny blood vessels.",
+   "caption": "Vessels",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Blood that has given up its oxygen looks bluish, and thin skin works like a window.",
+   "caption": "Window",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Poor sleep makes your face paler, so that blue-purple glow stands out even more.",
+   "caption": "Pale",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Some people also have extra brown pigment there, which stacks on top.",
+   "caption": "Pigment",
+   "pause_before": 0.1
+  },
+  {
+   "say": "And a hollow under the eye casts a shadow that darkens it again.",
+   "caption": "Shadow",
+   "pause_before": 0.1
+  },
+  {
+   "say": "So dark circles are blood, pigment and shadow, seen through a skin window.",
+   "caption": "Window",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Follow for a new Why every day.",
+   "caption": "Follow",
+   "pause_before": 0.1
+  }
+ ]
+}
