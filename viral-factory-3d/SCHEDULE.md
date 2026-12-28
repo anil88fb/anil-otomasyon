@@ -88,7 +88,7 @@ Note (24 Nov): the nuxtjs repo could not be attached in the scheduled run (no ad
 | 10 Jan 2027 (Sun) | 19:00 | 11 Jan 03:00 | WHY? #70 — Why Do We Get Pimples? | videos/v70-why-pimples | scheduled by Claude (https://www.youtube.com/watch?v=dHFLwpwQXD4) |
 | 11 Jan 2027 (Mon) | 19:00 | 12 Jan 03:00 | WHY? #71 — What If You Never Cut Your Hair? | videos/v71-what-if-never-cut-hair | draft kept in vidIQ (post d82b0f77-f254-4ac9-be8a-a08c5d4538bc) - daily 3-upload vidIQ limit hit; mp4 sent to the user; publish after the limit resets |
 | 12 Jan 2027 (Tue) | 19:00 | 13 Jan 03:00 | WHY? #72 — Why Do We Get Dark Circles Under Our Eyes? | videos/v72-why-dark-circles | scheduled by Claude (https://www.youtube.com/watch?v=WZPNKMFzcs8) |
-| 13 Jan 2027 (Wed) | 19:00 | 14 Jan 03:00 | WHY? #73 — What If You Drank Seawater? | videos/v73-what-if-drink-seawater | STATUS73 |
+| 13 Jan 2027 (Wed) | 19:00 | 14 Jan 03:00 | WHY? #73 — What If You Drank Seawater? | videos/v73-what-if-drink-seawater | vidIQ post 36d8717d-ab45-402d-9d1d-beb05acd031e submitted; YouTube rateLimitExceeded, vidIQ retrying (check status; mp4 also sent to the user) |
 
 Note (6 Dec): the slots 3 Dec 19:00 – 5 Dec 19:00 New York were left empty (no run produced videos for them); they are in the past, so the 6 Dec run took the first future slots.
 
