@@ -1,0 +1,66 @@
+{
+ "voice": "af_aoede",
+ "speed": 1.17,
+ "lines": [
+  {
+   "say": "Your stuffy nose is not full of snot.",
+   "caption": "Not snot",
+   "pause_before": 0.05
+  },
+  {
+   "say": "Picture a cold on day two, the tissue box nearly empty, and you still can't breathe.",
+   "caption": "Day two",
+   "pause_before": 0.1
+  },
+  {
+   "say": "The real blocker is your own blood vessels.",
+   "caption": "Vessels",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Wait... blood vessels?",
+   "caption": "Wait",
+   "pause_before": 0.1
+  },
+  {
+   "say": "You see, a virus wakes your immune system, and it floods your nose with histamine.",
+   "caption": "Histamine",
+   "pause_before": 0.1
+  },
+  {
+   "say": "That chemical widens the vessels in your nasal lining and makes their walls leaky.",
+   "caption": "Leaky",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Fluid seeps out and the lining swells, like a sponge soaking up water.",
+   "caption": "Sponge",
+   "pause_before": 0.1
+  },
+  {
+   "say": "The swollen tissue squeezes the airway, sometimes nearly shut on one side.",
+   "caption": "Squeezed",
+   "pause_before": 0.1
+  },
+  {
+   "say": "It peaks around days two to four, and usually fades within ten.",
+   "caption": "Days",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Mucus joins in, but swelling is the main culprit.",
+   "caption": "Swelling",
+   "pause_before": 0.1
+  },
+  {
+   "say": "So your nose is sealed shut by your own defense system, trying to help.",
+   "caption": "Defense",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Follow for a new Why every day.",
+   "caption": "Follow",
+   "pause_before": 0.1
+  }
+ ]
+}

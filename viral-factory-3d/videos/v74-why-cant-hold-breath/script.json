@@ -1,0 +1,66 @@
+{
+ "voice": "am_onyx",
+ "speed": 1.17,
+ "lines": [
+  {
+   "say": "You can't hold your breath until you die, no matter how hard you try.",
+   "caption": "No chance",
+   "pause_before": 0.05
+  },
+  {
+   "say": "Picture a swimmer at the bottom of a pool, lungs full, completely determined.",
+   "caption": "Pool",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Forty seconds in, her chest is screaming for air.",
+   "caption": "Screaming",
+   "pause_before": 0.1
+  },
+  {
+   "say": "But her blood still holds plenty of oxygen.",
+   "caption": "Plenty",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Wait... then what is screaming?",
+   "caption": "Wait",
+   "pause_before": 0.1
+  },
+  {
+   "say": "You see, your body doesn't count oxygen, it counts carbon dioxide, the waste gas.",
+   "caption": "Waste gas",
+   "pause_before": 0.1
+  },
+  {
+   "say": "As it builds up, your blood turns more acidic.",
+   "caption": "Acid",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Sensors in your brainstem and neck arteries spot that acid and sound the alarm.",
+   "caption": "Sensors",
+   "pause_before": 0.1
+  },
+  {
+   "say": "It's a smoke alarm: it rings for the smoke, not the fire.",
+   "caption": "Smoke alarm",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Push past the alarm and you simply faint, and your brainstem restarts your breathing.",
+   "caption": "Faint",
+   "pause_before": 0.1
+  },
+  {
+   "say": "So the most stubborn hold always ends the same way: your body takes the last breath.",
+   "caption": "Last breath",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Follow for a new Why every day.",
+   "caption": "Follow",
+   "pause_before": 0.1
+  }
+ ]
+}
