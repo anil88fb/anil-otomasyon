@@ -91,8 +91,8 @@ Note (24 Nov): the nuxtjs repo could not be attached in the scheduled run (no ad
 | 13 Jan 2027 (Wed) | 19:00 | 14 Jan 03:00 | WHY? #73 — What If You Drank Seawater? | videos/v73-what-if-drink-seawater | vidIQ post 36d8717d-ab45-402d-9d1d-beb05acd031e submitted; YouTube rateLimitExceeded, vidIQ retrying (check status; mp4 also sent to the user) |
 | 14 Jan 2027 (Thu) | 19:00 | 15 Jan 03:00 | WHY? #74 — Why Can't You Hold Your Breath Forever? | videos/v74-why-cant-hold-breath | scheduled by Claude (https://www.youtube.com/watch?v=EGxIBcFAYhk) |
 | 15 Jan 2027 (Fri) | 19:00 | 16 Jan 03:00 | WHY? #75 — Why Do We Get a Stuffy Nose When We're Sick? | videos/v75-why-stuffy-nose | draft kept in vidIQ (post 1567bd81-c80d-4dae-b710-42f9551db650) - daily 3-upload vidIQ limit hit; mp4 sent to the user; publish after the limit resets |
-| 16 Jan 2027 (Sat) | 19:00 | 17 Jan 03:00 | WHY? #76 — Why Do We Cough? | videos/v76-why-we-cough | PENDING76 |
-| 17 Jan 2027 (Sun) | 19:00 | 18 Jan 03:00 | WHY? #77 — Why Do Your Hands Get Cold First? | videos/v77-why-hands-cold-first | PENDING77 |
+| 16 Jan 2027 (Sat) | 19:00 | 17 Jan 03:00 | WHY? #76 — Why Do We Cough? | videos/v76-why-we-cough | scheduled by Claude (https://www.youtube.com/watch?v=DDM-xsa08pY) |
+| 17 Jan 2027 (Sun) | 19:00 | 18 Jan 03:00 | WHY? #77 — Why Do Your Hands Get Cold First? | videos/v77-why-hands-cold-first | vidIQ post 1101507a-773c-4776-95fb-571fabc7e249 submitted; YouTube rateLimitExceeded, vidIQ retrying (check status; mp4 also sent to the user) |
 
 Note (6 Dec): the slots 3 Dec 19:00 – 5 Dec 19:00 New York were left empty (no run produced videos for them); they are in the past, so the 6 Dec run took the first future slots.
 
