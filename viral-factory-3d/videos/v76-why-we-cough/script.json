@@ -1,0 +1,66 @@
+{
+ "voice": "am_adam",
+ "speed": 1.17,
+ "lines": [
+  {
+   "say": "A cough is a tiny explosion your body sets off on purpose.",
+   "caption": "Explosion",
+   "pause_before": 0.05
+  },
+  {
+   "say": "Picture a dusty room, and one speck drifting onto the back of your throat.",
+   "caption": "Dust",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Your body doesn't ask permission, it just fires.",
+   "caption": "Fires",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Wait... you can't stop it?",
+   "caption": "Wait",
+   "pause_before": 0.1
+  },
+  {
+   "say": "You see, your airway lining is packed with sensors, wired straight to a cough center in your brainstem.",
+   "caption": "Sensors",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Step one: you gulp in a deep breath, far more than normal.",
+   "caption": "Inhale",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Step two: your voice box slams shut and your chest squeezes, so pressure builds like a shaken soda can.",
+   "caption": "Pressure",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Step three: it flings open, and air blasts out at about twenty five miles an hour.",
+   "caption": "Blast",
+   "pause_before": 0.1
+  },
+  {
+   "say": "That rush rips out the dust and mucus, along with thousands of tiny droplets.",
+   "caption": "Droplets",
+   "pause_before": 0.1
+  },
+  {
+   "say": "If the speck is still there, the cycle repeats, which is why coughs come in bursts.",
+   "caption": "Repeat",
+   "pause_before": 0.1
+  },
+  {
+   "say": "So the thing that annoys you most is quietly guarding your lungs.",
+   "caption": "Guard",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Follow for a new Why every day.",
+   "caption": "Follow",
+   "pause_before": 0.1
+  }
+ ]
+}

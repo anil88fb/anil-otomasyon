@@ -1,0 +1,66 @@
+{
+ "voice": "af_sarah",
+ "speed": 1.17,
+ "lines": [
+  {
+   "say": "Your body lets your hands freeze on purpose.",
+   "caption": "On purpose",
+   "pause_before": 0.05
+  },
+  {
+   "say": "Picture a winter bus stop, your fingers going stiff while your chest stays warm.",
+   "caption": "Winter",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Your hands aren't failing, they're being sacrificed.",
+   "caption": "Sacrificed",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Wait... sacrificed?",
+   "caption": "Wait",
+   "pause_before": 0.1
+  },
+  {
+   "say": "You see, your body protects your core first, and your core stays near thirty seven degrees.",
+   "caption": "Core",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Cold sensors in your skin warn your brain, and nerves squeeze the small arteries in your fingers.",
+   "caption": "Squeeze",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Less warm blood gets out there, like shutting the radiators in the far rooms of a house.",
+   "caption": "Radiators",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Fingers are thin with little muscle, so the warmth that's left leaks away fast, and skin can sink below fifteen degrees.",
+   "caption": "Leak",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Every five to ten minutes the vessels briefly reopen, so your fingers warm up a little, then it squeezes again.",
+   "caption": "Waves",
+   "pause_before": 0.1
+  },
+  {
+   "say": "That's why cold hands come in waves.",
+   "caption": "Waves",
+   "pause_before": 0.1
+  },
+  {
+   "say": "So your fingers get cold first because your body picked your heart over your hands.",
+   "caption": "Hands",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Follow for a new Why every day.",
+   "caption": "Follow",
+   "pause_before": 0.1
+  }
+ ]
+}
