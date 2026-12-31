@@ -93,8 +93,8 @@ Note (24 Nov): the nuxtjs repo could not be attached in the scheduled run (no ad
 | 15 Jan 2027 (Fri) | 19:00 | 16 Jan 03:00 | WHY? #75 — Why Do We Get a Stuffy Nose When We're Sick? | videos/v75-why-stuffy-nose | draft kept in vidIQ (post 1567bd81-c80d-4dae-b710-42f9551db650) - daily 3-upload vidIQ limit hit; mp4 sent to the user; publish after the limit resets |
 | 16 Jan 2027 (Sat) | 19:00 | 17 Jan 03:00 | WHY? #76 — Why Do We Cough? | videos/v76-why-we-cough | scheduled by Claude (https://www.youtube.com/watch?v=DDM-xsa08pY) |
 | 17 Jan 2027 (Sun) | 19:00 | 18 Jan 03:00 | WHY? #77 — Why Do Your Hands Get Cold First? | videos/v77-why-hands-cold-first | vidIQ post 1101507a-773c-4776-95fb-571fabc7e249 submitted; YouTube rateLimitExceeded, vidIQ retrying (check status; mp4 also sent to the user) |
-| 18 Jan 2027 (Mon) | 19:00 | 19 Jan 03:00 | WHY? #78 — Why Do We Get Brain Fog? | videos/v78-why-brain-fog | PENDING_78 |
-| 19 Jan 2027 (Tue) | 19:00 | 20 Jan 03:00 | WHY? #79 — What If Gravity Doubled? | videos/v79-what-if-gravity-doubled | PENDING_79 |
+| 18 Jan 2027 (Mon) | 19:00 | 19 Jan 03:00 | WHY? #78 — Why Do We Get Brain Fog? | videos/v78-why-brain-fog | scheduled by Claude (https://www.youtube.com/watch?v=z6QRUr_BbJs) |
+| 19 Jan 2027 (Tue) | 19:00 | 20 Jan 03:00 | WHY? #79 — What If Gravity Doubled? | videos/v79-what-if-gravity-doubled | draft kept in vidIQ (post 49a40084-f677-4271-a966-0c62964b2a3e, publicationId 651e94ba-2cab-4b91-bd63-2b49572223f5) - daily 3-upload vidIQ limit hit; mp4 sent to the user; publish after the limit resets |
 
 Note (6 Dec): the slots 3 Dec 19:00 – 5 Dec 19:00 New York were left empty (no run produced videos for them); they are in the past, so the 6 Dec run took the first future slots.
 
