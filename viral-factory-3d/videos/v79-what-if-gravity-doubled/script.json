@@ -1,0 +1,61 @@
+{
+ "voice": "bm_george",
+ "speed": 1.17,
+ "lines": [
+  {
+   "say": "If gravity doubled tonight, you'd wake up weighing twice as much.",
+   "caption": "Twice",
+   "pause_before": 0.05
+  },
+  {
+   "say": "Picture a seventy kilo person suddenly feeling like a hundred and forty.",
+   "caption": "70 to 140",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Just standing up would feel like carrying someone on your back.",
+   "caption": "Piggyback",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Wait... and that's the easy part?",
+   "caption": "Wait",
+   "pause_before": 0.1
+  },
+  {
+   "say": "You see, your heart pumps against gravity, so lifting blood up to your brain gets twice as hard.",
+   "caption": "Heart",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Blood would pool in your legs, so you'd feel faint every time you stood up.",
+   "caption": "Faint",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Your bones would carry double the load, so over months they'd thicken, the opposite of astronauts.",
+   "caption": "Bones",
+   "pause_before": 0.1
+  },
+  {
+   "say": "You'd leap only half as high, and a fall from one meter would hit like a fall from two.",
+   "caption": "Half jump",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Giraffes would be in real trouble.",
+   "caption": "Giraffes",
+   "pause_before": 0.1
+  },
+  {
+   "say": "You'd survive, but you'd need a nap before breakfast.",
+   "caption": "Nap",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Follow for a new Why every day.",
+   "caption": "Follow",
+   "pause_before": 0.1
+  }
+ ]
+}

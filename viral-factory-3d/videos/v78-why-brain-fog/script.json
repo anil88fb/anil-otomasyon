@@ -1,0 +1,61 @@
+{
+ "voice": "bf_emma",
+ "speed": 1.17,
+ "lines": [
+  {
+   "say": "Your brain can fog up while you're wide awake.",
+   "caption": "Fog",
+   "pause_before": 0.05
+  },
+  {
+   "say": "Picture reading the same email four times and still not understanding it.",
+   "caption": "Same email",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Nothing is broken, your brain is just running on empty.",
+   "caption": "Empty",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Wait... empty?",
+   "caption": "Wait",
+   "pause_before": 0.1
+  },
+  {
+   "say": "You see, your brain is two percent of your weight, but it burns twenty percent of your energy.",
+   "caption": "Energy",
+   "pause_before": 0.1
+  },
+  {
+   "say": "While you sleep, fluid washes waste out of your brain, like a night crew taking out the trash.",
+   "caption": "Night crew",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Skip that, and the waste piles up, so signals between your neurons slow down.",
+   "caption": "Waste",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Stress and illness also release inflammation molecules, and those turn the signal down even more.",
+   "caption": "Inflammation",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Low fuel, piled up trash and a dimmed signal, so thinking feels like wading through mud.",
+   "caption": "Mud",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Your brain isn't broken, it's just begging for a nap.",
+   "caption": "Nap",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Follow for a new Why every day.",
+   "caption": "Follow",
+   "pause_before": 0.1
+  }
+ ]
+}
