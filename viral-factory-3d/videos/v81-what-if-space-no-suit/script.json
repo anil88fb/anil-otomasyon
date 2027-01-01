@@ -1,0 +1,66 @@
+{
+ "voice": "bm_lewis",
+ "speed": 1.17,
+ "lines": [
+  {
+   "say": "In space without a suit, you would not explode, and you would not freeze.",
+   "caption": "Neither",
+   "pause_before": 0.05
+  },
+  {
+   "say": "Instead, you'd stay awake for about ten seconds.",
+   "caption": "10 seconds",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Your first instinct would be to hold your breath, like in the movies.",
+   "caption": "Breath",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Wait... that's the worst thing you could do?",
+   "caption": "Wait",
+   "pause_before": 0.1
+  },
+  {
+   "say": "You see, space has no pressure, so trapped air would swell your lungs like an overfilled balloon.",
+   "caption": "Lungs",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Water on your tongue would start to boil, even at body temperature.",
+   "caption": "Boil",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Your skin would swell, but it's strong enough to keep you in one piece.",
+   "caption": "Swell",
+   "pause_before": 0.1
+  },
+  {
+   "say": "After about ten seconds, oxygen-poor blood reaches your brain, and you black out.",
+   "caption": "Blackout",
+   "pause_before": 0.1
+  },
+  {
+   "say": "And the cold? Vacuum is a great insulator, so heat leaves you painfully slowly.",
+   "caption": "Not frozen",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Get rescued within a minute or two, and you could live.",
+   "caption": "Rescue",
+   "pause_before": 0.1
+  },
+  {
+   "say": "The cold would be the least of your problems.",
+   "caption": "Problems",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Follow for a new Why every day.",
+   "caption": "Follow",
+   "pause_before": 0.1
+  }
+ ]
+}

@@ -1,0 +1,61 @@
+{
+ "voice": "af_sky",
+ "speed": 1.06,
+ "lines": [
+  {
+   "say": "Your skin can tear, and you'd never see it crack.",
+   "caption": "Tear",
+   "pause_before": 0.05
+  },
+  {
+   "say": "Teenagers, new mothers, and bodybuilders all get silvery streaks.",
+   "caption": "Streaks",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Grow fast, and your skin simply can't keep up.",
+   "caption": "Too fast",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Wait... the skin isn't even broken?",
+   "caption": "Wait",
+   "pause_before": 0.1
+  },
+  {
+   "say": "You see, skin has three layers, and the top one stays whole.",
+   "caption": "Layers",
+   "pause_before": 0.1
+  },
+  {
+   "say": "The middle layer, two millimeters thick, is a net of tough collagen fibers.",
+   "caption": "Collagen net",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Stretch it too fast and the fibers snap, like threads in an overstretched sweater.",
+   "caption": "Snap",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Blood shows through the thinned patch, so new marks look red or purple.",
+   "caption": "Red",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Over months, scar tissue turns pale and silver, and never fully leaves.",
+   "caption": "Silver",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Your skin always keeps the receipt.",
+   "caption": "Receipt",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Follow for a new Why every day.",
+   "caption": "Follow",
+   "pause_before": 0.1
+  }
+ ]
+}
