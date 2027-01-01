@@ -95,8 +95,8 @@ Note (24 Nov): the nuxtjs repo could not be attached in the scheduled run (no ad
 | 17 Jan 2027 (Sun) | 19:00 | 18 Jan 03:00 | WHY? #77 — Why Do Your Hands Get Cold First? | videos/v77-why-hands-cold-first | vidIQ post 1101507a-773c-4776-95fb-571fabc7e249 submitted; YouTube rateLimitExceeded, vidIQ retrying (check status; mp4 also sent to the user) |
 | 18 Jan 2027 (Mon) | 19:00 | 19 Jan 03:00 | WHY? #78 — Why Do We Get Brain Fog? | videos/v78-why-brain-fog | scheduled by Claude (https://www.youtube.com/watch?v=z6QRUr_BbJs) |
 | 19 Jan 2027 (Tue) | 19:00 | 20 Jan 03:00 | WHY? #79 — What If Gravity Doubled? | videos/v79-what-if-gravity-doubled | draft kept in vidIQ (post 49a40084-f677-4271-a966-0c62964b2a3e, publicationId 651e94ba-2cab-4b91-bd63-2b49572223f5) - daily 3-upload vidIQ limit hit; mp4 sent to the user; publish after the limit resets |
-| 20 Jan 2027 (Wed) | 19:00 | 21 Jan 03:00 | WHY? #80 — Why Do We Get Stretch Marks? | videos/v80-why-stretch-marks | in production (1 Jan run)
-| 21 Jan 2027 (Thu) | 19:00 | 22 Jan 03:00 | WHY? #81 — What If You Floated Into Space Without a Suit? | videos/v81-what-if-space-no-suit | in production (1 Jan run)
+| 20 Jan 2027 (Wed) | 19:00 | 21 Jan 03:00 | WHY? #80 — Why Do We Get Stretch Marks? | videos/v80-why-stretch-marks | scheduled by Claude (https://www.youtube.com/watch?v=ynCEN4ro138)
+| 21 Jan 2027 (Thu) | 19:00 | 22 Jan 03:00 | WHY? #81 — What If You Floated Into Space Without a Suit? | videos/v81-what-if-space-no-suit | scheduled by Claude (https://www.youtube.com/watch?v=UcGGPwRkzjo)
 
 Note (6 Dec): the slots 3 Dec 19:00 – 5 Dec 19:00 New York were left empty (no run produced videos for them); they are in the past, so the 6 Dec run took the first future slots.
 
