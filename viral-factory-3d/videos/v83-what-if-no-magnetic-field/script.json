@@ -1,0 +1,61 @@
+{
+ "voice": "am_michael",
+ "speed": 1.22,
+ "lines": [
+  {
+   "say": "If Earth's magnetic field vanished tonight, you would not feel a thing.",
+   "caption": "Vanished",
+   "pause_before": 0.05
+  },
+  {
+   "say": "The sky would look normal, and the ground would stay still.",
+   "caption": "Nothing",
+   "pause_before": 0.1
+  },
+  {
+   "say": "But the Sun blows charged particles at us at four hundred kilometres per second.",
+   "caption": "Solar wind",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Wait... what's stopping them right now?",
+   "caption": "Wait",
+   "pause_before": 0.1
+  },
+  {
+   "say": "You see, Earth's liquid iron core makes an invisible shield that bends them around the planet.",
+   "caption": "Shield",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Lose it, and auroras would flicker far from the poles, and satellites and power grids would fail.",
+   "caption": "Fallout",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Compasses would spin, and birds and sea turtles would lose their way.",
+   "caption": "Lost",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Over millions of years, the solar wind would strip away our air, as it likely did on Mars.",
+   "caption": "Mars",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Thick air would still protect the ground for a long time.",
+   "caption": "Slow",
+   "pause_before": 0.1
+  },
+  {
+   "say": "The shield you never noticed was holding up your sky.",
+   "caption": "Your sky",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Follow for a new Why every day.",
+   "caption": "Follow",
+   "pause_before": 0.1
+  }
+ ]
+}

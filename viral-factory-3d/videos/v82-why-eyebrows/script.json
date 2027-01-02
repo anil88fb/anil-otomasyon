@@ -1,0 +1,66 @@
+{
+ "voice": "bf_emma",
+ "speed": 1.17,
+ "lines": [
+  {
+   "say": "Your eyebrows are not there to look good.",
+   "caption": "Not looks",
+   "pause_before": 0.05
+  },
+  {
+   "say": "They are a tiny rain gutter for your eyes.",
+   "caption": "Gutter",
+   "pause_before": 0.1
+  },
+  {
+   "say": "When you sweat or it rains, drops roll down your forehead toward your eyes.",
+   "caption": "Drops",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Wait... the hairs actually steer them?",
+   "caption": "Wait",
+   "pause_before": 0.1
+  },
+  {
+   "say": "You see, brow hairs point outward and slightly down, so water slides sideways, like rain on a roof.",
+   "caption": "Sideways",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Without them, salty sweat would run straight into your eyes and sting.",
+   "caption": "Sting",
+   "pause_before": 0.1
+  },
+  {
+   "say": "But that's only job one.",
+   "caption": "Job one",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Forehead muscles move your brows, and just a few millimetres can show surprise, worry or anger.",
+   "caption": "Muscles",
+   "pause_before": 0.1
+  },
+  {
+   "say": "An MIT study found people recognise famous faces worse without eyebrows than without eyes.",
+   "caption": "MIT study",
+   "pause_before": 0.1
+  },
+  {
+   "say": "So your brows are a rain gutter and a signal flag in one.",
+   "caption": "Two jobs",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Tiny hairs, two jobs, zero days off.",
+   "caption": "Zero days off",
+   "pause_before": 0.1
+  },
+  {
+   "say": "Follow for a new Why every day.",
+   "caption": "Follow",
+   "pause_before": 0.1
+  }
+ ]
+}
